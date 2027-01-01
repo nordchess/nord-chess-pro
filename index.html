@@ -407,24 +407,73 @@ body[data-board="neon-night"] .sq .coord{color:#7dd3fc}
 @media(max-width:430px){.storehead{padding:17px}.storehead h1{font-size:25px}.storeart{height:128px}.storeart.tall{height:164px}.storebody{padding:10px 11px 12px}.storebody b{font-size:13.5px}.tab svg{width:20px;height:20px}}
 @media(max-width:370px){.storegrid{gap:9px}.storetabs button{min-width:96px;font-size:11px;padding:11px 4px}.storebal span{padding:7px 10px;font-size:11px}}
 
-/* Store compact cards (Carrom-style small) */
-.storegrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.storecard{border-radius:14px;border-width:1.5px}
-.storeart{height:82px}.storeart.tall{height:104px}
-.storeart .swbig{width:58px;height:58px;border-radius:10px}
-.storeart .pairbig svg{width:40px;height:40px}
-.storeart .demoart{width:52px;height:52px}
-.storeart .avatar.framed{width:54px!important;height:54px!important}
-.rarity{top:5px;left:5px;font-size:7px;letter-spacing:.1em;padding:3px 6px}
-.usingbadge{top:5px;right:5px;font-size:7px;letter-spacing:.1em;padding:3px 6px}
-.lockveil{font-size:9px;padding:16px 5px 6px;line-height:1.3}
-.storebody{padding:7px 8px 8px}
-.storebody b{font-size:11.5px;line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.storebody .info{font-size:9.5px;margin:2px 0 7px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.storebody button{padding:7px 4px;font-size:11px;min-height:32px}
-@media(min-width:480px){.storegrid{grid-template-columns:repeat(4,minmax(0,1fr))}.storeart{height:92px}.storeart.tall{height:118px}}
-@media(min-width:900px){.storegrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.storeart{height:104px}.storeart.tall{height:136px}.storebody b{font-size:13px}.storebody .info{font-size:10.5px}}
-@media(max-width:370px){.storegrid{gap:7px}.storeart{height:76px}.storeart.tall{height:96px}.storebody b{font-size:10.5px}}
+/* Store rarity cards (Carrom-style tall portrait) */
+.storegrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.storecard{animation:cardin .55s cubic-bezier(.22,1,.36,1) backwards;position:relative;border-radius:16px;border:2px solid rgba(255,255,255,.35);aspect-ratio:3/4.55;display:flex;flex-direction:column;overflow:hidden;color:#fff;cursor:pointer;box-shadow:0 12px 26px rgba(10,31,77,.28),inset 0 0 0 1px rgba(255,255,255,.18);transition:transform .28s cubic-bezier(.34,1.56,.64,1),box-shadow .28s;-webkit-tap-highlight-color:transparent}
+.storecard::after{content:"";position:absolute;inset:5px;border:1.5px solid rgba(255,255,255,.38);border-radius:12px;pointer-events:none;z-index:3}
+.storecard:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 18px 34px rgba(10,31,77,.36),inset 0 0 0 1px rgba(255,255,255,.25)}
+.storecard:active{transform:scale(.93)}
+.storecard.pop{animation:cardpop .38s cubic-bezier(.34,1.8,.64,1)}
+@keyframes cardin{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes cardpop{0%{transform:scale(1)}35%{transform:scale(.9) rotate(-1.5deg)}70%{transform:scale(1.06) rotate(1deg)}100%{transform:scale(1)}}
+.storecard.using{border-color:#22c55e;box-shadow:0 0 0 2px #22c55e,0 14px 30px rgba(22,163,74,.45)}
+.rcard-standard{background:linear-gradient(165deg,#8fa3bf,#5b6f8f 55%,#3d4f6e)}
+.rcard-rare{background:linear-gradient(165deg,#4d8bff,#1d55d6 55%,#123a96)}
+.rcard-epic{background:linear-gradient(165deg,#a05cff,#6d28d9 55%,#451a8f)}
+.rcard-legendary{background:linear-gradient(165deg,#3b6cff,#4c1d95 60%,#2a1060)}
+.rcard-mythic{background:linear-gradient(165deg,#e11d74,#7c1d8f 55%,#3b0a54)}
+.cardtop{position:relative;z-index:2;text-align:center;padding:9px 6px 2px}
+.cardtop b{display:block;font-family:var(--disp);font-size:12.5px;letter-spacing:.03em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.cardtop .raritylabel{display:inline-block;margin-top:4px;font-family:var(--label);font-size:8px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:3px 8px;border-radius:999px}
+.storecard .storeart{position:relative;flex:1;height:auto;min-height:0;display:grid;place-items:center;overflow:hidden;background:transparent}
+.storecard .storeart::before{content:"";position:absolute;width:190%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.20) 0deg 10deg,transparent 10deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 0 42%,transparent 68%);mask-image:radial-gradient(circle,#000 0 42%,transparent 68%);animation:burstspin 16s linear infinite}
+.storecard .storeart::after{content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 68%)}
+@keyframes burstspin{to{transform:rotate(360deg)}}
+.storecard .storeart>*{position:relative;z-index:1;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.storecard:hover .storeart>*{transform:scale(1.07)}
+.storecard .storeart img{width:100%;height:100%;object-fit:cover;object-position:top}
+.storecard .storeart .swbig{width:62px;height:62px;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 14px 28px rgba(0,0,0,.4)}
+.storecard .storeart .pairbig{display:flex;filter:drop-shadow(0 12px 16px rgba(0,0,0,.45))}
+.storecard .storeart .pairbig svg{width:46px;height:46px}
+.storecard .storeart .demoart{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);color:#fff;display:grid;place-items:center}
+.storecard .storeart .demoart svg{width:62%;height:62%}
+.storecard .storeart .avatar.framed{width:60px!important;height:60px!important}
+.storecard .usingbadge{position:absolute;top:8px;right:8px;z-index:4;background:#16a34a;color:#fff;font-family:var(--label);font-size:8px;font-weight:800;letter-spacing:.14em;padding:4px 8px;border-radius:999px;box-shadow:0 6px 16px rgba(22,163,74,.55);animation:badgepop .5s cubic-bezier(.34,1.8,.64,1) both}
+@keyframes badgepop{from{transform:scale(0) rotate(-14deg)}to{transform:scale(1) rotate(0)}}
+.cardfoot{position:relative;z-index:2;background:rgba(4,14,40,.42);backdrop-filter:blur(3px);padding:7px 8px 9px;text-align:center}
+.cardfoot .unlock{display:block;font-size:9px;font-weight:700;letter-spacing:.04em;color:#e6efff;line-height:1.35;min-height:24px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cardfoot button{margin-top:5px;width:100%;border-radius:999px;padding:7px 4px;font-weight:800;font-size:11px;min-height:32px;background:#fff;color:var(--cobalt-deep);box-shadow:0 8px 18px rgba(0,0,0,.3);transition:transform .2s}
+.cardfoot button:active{transform:scale(.94)}
+.cardfoot button.usingbtn{background:#16a34a;color:#fff}
+.cardfoot button.lockedbtn{background:rgba(255,255,255,.25);color:#fff;box-shadow:none}
+/* Store detail sheet */
+.storedetail{border-radius:24px;overflow:hidden;color:#fff;text-align:center;position:relative;border:2px solid rgba(255,255,255,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);animation:detailin .45s cubic-bezier(.34,1.4,.64,1) both}
+@keyframes detailin{from{opacity:0;transform:translateY(34px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+.storedetail.celebrate{animation:detailin .45s cubic-bezier(.34,1.4,.64,1) both,glowpulse 1.1s ease-in-out 2}
+@keyframes glowpulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}50%{box-shadow:0 0 44px 8px rgba(34,197,94,.75)}}
+.storedetail .dart{position:relative;height:300px;display:grid;place-items:center;overflow:hidden}
+.storedetail .dart::before{content:"";position:absolute;width:170%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.20) 0deg 10deg,transparent 10deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 0 42%,transparent 68%);mask-image:radial-gradient(circle,#000 0 42%,transparent 68%);animation:burstspin 16s linear infinite}
+.storedetail .dart::after{content:"";position:absolute;width:72%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 68%)}
+.storedetail .dart>*{position:relative;z-index:1}
+.storedetail .dart img{width:100%;height:100%;object-fit:cover;object-position:top}
+.storedetail .dart .swbig{width:170px;height:170px;border-radius:22px;overflow:hidden;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 22px 44px rgba(0,0,0,.45)}
+.storedetail .dart .pairbig{display:flex;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
+.storedetail .dart .pairbig svg{width:128px;height:128px}
+.storedetail .dart .demoart{width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.5);color:#fff;display:grid;place-items:center}
+.storedetail .dart .demoart svg{width:62%;height:62%}
+.storedetail .dart .avatar.framed{width:150px!important;height:150px!important}
+.storedetail .dbody{padding:16px 18px 20px;background:rgba(4,14,40,.38)}
+.storedetail h2{color:#fff;font-size:26px;margin:0}
+.storedetail .raritylabel{display:inline-block;margin:8px 0;font-family:var(--label);font-size:10px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:5px 12px;border-radius:999px}
+.storedetail p{color:#e6efff;font-size:13.5px;margin:4px 0}
+.storedetail .dunlock{font-weight:800;color:#fff}
+.storedetail button{margin-top:14px;width:100%;border-radius:999px;padding:14px;font-weight:800;font-size:15px;background:#fff;color:var(--cobalt-deep);box-shadow:0 12px 26px rgba(0,0,0,.35);transition:transform .2s}
+.storedetail button:active{transform:scale(.95)}
+.storedetail button.usingbtn{background:#16a34a;color:#fff}
+.storedetail button.lockedbtn{background:rgba(255,255,255,.25);color:#fff;box-shadow:none}
+@media(min-width:640px){.storegrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
+@media(min-width:900px){.storegrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}.cardtop b{font-size:14px}.cardfoot .unlock{font-size:10px}}
+@media(max-width:370px){.storegrid{gap:7px}.cardtop b{font-size:11px}.cardtop .raritylabel{font-size:7px;padding:2px 6px}}
 </style>
 </head>
 <body>
@@ -566,24 +615,57 @@ function storeEquipped(it){
  if(it.kind==='demo')return myAvatar()===it.avatar;
  return false;
 }
-function storeArt(it){
- const r=(it.rarity||'Standard').toLowerCase();
- let art='',cls='storeart';
- if(it.kind==='character'){const b=BOTS.find(x=>x.id===it.botId);cls+=' tall';art=b?`<img src="${b.img}" alt="${esc(it.label)}">`:''}
- else if(it.kind==='board'){let cells='';for(let i=0;i<16;i++)cells+=`<i style="background:${(Math.floor(i/4)+i)%2?it.d:it.l}"></i>`;art=`<span class="swbig">${cells}</span>`}
- else if(it.kind==='piece'){const keep=settings.pieceStyle;settings.pieceStyle=it.id;art=`<span class="pairbig">${getPieceSVG('w','q')}${getPieceSVG('b','n')}</span>`;settings.pieceStyle=keep}
- else if(it.kind==='frame')art=`<span class="avatar framed" style="--frame:${it.color};width:92px;height:92px">${demoAvatarSVG('knight')}</span>`;
- else art=`<span class="demoart">${demoAvatarSVG(it.avatar)}</span>`;
- const locked=!itemOwned(it);
- return `<div class="${cls}" style="background:linear-gradient(160deg,var(--soft),#fff)"><span class="rarity r-${r}">${esc(it.rarity||'Standard')}</span>${storeEquipped(it)?'<span class="usingbadge">USING</span>':''}${art}${locked?`<span class="lockveil">Locked · ${esc(unlockText(it))}</span>`:''}</div>`;
+function storeArtInner(it){
+ if(it.kind==='character'){const b=BOTS.find(x=>x.id===it.botId);return b?`<img src="${b.img}" alt="${esc(it.label)}">`:''}
+ if(it.kind==='board'){let cells='';for(let i=0;i<16;i++)cells+=`<i style="background:${(Math.floor(i/4)+i)%2?it.d:it.l}"></i>`;return `<span class="swbig">${cells}</span>`}
+ if(it.kind==='piece'){const keep=settings.pieceStyle;settings.pieceStyle=it.id;const art=`<span class="pairbig">${getPieceSVG('w','q')}${getPieceSVG('b','n')}</span>`;settings.pieceStyle=keep;return art}
+ if(it.kind==='frame')return `<span class="avatar framed" style="--frame:${it.color};width:92px;height:92px">${demoAvatarSVG('knight')}</span>`;
+ return `<span class="demoart">${demoAvatarSVG(it.avatar)}</span>`;
 }
 function storeCard(it,i){
- const owned=itemOwned(it),using=storeEquipped(it);
+ const owned=itemOwned(it),using=storeEquipped(it),r=(it.rarity||'Standard').toLowerCase();
  const btn=using?'<button class="usingbtn" disabled>USING</button>'
-  :owned?`<button onclick="equipItem('${it.kind}','${it.id}').then(()=>render())">Equip</button>`
-  :`<button onclick="buyItem('${it.kind}','${it.id}')">Buy · ${it.price} coins</button>`;
- return `<article class="storecard rise ${using?'using':''}" style="animation-delay:${Math.min(i*0.04,0.4)}s">${storeArt(it)}
-  <div class="storebody"><b>${esc(it.label)}</b><span class="info">${esc(it.info||'Collectible')}${owned?'':'<br>Unlock: '+esc(unlockText(it))}</span>${btn}</div></article>`;
+  :owned?`<button onclick="event.stopPropagation();storeAction('${it.kind}','${it.id}')">Equip</button>`
+  :it.price?`<button onclick="event.stopPropagation();storeAction('${it.kind}','${it.id}')">Buy · ${it.price} coins</button>`
+  :'<button class="lockedbtn" disabled>Locked</button>';
+ const foot=using?'Equipped now':owned?'Owned · tap to equip':'Unlock: '+unlockText(it);
+ return `<article class="storecard rcard-${r} ${using?'using':''}" style="animation-delay:${Math.min(i*0.04,0.4)}s" onclick="openStoreDetail('${it.kind}','${it.id}',this)" role="button" aria-label="${esc(it.label)}">
+  ${using?'<span class="usingbadge">USING</span>':''}
+  <div class="cardtop"><b>${esc(it.label)}</b><span class="raritylabel">${esc(it.rarity||'Standard')}</span></div>
+  <div class="storeart">${storeArtInner(it)}</div>
+  <div class="cardfoot"><span class="unlock">${esc(foot)}</span>${btn}</div></article>`;
+}
+function openStoreDetail(kind,id,el){
+ const it=shopItem(kind,id);if(!it)return;
+ snd('tap');
+ const show=()=>showStoreDetail(it,false);
+ if(el&&settings.animation){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');setTimeout(show,170)}
+ else show();
+}
+function showStoreDetail(it,celebrate){
+ const owned=itemOwned(it),using=storeEquipped(it),r=(it.rarity||'Standard').toLowerCase();
+ const btn=using?'<button class="usingbtn" disabled>USING</button>'
+  :owned?`<button onclick="storeAction('${it.kind}','${it.id}',true)">Equip</button>`
+  :it.price?`<button onclick="storeAction('${it.kind}','${it.id}',true)">Buy · ${it.price} coins</button>`
+  :`<button class="lockedbtn" disabled>Locked · ${esc(unlockText(it))}</button>`;
+ showSheet(`<div class="storedetail rcard-${r} ${celebrate?'celebrate':''}">
+  <div class="dart">${storeArtInner(it)}${using?'<span class="usingbadge">USING</span>':''}</div>
+  <div class="dbody"><h2>${esc(it.label)}</h2><span class="raritylabel">${esc(it.rarity||'Standard')}</span>
+  <p>${esc(it.info||'Collectible')}</p>
+  <p class="dunlock">${using?'Equipped now':owned?'Owned — ready to equip':'Unlock: '+esc(unlockText(it))}</p>
+  ${btn}
+  <button class="lockedbtn" onclick="closeSheet()">Close</button></div></div>`);
+}
+async function storeAction(kind,id,fromDetail){
+ const it=shopItem(kind,id);if(!it)return;
+ if(itemOwned(it))await equipItem(kind,id);else await buyItem(kind,id);
+ if(storeEquipped(it)){
+  if(fromDetail){showStoreDetail(it,true);confetti()}
+  else render();
+ }else if(fromDetail&&view==='store'){
+  /* buy failed (e.g. not enough coins): keep detail open */
+  if(!document.getElementById('sheet'))showStoreDetail(it,false);
+ }
 }
 function storeHTML(){
  const kinds={characters:['character','demo','frame'],boards:['board'],pieces:['piece']}[storeTab];
