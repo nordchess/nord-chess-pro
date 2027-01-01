@@ -366,6 +366,40 @@ body[data-board="neon-night"] .sq .coord{color:#7dd3fc}
 .puzfilters .chip{flex:none}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .medal img,.bossart img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.avatar img{width:100%;height:100%;object-fit:cover;object-position:top}
+
+/* ---------- Store ---------- */
+.storehead{border-radius:26px;padding:20px;color:#fff;background:linear-gradient(150deg,var(--cobalt2),var(--cobalt) 55%,var(--cobalt-deep));box-shadow:0 18px 40px rgba(0,71,255,.32);overflow:hidden;position:relative;margin-bottom:14px}
+.storehead::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(rgba(255,255,255,.07) 0% 25%,transparent 0% 50%) 0 0/52px 52px;pointer-events:none}
+.storehead>*{position:relative}.storehead h1{color:#fff;font-size:30px}.storehead p{margin:6px 0 0;color:#dbe7ff;font-size:13px}
+.storebal{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+.storebal span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:8px 13px;border-radius:999px;font-family:var(--label);font-weight:700;font-size:12px;letter-spacing:.06em}
+.storetabs{display:flex;gap:8px;background:#fff;border-radius:999px;padding:5px;box-shadow:var(--shadow-sm);margin-bottom:12px}
+.storetabs button{flex:1;padding:12px 6px;border-radius:999px;font-family:var(--disp);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);transition:all .3s}
+.storetabs button.sel{background:var(--cobalt);color:#fff;box-shadow:0 8px 18px rgba(0,71,255,.32)}
+.sortbar{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;box-shadow:var(--shadow-sm);padding:11px 14px;margin-bottom:14px}
+.sortbar b{font-family:var(--label);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--navy)}
+.sortbar button{margin-left:auto;background:var(--soft);color:var(--cobalt-deep);border-radius:999px;padding:9px 14px;font-weight:800;font-size:12.5px}
+.storegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.storecard{background:#fff;border-radius:20px;box-shadow:var(--shadow-sm);overflow:hidden;border:2px solid transparent;display:flex;flex-direction:column}
+.storecard.using{border-color:var(--good)}
+.storeart{position:relative;height:148px;display:grid;place-items:center;overflow:hidden}
+.storeart.tall{height:190px}
+.storeart img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.storeart .swbig{display:grid;grid-template-columns:repeat(4,1fr);width:104px;height:104px;border-radius:16px;overflow:hidden;box-shadow:0 12px 24px rgba(10,31,77,.22)}
+.storeart .pairbig{display:flex}.storeart .pairbig svg{width:74px;height:74px}
+.storeart .demoart{width:88px;height:88px;border-radius:50%;background:linear-gradient(145deg,var(--cobalt2),var(--cobalt-deep));color:#fff;display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+.storeart .demoart svg{width:62%;height:62%}
+.rarity{position:absolute;top:10px;left:10px;z-index:2;font-family:var(--label);font-size:9.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#fff;padding:5px 9px;border-radius:999px;box-shadow:0 4px 10px rgba(10,31,77,.25)}
+.r-standard{background:#7d8aa5}.r-rare{background:#2f6bff}.r-epic{background:#7c3aed}.r-legendary{background:linear-gradient(90deg,#0047ff,#7c3aed)}.r-mythic{background:linear-gradient(90deg,#e11d74,#7c3aed)}
+.usingbadge{position:absolute;top:10px;right:10px;z-index:2;background:var(--good);color:#fff;font-family:var(--label);font-size:9.5px;font-weight:800;letter-spacing:.16em;padding:5px 9px;border-radius:999px;box-shadow:0 4px 12px rgba(10,157,88,.4)}
+.lockveil{position:absolute;inset:auto 0 0 0;z-index:2;background:linear-gradient(transparent,rgba(6,18,48,.78));color:#fff;font-size:11.5px;font-weight:700;padding:26px 12px 10px;text-align:center}
+.storebody{padding:12px 13px 14px;display:flex;flex-direction:column;flex:1}
+.storebody b{color:var(--navy);font-size:15px;font-family:var(--disp);letter-spacing:.02em}
+.storebody .info{font-size:12px;color:var(--muted);margin:4px 0 12px;line-height:1.45;flex:1}
+.storebody button{width:100%;border-radius:999px;padding:11px;font-weight:800;font-size:13px;background:var(--cobalt);color:#fff;box-shadow:0 8px 16px rgba(0,71,255,.25)}
+.storebody button.ghost{background:var(--soft);color:var(--navy);box-shadow:none}
+.storebody button.usingbtn{background:#e5f7ee;color:var(--good);box-shadow:none}
+@media(min-width:900px){.storegrid{grid-template-columns:repeat(4,1fr)}.storeart.tall{height:230px}}
 </style>
 </head>
 <body>
@@ -414,25 +448,53 @@ function myLevel(){return Math.floor(myXP()/300)+1}
 function league(r){return r<600?'Wood':r<900?'Stone':r<1200?'Bronze':r<1600?'Silver':r<2000?'Platinum':'Diamond'}
 
 /* ---------- Shop / unlocks / frames ---------- */
+/* Store catalog — add new collectibles here (kind: character|demo|frame|board|piece).
+   rarity: Standard|Rare|Epic|Legendary|Mythic. Unlock: price coins OR level OR boss clear. */
 const SHOP_ITEMS=[
- {id:'cobalt',kind:'board',label:'Cobalt Sport',price:0,level:1,l:'#ffffff',d:'#2f6bff'},
- {id:'slate',kind:'board',label:'Glacial Slate',price:0,level:1,l:'#e9eff7',d:'#5b7fa6'},
- {id:'platinum-ice',kind:'board',label:'Platinum Ice',price:150,level:2,l:'#f4f8ff',d:'#8fb3e8'},
- {id:'emerald-pro',kind:'board',label:'Emerald Pro',price:200,level:3,l:'#f3f8ef',d:'#2e7d52'},
- {id:'walnut-wood',kind:'board',label:'Walnut Wood',price:200,level:3,l:'#f0dcc0',d:'#8a5a36'},
- {id:'marble-palace',kind:'board',label:'Marble Palace',price:250,level:4,l:'#faf7f2',d:'#b8a88f'},
- {id:'neon-night',kind:'board',label:'Neon Night',price:300,level:5,l:'#1e2a4a',d:'#0b1226'},
- {id:'royal-amethyst',kind:'board',label:'Royal Amethyst',price:350,level:6,l:'#f3eafd',d:'#7c3aed'},
- {id:'classic',kind:'piece',label:'Classic',price:0,level:1},
- {id:'cobalt',kind:'piece',label:'Cobalt',price:120,level:2},
- {id:'outline',kind:'piece',label:'Outline',price:180,level:3},
- {id:'neon',kind:'piece',label:'Neon Glow',price:220,level:4},
- {id:'silver-frost',kind:'piece',label:'Silver Frost',price:300,level:5},
- {id:'cobalt-frame',kind:'frame',label:'Cobalt Frame',price:150,level:2,color:'#0047ff'},
- {id:'platinum-frame',kind:'frame',label:'Platinum Frame',price:200,level:3,color:'#aebdd6'},
- {id:'diamond-frame',kind:'frame',label:'Diamond Frame',price:400,level:6,color:'#38bdf8'}];
+ {id:'char-valentina',kind:'character',botId:'beginner',label:'Valentina',rarity:'Standard',price:100,boss:'beginner',info:'Rating 400 · The Strategist · Avatar character'},
+ {id:'char-freya',kind:'character',botId:'casual',label:'Freya',rarity:'Rare',price:200,boss:'casual',info:'Rating 800 · The Sweetheart · Avatar character'},
+ {id:'char-aria',kind:'character',botId:'club',label:'Aria',rarity:'Epic',price:350,boss:'club',info:'Rating 1200 · The Speedster · Avatar character'},
+ {id:'char-viktor',kind:'character',botId:'expert',label:'Viktor',rarity:'Legendary',price:600,boss:'expert',info:'Rating 1600 · The Warrior · Avatar character'},
+ {id:'char-rex',kind:'character',botId:'master',label:'Rex',rarity:'Mythic',price:1000,boss:'master',info:'Rating 2100 · The King · Avatar character'},
+ ...DEMO_AVATARS.map(id=>({id:'demo-'+id,kind:'demo',avatar:id,label:id[0].toUpperCase()+id.slice(1),rarity:'Standard',price:0,level:1,info:'Avatar icon'})),
+ {id:'cobalt-frame',kind:'frame',label:'Cobalt Frame',rarity:'Rare',price:150,level:2,color:'#0047ff',info:'Avatar frame'},
+ {id:'platinum-frame',kind:'frame',label:'Platinum Frame',rarity:'Epic',price:200,level:3,color:'#aebdd6',info:'Avatar frame'},
+ {id:'diamond-frame',kind:'frame',label:'Diamond Frame',rarity:'Legendary',price:400,level:6,color:'#38bdf8',info:'Avatar frame'},
+ {id:'cobalt',kind:'board',label:'Cobalt Sport',rarity:'Standard',price:0,level:1,l:'#ffffff',d:'#2f6bff',info:'Board theme · Blue and white'},
+ {id:'slate',kind:'board',label:'Glacial Slate',rarity:'Standard',price:0,level:1,l:'#e9eff7',d:'#5b7fa6',info:'Board theme · Cool slate blue'},
+ {id:'platinum-ice',kind:'board',label:'Platinum Ice',rarity:'Rare',price:150,level:2,l:'#f4f8ff',d:'#8fb3e8',info:'Board theme · Pale platinum ice'},
+ {id:'emerald-pro',kind:'board',label:'Emerald Pro',rarity:'Rare',price:200,level:3,l:'#f3f8ef',d:'#2e7d52',info:'Board theme · Deep emerald'},
+ {id:'walnut-wood',kind:'board',label:'Walnut Wood',rarity:'Rare',price:200,level:3,l:'#f0dcc0',d:'#8a5a36',info:'Board theme · Warm walnut'},
+ {id:'marble-palace',kind:'board',label:'Marble Palace',rarity:'Epic',price:250,level:4,l:'#faf7f2',d:'#b8a88f',info:'Board theme · Palace marble'},
+ {id:'neon-night',kind:'board',label:'Neon Night',rarity:'Legendary',price:300,level:5,l:'#1e2a4a',d:'#0b1226',info:'Board theme · Midnight neon'},
+ {id:'royal-amethyst',kind:'board',label:'Royal Amethyst',rarity:'Mythic',price:350,level:6,l:'#f3eafd',d:'#7c3aed',info:'Board theme · Royal violet'},
+ {id:'classic',kind:'piece',label:'Classic',rarity:'Standard',price:0,level:1,info:'Piece style · Clean classic'},
+ {id:'cobalt',kind:'piece',label:'Cobalt',rarity:'Rare',price:120,level:2,info:'Piece style · Cobalt glow'},
+ {id:'outline',kind:'piece',label:'Outline',rarity:'Rare',price:180,level:3,info:'Piece style · Sharp outline'},
+ {id:'neon',kind:'piece',label:'Neon Glow',rarity:'Epic',price:220,level:4,info:'Piece style · Neon light'},
+ {id:'silver-frost',kind:'piece',label:'Silver Frost',rarity:'Legendary',price:300,level:5,info:'Piece style · Silver frost'}];
+const RARITY_RANK={Standard:0,Rare:1,Epic:2,Legendary:3,Mythic:4};
+function bossCleared(botId){
+ const cleared=store.get('nordBossCleared',[]);
+ if(cleared.includes(botId))return true;
+ const bot=BOTS.find(b=>b.id===botId);
+ if(bot&&store.get('nordRecent',[]).some(g=>g.opponent===bot.name&&g.result==='win'))return true;
+ const t=tournamentStateSafe();
+ if(t.champion&&['casual','expert','master'].includes(botId))return true;
+ if(t.stage>=1&&botId==='casual')return true;
+ if(t.stage>=2&&botId==='expert')return true;
+ return false;
+}
+function tournamentStateSafe(){try{return store.get('nordTournament',{stage:0,champion:false})}catch(_){return{stage:0,champion:false}}}
+function unlockText(it){
+ const parts=[];
+ if(it.price)parts.push(it.price+' coins');
+ if(it.level&&it.level>1)parts.push('Level '+it.level);
+ if(it.boss){const b=BOTS.find(x=>x.id===it.boss);if(b)parts.push('Clear '+b.name)}
+ return parts.length?parts.join(' or '):'Free';
+}
 function ownedItems(){return (me&&Array.isArray(me.ownedItems))?me.ownedItems:store.get('nordOwned',[])}
-function itemOwned(it){return !it||it.price===0||ownedItems().includes(it.id)||myLevel()>=(it.level||1)}
+function itemOwned(it){return !it||it.price===0||ownedItems().includes(it.id)||(it.level&&myLevel()>=it.level)||(it.boss&&bossCleared(it.boss))}
 function shopItem(kind,id){return SHOP_ITEMS.find(i=>i.kind===kind&&i.id===id)}
 function myFrame(){return me?(me.avatarFrame||null):guest.frame}
 function frameColor(id){const f=shopItem('frame',id);return f?f.color:null}
@@ -443,39 +505,72 @@ async function buyItem(kind,id){
   if(me){const d=await api('/api/shop/buy',{method:'POST',body:{itemId:id}});if(d.user)me=d.user;
    if(!ownedItems().includes(id)&&me)me.ownedItems=[...(me.ownedItems||[]),id];}
   else{guest.coins-=it.price;saveGuest();const o=store.get('nordOwned',[]);o.push(id);store.set('nordOwned',o)}
-  snd('win');toast(it.label+' unlocked');equipItem(kind,id);openShop(kind);
+  snd('win');toast(it.label+' unlocked');await equipItem(kind,id);if(view==='store')render();
  }catch(e){toast(e.message)}
 }
 async function equipItem(kind,id){
  const it=shopItem(kind,id);
- if(it&&!itemOwned(it)){openShop(kind);toast(it.label+' is locked — '+it.price+' coins or Level '+it.level);return}
+ if(it&&!itemOwned(it)){openStore(kind);toast(it.label+' is locked — '+unlockText(it));return}
  if(kind==='board'){settings.board=id;saveSettings();applySettings()}
  else if(kind==='piece'){settings.pieceStyle=id;saveSettings();applySettings()}
+ else if(kind==='character'||kind==='demo'){
+  const av=kind==='character'?id:it.avatar;
+  if(me){try{const d=await api('/api/profile/update',{method:'POST',body:{avatar:av}});me=d.user||{...me,avatar:av}}catch(e){toast(e.message);return}}
+  else{guest.avatar=av;saveGuest()}
+ }
  else if(kind==='frame'){
   if(me){try{const d=await api('/api/profile/frame',{method:'POST',body:{frame:id}});if(d.user)me=d.user;else me.avatarFrame=id}catch(e){toast(e.message);return}}
   else{guest.frame=id;saveGuest()}
  }
  snd('tap');render();
 }
-function openShop(tab='board'){
- snd('tap');
- const sections=[['board','Board Themes'],['piece','Piece Styles'],['frame','Avatar Frames']];
- const card=it=>{
-  const owned=itemOwned(it);
-  const equipped=it.kind==='board'?settings.board===it.id:it.kind==='piece'?settings.pieceStyle===it.id:myFrame()===it.id;
-  let prev='';
-  if(it.kind==='board')prev=`<span class="sw"><i style="background:${it.l}"></i><i style="background:${it.d}"></i><i style="background:${it.d}"></i><i style="background:${it.l}"></i></span>`;
-  else if(it.kind==='piece'){const keep=settings.pieceStyle;settings.pieceStyle=it.id;prev=`<span class="pair">${getPieceSVG('w','n')}${getPieceSVG('b','n')}</span>`;settings.pieceStyle=keep}
-  else prev=`<span class="avatar framed" style="--frame:${it.color};width:60px;height:60px">${demoAvatarSVG('knight')}</span>`;
-  return `<div class="shopitem ${equipped?'equipped':''}"><div class="prev">${prev}</div><b>${it.label}</b>
-   <span>${owned?(it.price===0?'Free':'Unlocked'):it.price+' coins · or Level '+it.level}</span>
-   ${equipped?'<button class="ghost" disabled>Equipped</button>'
-     :owned?`<button onclick="equipItem('${it.kind}','${it.id}');openShop('${it.kind}')">Equip</button>`
-     :`<button onclick="buyItem('${it.kind}','${it.id}')">Buy · ${it.price}</button>`}</div>`};
- showSheet(`<h2>Coin Shop</h2><p class="sub">Spend frost coins on boards, pieces and frames. You have <b>${myCoins()} coins</b> · Level ${myLevel()}.</p>
- <div class="chips" style="margin-bottom:16px">${sections.map(([k,l])=>`<button class="chip ${tab===k?'sel':''}" onclick="openShop('${k}')">${l}</button>`).join('')}</div>
- <div class="shopgrid">${SHOP_ITEMS.filter(i=>i.kind===tab).map(card).join('')}</div>
- <button class="btn btn-ghost btn-block" onclick="closeSheet()">Close</button>`);
+let storeTab='characters',storeSortDesc=true;
+function openStore(tab){
+ const map={board:'boards',piece:'pieces',frame:'characters',character:'characters',demo:'characters',boards:'boards',pieces:'pieces',characters:'characters'};
+ if(tab)storeTab=map[tab]||'characters';
+ view='store';snd('tap');render();window.scrollTo(0,0);
+}
+function openShop(tab){openStore(tab)} /* legacy entry points land in Store */
+function setStoreTab(tab){storeTab=tab;snd('tap');render()}
+function toggleStoreSort(){storeSortDesc=!storeSortDesc;snd('tap');render()}
+function storeEquipped(it){
+ if(it.kind==='board')return settings.board===it.id;
+ if(it.kind==='piece')return settings.pieceStyle===it.id;
+ if(it.kind==='frame')return myFrame()===it.id;
+ if(it.kind==='character')return myAvatar()===it.id;
+ if(it.kind==='demo')return myAvatar()===it.avatar;
+ return false;
+}
+function storeArt(it){
+ const r=(it.rarity||'Standard').toLowerCase();
+ let art='',cls='storeart';
+ if(it.kind==='character'){const b=BOTS.find(x=>x.id===it.botId);cls+=' tall';art=b?`<img src="${b.img}" alt="${esc(it.label)}">`:''}
+ else if(it.kind==='board'){let cells='';for(let i=0;i<16;i++)cells+=`<i style="background:${(Math.floor(i/4)+i)%2?it.d:it.l}"></i>`;art=`<span class="swbig">${cells}</span>`}
+ else if(it.kind==='piece'){const keep=settings.pieceStyle;settings.pieceStyle=it.id;art=`<span class="pairbig">${getPieceSVG('w','q')}${getPieceSVG('b','n')}</span>`;settings.pieceStyle=keep}
+ else if(it.kind==='frame')art=`<span class="avatar framed" style="--frame:${it.color};width:92px;height:92px">${demoAvatarSVG('knight')}</span>`;
+ else art=`<span class="demoart">${demoAvatarSVG(it.avatar)}</span>`;
+ const locked=!itemOwned(it);
+ return `<div class="${cls}" style="background:linear-gradient(160deg,var(--soft),#fff)"><span class="rarity r-${r}">${esc(it.rarity||'Standard')}</span>${storeEquipped(it)?'<span class="usingbadge">USING</span>':''}${art}${locked?`<span class="lockveil">Locked · ${esc(unlockText(it))}</span>`:''}</div>`;
+}
+function storeCard(it,i){
+ const owned=itemOwned(it),using=storeEquipped(it);
+ const btn=using?'<button class="usingbtn" disabled>USING</button>'
+  :owned?`<button onclick="equipItem('${it.kind}','${it.id}').then(()=>render())">Equip</button>`
+  :`<button onclick="buyItem('${it.kind}','${it.id}')">Buy · ${it.price} coins</button>`;
+ return `<article class="storecard rise ${using?'using':''}" style="animation-delay:${Math.min(i*0.04,0.4)}s">${storeArt(it)}
+  <div class="storebody"><b>${esc(it.label)}</b><span class="info">${esc(it.info||'Collectible')}${owned?'':'<br>Unlock: '+esc(unlockText(it))}</span>${btn}</div></article>`;
+}
+function storeHTML(){
+ const kinds={characters:['character','demo','frame'],boards:['board'],pieces:['piece']}[storeTab];
+ const items=SHOP_ITEMS.filter(i=>kinds.includes(i.kind))
+  .sort((a,b)=>((RARITY_RANK[a.rarity]??0)-(RARITY_RANK[b.rarity]??0))*(storeSortDesc?-1:1)||a.price-b.price);
+ return `<section class="storehead rise"><div class="eyebrow" style="color:#bcd2ff">Nord Chess Pro</div><h1>Store</h1>
+  <p>Collect characters, boards and pieces. Characters equip as your profile avatar.</p>
+  <div class="storebal"><span>${myCoins()} coins</span><span>Level ${myLevel()}</span><span>${ownedItems().length} collected</span></div></section>
+ <div class="storetabs rise" style="animation-delay:.06s">${[['characters','Characters'],['boards','Boards'],['pieces','Pieces']].map(([k,l])=>`<button class="${storeTab===k?'sel':''}" onclick="setStoreTab('${k}')">${l}</button>`).join('')}</div>
+ <div class="sortbar rise" style="animation-delay:.1s"><b>Sort by rarity</b><span style="font-size:12px;color:var(--muted)">${storeSortDesc?'Mythic first':'Standard first'}</span>
+  <button onclick="toggleStoreSort()">${storeSortDesc?'Highest ↓':'Lowest ↑'}</button></div>
+ <div class="storegrid">${items.map(storeCard).join('')}</div>`;
 }
 /* ---------- Bot personalities ---------- */
 const BOT_LINES={
@@ -538,6 +633,7 @@ function demoAvatarSVG(id){
 }
 function avatarHTML(av,name,cls=''){const fr=cls.includes('mine')?frameColor(myFrame()):null;if(fr)cls+=' framed" style="--frame:'+fr;
  if(av&&/^(https?:\/\/|data:image)/.test(av))return `<span class="avatar ${cls}"><img src="${esc(av)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent='${esc((name||'?')[0].toUpperCase())}'"></span>`;
+ if(av&&av.startsWith('char-')){const it=shopItem('character',av);const b=it&&BOTS.find(x=>x.id===it.botId);if(b)return `<span class="avatar ${cls}"><img src="${b.img}" alt=""></span>`}
  if(av&&DEMO_AVATARS.includes(av))return `<span class="avatar ${cls}">${demoAvatarSVG(av)}</span>`;
  return `<span class="avatar ${cls}">${esc((name||'?')[0].toUpperCase())}</span>`;
 }
@@ -1329,7 +1425,7 @@ function headerHTML(){
   <button onclick="go('profile')" aria-label="Profile">${avatarHTML(myAvatar(),myName(),'mine')}</button>
   <div class="who"><div class="uname">${esc(myHandle())}</div>
    <div class="sub"><span class="crown">${ICONS.crown}</span>${league(myRating())} League <span class="flag"></span> BD</div></div>
-  <nav class="topnav">${['home','puzzles','friends','profile'].map(v=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${v==='home'?'Play':v}</button>`).join('')}</nav>
+  <nav class="topnav">${['home','puzzles','friends','store','profile'].map(v=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${v==='home'?'Play':v}</button>`).join('')}</nav>
   <button class="iconbtn" onclick="openRanks()" aria-label="Leaderboard">${ICONS.trophy}</button>
   <button class="iconbtn friends-btn" onclick="go('friends')" aria-label="Friends">${ICONS.chat}${friendsCache&&friendsCache.incoming&&friendsCache.incoming.length?'<span class="dot"></span>':''}</button>
   <button class="iconbtn" onclick="openSettings()" aria-label="Settings">${ICONS.gear}</button>
@@ -1352,6 +1448,7 @@ function render(){
  else if(view==='puzzles')body=puzzlesHTML();
  else if(view==='friends')body=friendsHTML();
  else if(view==='profile')body=profileHTML();
+  else if(view==='store')body=storeHTML();
  app.innerHTML=headerHTML()+`<main class="view active">${body}</main>`+tabbarHTML();
  if(view==='puzzles')bindPuzzle();
  if(view==='friends'&&me)bindFriends();
@@ -1446,7 +1543,7 @@ function homeHTML(){
      ${d.claimed?'<span class="done">Claimed</span>':done?`<button class="claim" onclick="claimMission('${d.id}')">Claim</button>`:`<span class="done" style="color:var(--muted)">${Math.min(d.progress,d.target)}/${d.target}</span>`}</div>`}).join('')}
   </div>
   <button class="slim" onclick="openTournament()"><span class="ic">${ICONS.trophy}</span><span><b>Bot Tournament</b><span>${tournamentState().champion?'Nord Champion — play again':'Knockout bracket · Quarter-Final to Final'}</span></span><span class="badge">${tournamentState().champion?'Champion':TOURNAMENT[tournamentState().stage].round}</span></button>
-  <button class="slim" onclick="openShop()"><span class="ic">${ICONS.star}</span><span><b>Coin Shop</b><span>Boards, pieces and avatar frames</span></span><span class="badge">${myCoins()} coins</span></button>
+  <button class="slim" onclick="openStore()"><span class="ic">${ICONS.star}</span><span><b>Store</b><span>Characters, boards and pieces</span></span><span class="badge">${myCoins()} coins</span></button>
  </div></div>`;
 }
 function playAgain(){
@@ -1536,10 +1633,10 @@ async function toggleNotifications(btn){
   else toast('Notification permission was not granted');
  }catch(_){syncSwitch(btn,'notifications');toast('Could not enable notifications here')}
 }
-function setBoardTheme(id,btn){const it=shopItem('board',id);if(it&&!itemOwned(it)){openShop('board');toast(it.label+' is locked \u2014 '+it.price+' coins or Level '+it.level);return}
+function setBoardTheme(id,btn){const it=shopItem('board',id);if(it&&!itemOwned(it)){openShop('board');toast(it.label+' is locked \u2014 '+unlockText(it));return}
  settings.board=id;snd('tap');persistSettings();
  document.querySelectorAll('.boardopt').forEach(b=>b.classList.toggle('sel',b.getAttribute('onclick')===`setBoardTheme('${id}',this)`))}
-function setPieceStyle(id,btn){const it=shopItem('piece',id);if(it&&!itemOwned(it)){openShop('piece');toast(it.label+' is locked \u2014 '+it.price+' coins or Level '+it.level);return}
+function setPieceStyle(id,btn){const it=shopItem('piece',id);if(it&&!itemOwned(it)){openShop('piece');toast(it.label+' is locked \u2014 '+unlockText(it));return}
  settings.pieceStyle=id;snd('tap');persistSettings();
  document.querySelectorAll('.pieceopt').forEach(b=>b.classList.toggle('sel',b.getAttribute('onclick')===`setPieceStyle('${id}',this)`));
  const pv=document.querySelector('.pvboard');if(pv)pv.outerHTML=previewBoardHTML()}
@@ -2139,7 +2236,7 @@ function profileHTML(){
  <button class="btn btn-cobalt btn-block rise" style="animation-delay:.12s" onclick="openEditProfile()">Edit Profile</button>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
   <button class="btn btn-ghost" onclick="openTournament()">Tournament</button>
-  <button class="btn btn-ghost" onclick="openShop()">Coin Shop</button>
+  <button class="btn btn-ghost" onclick="openStore()">Store</button>
  </div>
  <div class="statstrip">
   <div class="stat"><div class="v">${puzzleRating()}</div><div class="k">Puzzle Rating</div></div>
@@ -2536,7 +2633,7 @@ async function endGame(result,reason){
  if(result==='win'&&!G.spectator)confetti();
  if(G.mode==='bot')botLine(result==='win'?'lose':result==='loss'?'win':'draw');
  bumpMission('games');if(result==='win')bumpMission('wins');
- if(G.mode==='bot'&&result==='win')bumpMission('botwins');
+ if(G.mode==='bot'&&result==='win'){bumpMission('botwins');const bc=store.get('nordBossCleared',[]);if(!bc.includes(G.bot.id)){bc.push(G.bot.id);store.set('nordBossCleared',bc)}}
  const opening=openingFromSans(G.sans.map(s=>s.replace(/[+#]$/,'')));
  const recent=store.get('nordRecent',[]);
  recent.unshift({opponent:G.oppName,opening,result,date:new Date().toLocaleDateString()});

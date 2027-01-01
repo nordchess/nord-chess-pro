@@ -59,6 +59,12 @@ const SHOP_CATALOG = [
   { id: "neon", name: "Neon", type: "pieces", price: 220 },
   { id: "outline", name: "Outline", type: "pieces", price: 180 },
   { id: "silver-frost", name: "Silver Frost", type: "pieces", price: 300 },
+  // collectible characters (avatar cosmetics)
+  { id: "char-valentina", name: "Valentina", type: "character", price: 100 },
+  { id: "char-freya", name: "Freya", type: "character", price: 200 },
+  { id: "char-aria", name: "Aria", type: "character", price: 350 },
+  { id: "char-viktor", name: "Viktor", type: "character", price: 600 },
+  { id: "char-rex", name: "Rex", type: "character", price: 1000 },
   // avatar frames
   { id: "platinum-frame", name: "Platinum Frame", type: "frame", price: 200 },
   { id: "cobalt-frame", name: "Cobalt Frame", type: "frame", price: 150 },
