@@ -2586,6 +2586,7 @@
                         pgn: buildPGN()
                     });
                     saveGames(games);
+                    try { if (window.NordAPI) NordAPI.onGameEnd({ mode: settings.mode, opponent: oppName, opponentRating: oppRating, outcome, result, opening: openingName(historyStack.length), moves: Math.ceil(historyStack.length / 2), pgn: buildPGN() }); } catch (_) {}
                 }
                 if (settings.mode === 'online' && result && !statsRecorded) {
                     statsRecorded = true;
@@ -5028,6 +5029,7 @@
                 if (settings.usernameClaimed) publishMyProfile(false);
             });
 
+            window.NordGame = { createRoom, switchView, getRoomCode: () => online.code };
             // Boot
             window.addEventListener('resize', resizeCanvases);
             resizeCanvases();
@@ -5050,5 +5052,369 @@
             } catch (_) {}
         })();
     </script>
+<!-- ===== Nord Chess Pro backend wiring (Cloudflare API) ===== -->
+<style>
+#ncAuth{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#eef4ff,#fff 55%,#e3edff);display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}
+#ncAuth.open{display:flex}
+.nc-card{background:#fff;border:1px solid #dbe7ff;border-radius:24px;box-shadow:0 24px 60px rgba(10,31,77,.16);width:100%;max-width:420px;padding:28px 24px;color:#0a1f4d;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.nc-logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(145deg,#0047ff,#2f6bff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 10px}
+.nc-title{text-align:center;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:1.25rem}
+.nc-sub{text-align:center;color:#5b6b8c;font-size:.9rem;margin:6px 0 18px}
+.nc-tabs{display:flex;background:#eef4ff;border-radius:14px;padding:4px;margin-bottom:16px}
+.nc-tabs button{flex:1;border:0;background:transparent;padding:11px;border-radius:11px;font-weight:700;color:#5b6b8c;cursor:pointer;font-size:.95rem}
+.nc-tabs button.on{background:#0047ff;color:#fff;box-shadow:0 6px 16px rgba(0,71,255,.35)}
+.nc-f{display:flex;flex-direction:column;gap:10px}
+.nc-row{display:flex;gap:10px}.nc-row>*{flex:1;min-width:0}
+.nc-f input{width:100%;box-sizing:border-box;padding:13px 14px;border:1.5px solid #dbe7ff;border-radius:13px;font-size:16px;color:#0a1f4d;background:#fbfdff;outline:none}
+.nc-f input:focus{border-color:#0047ff;box-shadow:0 0 0 3px rgba(0,71,255,.15)}
+.nc-f label{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5b6b8c;margin-bottom:-6px}
+.nc-primary{background:linear-gradient(145deg,#0047ff,#2f6bff);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 10px 24px rgba(0,71,255,.35)}
+.nc-primary:disabled{opacity:.6}
+.nc-google{background:#fff;border:1.5px solid #dbe7ff;color:#0a1f4d;border-radius:14px;padding:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-size:.98rem}
+.nc-guest{background:none;border:0;color:#0047ff;font-weight:700;cursor:pointer;padding:8px;font-size:.95rem}
+.nc-or{display:flex;align-items:center;gap:12px;color:#8fa0c2;font-size:.8rem;margin:4px 0}
+.nc-or:before,.nc-or:after{content:"";flex:1;height:1px;background:#dbe7ff}
+.nc-err{background:#fff1f2;border:1px solid #fecdd3;color:#be123c;border-radius:12px;padding:10px 12px;font-size:.88rem;display:none}
+.nc-modal{position:fixed;inset:0;z-index:190;background:rgba(10,31,77,.45);display:none;align-items:flex-end;justify-content:center;padding:0}
+.nc-modal.open{display:flex}
+.nc-sheet{background:#fff;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;color:#0a1f4d;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media(min-width:640px){.nc-modal{align-items:center;padding:18px}.nc-sheet{border-radius:24px}}
+.nc-head{background:linear-gradient(150deg,#0036c9,#2f6bff);color:#fff;padding:22px;border-radius:24px 24px 0 0}
+.nc-av{width:72px;height:72px;border-radius:50%;background:#fff;color:#0047ff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;overflow:hidden;border:3px solid rgba(255,255,255,.6)}
+.nc-av img{width:100%;height:100%;object-fit:cover}
+.nc-av-sm{width:46px;height:46px;font-size:20px;border:0;background:#e3edff;flex:none}
+.nc-pill{display:inline-block;background:rgba(255,255,255,.22);padding:3px 11px;border-radius:99px;font-size:.75rem;font-weight:700;letter-spacing:.05em}
+.nc-stats{display:flex;gap:10px;padding:16px 20px}
+.nc-stat{flex:1;background:#eef4ff;border-radius:16px;padding:12px;text-align:center}
+.nc-stat b{font-size:1.25rem;display:block}
+.nc-stat span{font-size:.72rem;color:#5b6b8c;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.nc-list{padding:0 20px 20px;display:flex;flex-direction:column;gap:8px}
+.nc-item{display:flex;align-items:center;gap:12px;background:#fbfdff;border:1px solid #e3edff;border-radius:16px;padding:10px 12px;cursor:pointer}
+.nc-item .grow{flex:1;min-width:0}
+.nc-item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-item small{color:#5b6b8c}
+.nc-btn{background:#0047ff;color:#fff;border:0;border-radius:11px;padding:9px 14px;font-weight:700;cursor:pointer;flex:none}
+.nc-btn.ghost{background:#eef4ff;color:#0047ff}
+.nc-btn:disabled{opacity:.55}
+.nc-dot{width:10px;height:10px;border-radius:50%;background:#c3d2f2;flex:none}
+.nc-dot.on{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.nc-skel{height:66px;border-radius:16px;background:linear-gradient(100deg,#eef4ff 40%,#fff 50%,#eef4ff 60%);background-size:200% 100%;animation:ncsh 1.2s infinite}
+@keyframes ncsh{to{background-position:-200% 0}}
+.nc-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0a1f4d;color:#fff;padding:12px 18px;border-radius:14px;z-index:210;opacity:0;pointer-events:none;transition:.3s;font-family:system-ui,sans-serif;font-size:.92rem;max-width:90vw;text-align:center;box-shadow:0 14px 34px rgba(10,31,77,.35)}
+.nc-toast.show{opacity:1;transform:translateX(-50%)}
+#ncUserChip{display:none;align-items:center;gap:8px;background:#eef4ff;border:1px solid #dbe7ff;border-radius:99px;padding:4px 12px 4px 4px;cursor:pointer;color:#0a1f4d;font-weight:700;font-size:.88rem}
+#ncUserChip .nc-av{width:32px;height:32px;font-size:15px;border:0;background:#0047ff;color:#fff}
+</style>
+<div id="ncAuth" role="dialog" aria-modal="true" aria-label="Log in">
+ <div class="nc-card">
+  <div class="nc-logo">&#9822;</div>
+  <div class="nc-title">Nord Chess Pro</div>
+  <div class="nc-sub" id="ncAuthSub">Log in to save your rating, friends and games.</div>
+  <div class="nc-tabs" id="ncTabs">
+    <button id="ncTabLogin" class="on" type="button">Log In</button>
+    <button id="ncTabSignup" type="button">Sign Up</button>
+  </div>
+  <div class="nc-err" id="ncErr"></div>
+  <form class="nc-f" id="ncLoginForm">
+    <label>Email or phone</label><input id="ncId" autocomplete="username" placeholder="you@email.com or 017..." required>
+    <label>Password</label><input id="ncPw" type="password" autocomplete="current-password" placeholder="Your password" required>
+    <button class="nc-primary" type="submit">Log In</button>
+  </form>
+  <form class="nc-f" id="ncSignupForm" style="display:none">
+    <div class="nc-row"><div><label>First name</label><input id="ncFirst" required maxlength="40"></div>
+    <div><label>Last name</label><input id="ncLast" required maxlength="40"></div></div>
+    <label>Username</label><input id="ncUser" required maxlength="20" placeholder="unique, e.g. karim99">
+    <label>Email</label><input id="ncEmail" type="email" required>
+    <label>Phone</label><input id="ncPhone" required placeholder="017...">
+    <label>Birthday</label><input id="ncBirth" type="date" required>
+    <div class="nc-row"><div><label>Password</label><input id="ncPw1" type="password" required minlength="6"></div>
+    <div><label>Confirm</label><input id="ncPw2" type="password" required></div></div>
+    <button class="nc-primary" type="submit">Create Account</button>
+  </form>
+  <form class="nc-f" id="ncGoogleForm" style="display:none">
+    <label>Choose a username</label><input id="ncGUser" required maxlength="20" placeholder="unique, e.g. karim99">
+    <label>Phone (optional)</label><input id="ncGPhone" placeholder="017...">
+    <label>Birthday (optional)</label><input id="ncGBirth" type="date">
+    <button class="nc-primary" type="submit">Finish Sign Up</button>
+  </form>
+  <div class="nc-f" style="margin-top:14px">
+    <div class="nc-or">or</div>
+    <button class="nc-google" id="ncGoogleBtn" type="button"><b style="color:#0047ff;font-size:1.15rem">G</b> Continue with Google</button>
+    <button class="nc-guest" id="ncGuestBtn" type="button">Continue as guest</button>
+  </div>
+ </div>
+</div>
+<div class="nc-modal" id="ncProfileModal"><div class="nc-sheet" id="ncProfileSheet"></div></div>
+<div class="nc-modal" id="ncRanksModal"><div class="nc-sheet" id="ncRanksSheet"></div></div>
+<div class="nc-toast" id="ncToast"></div>
+<script>
+(function(){
+"use strict";
+var API="https://nord-chess-api.nordchess.workers.dev";
+var GOOGLE_ID="572725445265-3m46dsgidauork8viknsdkbr9o30sp89.apps.googleusercontent.com";
+var token=localStorage.getItem("nordChessSession")||"";
+var me=null, pendingGoogle="";
+var DEMO={king:"\u265A",queen:"\u265B",rook:"\u265C",bishop:"\u265D",knight:"\u265E",pawn:"\u265F",owl:"\u25C9",wolf:"W",bear:"B",crown:"\u2654",shield:"S",star:"\u2605"};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=$("ncToast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},3400)}
+function err(m){var e=$("ncErr");e.textContent=m||"";e.style.display=m?"block":"none"}
+function league(r){return r>=2000?"Diamond League":r>=1600?"Platinum League":r>=1200?"Silver League":r>=900?"Bronze League":r>=600?"Stone League":"Wood League"}
+function avatarHTML(u,small){
+  var a=u&&u.avatar, name=(u&&(u.displayName||u.username))||"?";
+  var inner=(a&&/^https:\/\//.test(a))?'<img src="'+esc(a)+'" alt="" onerror="this.remove()">':esc(DEMO[a]||name.charAt(0).toUpperCase());
+  return '<div class="nc-av'+(small?" nc-av-sm":"")+'">'+inner+"</div>";
+}
+function api(path,opts){
+  opts=opts||{};var h={"Content-Type":"application/json"};
+  if(token)h.Authorization="Bearer "+token;
+  return fetch(API+path,{method:opts.method||"GET",headers:h,body:opts.body?JSON.stringify(opts.body):undefined})
+   .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+     if(!r.ok)throw new Error(j.error||("Request failed ("+r.status+")"));return j})});
+}
+function setSession(t,user){
+  token=t;me=user;
+  if(t)localStorage.setItem("nordChessSession",t);else localStorage.removeItem("nordChessSession");
+  $("ncAuth").classList.remove("open");renderMe();
+}
+function renderMe(){
+  var chip=$("ncUserChip");
+  if(me){
+    chip.style.display="flex";
+    chip.innerHTML=avatarHTML(me,true)+"<span>"+esc(me.displayName||me.username)+" &middot; "+esc(me.rating!=null?me.rating:800)+"</span>";
+    var pn=$("profileName"),pu=$("profileUsername"),pr=$("profileRating"),pa=$("profileAvatar");
+    if(pn)pn.textContent=me.displayName||me.username;
+    if(pu)pu.textContent="@"+me.username;
+    if(pr&&me.rating!=null)pr.textContent=me.rating;
+    if(pa&&me.avatar&&/^https:\/\//.test(me.avatar))pa.innerHTML='<img src="'+esc(me.avatar)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+    ensureLogout();
+  }else chip.style.display="none";
+}
+function ensureLogout(){
+  if($("ncLogoutBtn"))return;
+  var host=$("profileView");if(!host)return;
+  var b=document.createElement("button");b.id="ncLogoutBtn";b.type="button";b.textContent="Log Out";
+  b.style.cssText="display:block;margin:14px auto;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:13px;padding:12px 26px;font-weight:800;cursor:pointer";
+  b.onclick=function(){api("/api/logout",{method:"POST",body:{}}).catch(function(){}).then(function(){
+    setSession("",null);toast("Logged out. You are playing as guest.");showAuth();})};
+  host.appendChild(b);
+}
+/* header chip + ranks */
+var header=document.querySelector(".top-bar");
+if(header){
+  var chip=document.createElement("button");chip.id="ncUserChip";chip.type="button";
+  chip.onclick=function(){var p=$("profileBtn");if(p)p.click()};
+  var ranks=document.createElement("button");ranks.className="btn";ranks.type="button";ranks.textContent="Ranks";
+  ranks.onclick=openRanks;
+  var login=document.createElement("button");login.className="btn";login.type="button";login.id="ncLoginBtn";login.textContent="Log In";
+  login.onclick=showAuth;
+  header.appendChild(chip);header.appendChild(ranks);header.appendChild(login);
+  setInterval(function(){login.style.display=me?"none":""},800);
+}
+function showAuth(){$("ncAuth").classList.add("open");err("")}
+function tab(which){
+  $("ncTabLogin").classList.toggle("on",which==="login");
+  $("ncTabSignup").classList.toggle("on",which==="signup");
+  $("ncLoginForm").style.display=which==="login"?"flex":"none";
+  $("ncSignupForm").style.display=which==="signup"?"flex":"none";
+  $("ncGoogleForm").style.display="none";err("");
+}
+$("ncTabLogin").onclick=function(){tab("login")};
+$("ncTabSignup").onclick=function(){tab("signup")};
+$("ncGuestBtn").onclick=function(){$("ncAuth").classList.remove("open");toast("Playing as guest. Log in anytime to save progress.")};
+function busy(form,on){form.querySelectorAll("button").forEach(function(b){b.disabled=on})}
+$("ncLoginForm").onsubmit=function(e){e.preventDefault();busy(this,true);err("");
+  api("/api/login",{method:"POST",body:{identifier:$("ncId").value.trim(),password:$("ncPw").value}})
+  .then(function(r){setSession(r.token,r.user);toast("Welcome back, "+(r.user.displayName||r.user.username)+"!")})
+  .catch(function(x){err(x.message)}).then(function(){busy($("ncLoginForm"),false)})};
+$("ncSignupForm").onsubmit=function(e){e.preventDefault();err("");
+  if($("ncPw1").value!==$("ncPw2").value){err("Passwords do not match.");return}
+  busy(this,true);
+  api("/api/signup",{method:"POST",body:{firstName:$("ncFirst").value.trim(),lastName:$("ncLast").value.trim(),
+    username:$("ncUser").value.trim(),email:$("ncEmail").value.trim(),phone:$("ncPhone").value.trim(),
+    birthday:$("ncBirth").value,password:$("ncPw1").value}})
+  .then(function(r){setSession(r.token,r.user);toast("Account created. Welcome, "+(r.user.displayName||r.user.username)+"!")})
+  .catch(function(x){err(x.message)}).then(function(){busy($("ncSignupForm"),false)})};
+/* Google: script loads only on tap */
+$("ncGoogleBtn").onclick=function(){
+  err("");var btn=this;btn.disabled=true;btn.textContent="Opening Google...";
+  function done(){btn.disabled=false;btn.innerHTML='<b style="color:#0047ff;font-size:1.15rem">G</b> Continue with Google'}
+  function init(){
+    try{
+      google.accounts.id.initialize({client_id:GOOGLE_ID,callback:function(resp){
+        api("/api/google",{method:"POST",body:{idToken:resp.credential}}).then(function(r){
+          if(r.needsUsername){pendingGoogle=r.pendingToken;
+            $("ncLoginForm").style.display="none";$("ncSignupForm").style.display="none";
+            $("ncGoogleForm").style.display="flex";
+            $("ncAuthSub").textContent="Almost done — pick your username.";
+          }else{setSession(r.token,r.user);toast("Welcome, "+(r.user.displayName||r.user.username)+"!")}
+        }).catch(function(x){err(x.message)}).then(done);
+      }});
+      google.accounts.id.prompt(function(n){if(n.isNotDisplayed()||n.isSkippedMoment()){done();
+        err("Google sign-in could not open here. Try email login, or check the site origin is allowed.");}});
+    }catch(x){done();err("Google sign-in failed to start.")}
+  }
+  if(window.google&&google.accounts){init();return}
+  var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;
+  s.onload=init;s.onerror=function(){done();err("Could not load Google sign-in. Check your connection.")};
+  document.head.appendChild(s);
+};
+$("ncGoogleForm").onsubmit=function(e){e.preventDefault();busy(this,true);err("");
+  api("/api/google/complete",{method:"POST",body:{pendingToken:pendingGoogle,username:$("ncGUser").value.trim(),
+    phone:$("ncGPhone").value.trim()||undefined,birthday:$("ncGBirth").value||undefined}})
+  .then(function(r){setSession(r.token,r.user);toast("Welcome, "+(r.user.displayName||r.user.username)+"!")})
+  .catch(function(x){err(x.message)}).then(function(){busy($("ncGoogleForm"),false)})};
+/* friends (API when logged in) */
+function friendRow(u,actions){
+  return '<div class="nc-item" data-user="'+esc(u.username)+'">'+avatarHTML(u,true)+
+   '<div class="grow"><b>'+esc(u.displayName||u.username)+'</b><small>@'+esc(u.username)+
+   (u.rating!=null?" &middot; "+u.rating:"")+"</small></div>"+
+   '<span class="nc-dot'+(u.online?" on":"")+'"></span>'+(actions||"")+"</div>";
+}
+function loadFriends(){
+  if(!me)return;
+  var list=$("friendsPageList");if(!list)return;
+  list.innerHTML='<div class="nc-skel"></div><div class="nc-skel"></div>';
+  var note=$("myUsernameNote");
+  if(note)note.innerHTML="Your username is <b>@"+esc(me.username)+"</b> — share it so friends can find you.";
+  api("/api/friends").then(function(r){
+    var h="";
+    if(r.incoming&&r.incoming.length){h+='<div style="font-weight:800;margin:6px 0">Friend Requests</div>';
+      r.incoming.forEach(function(u){h+=friendRow(u,'<button class="nc-btn" data-accept="'+esc(u.id)+'">Accept</button><button class="nc-btn ghost" data-decline="'+esc(u.id)+'">Decline</button>')});}
+    h+='<div style="font-weight:800;margin:10px 0 6px">Friend List ('+((r.friends||[]).length)+")</div>";
+    if(!r.friends||!r.friends.length)h+='<div style="color:#5b6b8c;padding:8px 2px">No friends yet. Search a username above to add one.</div>';
+    (r.friends||[]).forEach(function(u){h+=friendRow(u,'<button class="nc-btn" data-challenge="'+esc(u.username)+'">Challenge</button>')});
+    if(r.outgoing&&r.outgoing.length){h+='<div style="font-weight:800;margin:10px 0 6px">Sent Requests</div>';
+      r.outgoing.forEach(function(u){h+=friendRow(u,'<span style="color:#5b6b8c;font-size:.85rem">Pending</span>')});}
+    list.innerHTML=h;bindRows(list);
+    var c=$("friendsPageCount");if(c)c.textContent="("+(r.friends||[]).length+")";
+  }).catch(function(x){list.innerHTML="";toast("Could not load friends: "+x.message)});
+}
+function bindRows(root){
+  root.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();
+    api("/api/friends/respond",{method:"POST",body:{id:b.dataset.accept,accept:true}})
+    .then(function(){toast("Friend added!");loadFriends()}).catch(function(x){toast(x.message)})}});
+  root.querySelectorAll("[data-decline]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();
+    api("/api/friends/respond",{method:"POST",body:{id:b.dataset.decline,accept:false}})
+    .then(loadFriends).catch(function(x){toast(x.message)})}});
+  root.querySelectorAll("[data-challenge]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();challenge(b.dataset.challenge)}});
+  root.querySelectorAll("[data-user]").forEach(function(row){row.onclick=function(){openProfile(row.dataset.user)}});
+}
+function challenge(username){
+  toast("Creating a room for @"+username+"...");
+  var go=function(){
+    if(window.NordGame&&NordGame.createRoom){
+      NordGame.switchView("lobby",false,false);
+      NordGame.createRoom().then(function(){
+        var code=NordGame.getRoomCode&&NordGame.getRoomCode();
+        if(code){var link=location.origin+location.pathname+"?room="+code;
+          if(navigator.clipboard)navigator.clipboard.writeText(link).catch(function(){});
+          toast("Room "+code+" created — invite link copied. Send it to @"+username+".");}
+        else toast("Could not create a room. Check your connection.");
+      });
+    }else toast("Online rooms are not ready yet.");
+  };go();
+}
+function searchAPI(inputId,resultId){
+  var q=$(inputId).value.trim().replace(/^@/,"");var box=$(resultId);
+  if(!q){box.innerHTML="";return}
+  box.innerHTML='<div class="nc-skel"></div>';
+  api("/api/search?username="+encodeURIComponent(q)).then(function(r){
+    var rows=r.results||r.users||[];
+    if(!rows.length){box.innerHTML='<div style="color:#5b6b8c;padding:8px 2px">No player found for @'+esc(q)+'.</div>';return}
+    box.innerHTML=rows.map(function(u){
+      var act=u.relation==="friend"?'<button class="nc-btn" data-challenge="'+esc(u.username)+'">Challenge</button>'
+        :u.relation==="requested"?'<button class="nc-btn ghost" disabled>Requested</button>'
+        :u.relation==="self"?'<span style="color:#5b6b8c;font-size:.85rem">You</span>'
+        :'<button class="nc-btn" data-add="'+esc(u.username)+'">Add Friend</button>';
+      return friendRow(u,act)}).join("");
+    bindRows(box);
+    box.querySelectorAll("[data-add]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();b.disabled=true;
+      api("/api/friends/request",{method:"POST",body:{username:b.dataset.add}})
+      .then(function(){b.textContent="Requested";toast("Friend request sent to @"+b.dataset.add)})
+      .catch(function(x){b.disabled=false;toast(x.message)})}});
+  }).catch(function(x){box.innerHTML="";toast("Search failed: "+x.message)});
+}
+[["friendSearchBtn2","friendSearchInput2","friendSearchResult2"],["friendSearchBtn","friendSearchInput","friendSearchResult"]]
+.forEach(function(t){var b=$(t[0]);if(b)b.addEventListener("click",function(ev){
+  if(me){ev.stopImmediatePropagation();ev.preventDefault();searchAPI(t[1],t[2])}},true)});
+var friendsBtn=$("friendsBtn");
+if(friendsBtn)friendsBtn.addEventListener("click",function(){if(me)setTimeout(loadFriends,60)});
+/* public profile */
+function openProfile(username){
+  var m=$("ncProfileModal"),sheet=$("ncProfileSheet");
+  sheet.innerHTML='<div style="padding:20px"><div class="nc-skel"></div><div class="nc-skel" style="margin-top:10px"></div></div>';
+  m.classList.add("open");
+  api("/api/profile/"+encodeURIComponent(username)).then(function(r){
+    var u=r.user||r;var games=u.recentGames||[];
+    sheet.innerHTML=
+     '<div class="nc-head"><div style="display:flex;gap:16px;align-items:center">'+avatarHTML(u)+
+     '<div><div style="font-size:1.35rem;font-weight:800">'+esc(u.displayName||u.username)+'</div>'+
+     '<div style="opacity:.85">@'+esc(u.username)+' &middot; Bangladesh</div>'+
+     '<span class="nc-pill" style="margin-top:6px">'+league(u.rating||800)+'</span></div>'+
+     '<div style="margin-left:auto;text-align:right"><div style="font-size:2rem;font-weight:800">'+esc(u.rating!=null?u.rating:800)+'</div><small>Rating</small></div></div></div>'+
+     '<div class="nc-stats"><div class="nc-stat"><b>'+esc(u.games||0)+'</b><span>Games</span></div>'+
+     '<div class="nc-stat"><b>'+esc(u.wins||0)+'</b><span>Wins</span></div>'+
+     '<div class="nc-stat"><b>'+esc(u.winRate!=null?u.winRate:0)+'%</b><span>Win Rate</span></div></div>'+
+     '<div style="display:flex;gap:10px;padding:0 20px 6px">'+
+     (me&&me.username!==u.username?'<button class="nc-btn" id="ncProfChallenge" style="flex:1;padding:13px">Challenge</button>'+
+      '<button class="nc-btn ghost" id="ncProfAdd" style="flex:1;padding:13px">Add Friend</button>':"")+
+     '<button class="nc-btn ghost" id="ncProfClose" style="flex:1;padding:13px">Close</button></div>'+
+     '<div style="font-weight:800;padding:14px 20px 8px">Recent Games</div><div class="nc-list">'+
+     (games.length?games.map(function(g){return '<div class="nc-item"><div class="grow"><b>vs '+esc(g.opponent||"Opponent")+'</b><small>'+
+       esc(g.opening||g.mode||"")+'</small></div><span class="nc-pill" style="background:'+
+       (g.result==="win"?"#dcfce7;color:#15803d":g.result==="loss"?"#ffe4e6;color:#be123c":"#e3edff;color:#0047ff")+'">'+
+       esc(String(g.result||"").toUpperCase())+"</span></div>"}).join("")
+       :'<div style="color:#5b6b8c">No games yet.</div>')+"</div>";
+    $("ncProfClose").onclick=function(){m.classList.remove("open")};
+    var ch=$("ncProfChallenge");if(ch)ch.onclick=function(){m.classList.remove("open");challenge(u.username)};
+    var ad=$("ncProfAdd");if(ad)ad.onclick=function(){ad.disabled=true;
+      api("/api/friends/request",{method:"POST",body:{username:u.username}})
+      .then(function(){ad.textContent="Requested";toast("Friend request sent")})
+      .catch(function(x){ad.disabled=false;toast(x.message)})};
+  }).catch(function(x){sheet.innerHTML='<div style="padding:24px">Could not load profile: '+esc(x.message)+
+    '<br><br><button class="nc-btn" onclick="document.getElementById(\'ncProfileModal\').classList.remove(\'open\')">Close</button></div>'});
+}
+$("ncProfileModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
+/* leaderboard */
+function openRanks(){
+  var m=$("ncRanksModal"),sheet=$("ncRanksSheet");
+  sheet.innerHTML='<div class="nc-head"><div style="font-size:1.3rem;font-weight:800;letter-spacing:.08em">LEADERBOARD</div><small>Top players by rating</small></div><div class="nc-list" style="padding-top:16px"><div class="nc-skel"></div><div class="nc-skel"></div><div class="nc-skel"></div></div>';
+  m.classList.add("open");
+  api("/api/leaderboard?limit=50").then(function(r){
+    var rows=r.players||r.leaderboard||r.results||[];
+    sheet.innerHTML='<div class="nc-head"><div style="font-size:1.3rem;font-weight:800;letter-spacing:.08em">LEADERBOARD</div><small>Top players by rating</small></div>'+
+     '<div class="nc-list" style="padding-top:16px">'+
+     (rows.length?rows.map(function(u,i){return '<div class="nc-item" data-user="'+esc(u.username)+'"><b style="width:30px;text-align:center;color:#0047ff">'+(i+1)+"</b>"+
+       avatarHTML(u,true)+'<div class="grow"><b>'+esc(u.displayName||u.username)+'</b><small>@'+esc(u.username)+" &middot; "+league(u.rating||800)+'</small></div><b>'+esc(u.rating)+"</b></div>"}).join("")
+       :'<div style="color:#5b6b8c">No ranked players yet. Be the first!</div>')+
+     '<button class="nc-btn ghost" id="ncRanksClose" style="padding:13px">Close</button></div>';
+    $("ncRanksClose").onclick=function(){m.classList.remove("open")};
+    bindRows(sheet);
+  }).catch(function(x){sheet.innerHTML='<div style="padding:24px">Could not load leaderboard: '+esc(x.message)+
+    '<br><br><button class="nc-btn" onclick="document.getElementById(\'ncRanksModal\').classList.remove(\'open\')">Close</button></div>'});
+}
+$("ncRanksModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open")});
+/* game result -> server (once per game, bot games) */
+var postedKey="";
+window.NordAPI={onGameEnd:function(g){
+  if(!me||!g||g.mode!=="ai")return;
+  var key=g.pgn+"|"+g.result;if(key===postedKey)return;postedKey=key;
+  api("/api/games",{method:"POST",body:{opponent:g.opponent,opponentRating:g.opponentRating,
+    result:g.outcome==="W"?"win":g.outcome==="L"?"loss":"draw",mode:"bot",
+    opening:g.opening,moves:g.moves,pgn:g.pgn}})
+  .then(function(r){if(r.user){me=r.user;renderMe();
+    toast("Rating saved: "+me.rating+(r.ratingChange!=null?" ("+(r.ratingChange>=0?"+":"")+r.ratingChange+")":""))}})
+  .catch(function(){toast("Game finished, but rating could not be saved online.")});
+}};
+/* boot */
+if(token){
+  api("/api/me").then(function(r){me=r.user;renderMe()})
+  .catch(function(){token="";localStorage.removeItem("nordChessSession");showAuth()});
+}else if(!localStorage.getItem("nordChessGuestSeen")){
+  localStorage.setItem("nordChessGuestSeen","1");showAuth();
+}
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,87 @@
+-- Nord Chess Pro — D1 schema
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  first_name TEXT NOT NULL DEFAULT '',
+  last_name TEXT NOT NULL DEFAULT '',
+  display_name TEXT NOT NULL,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  email TEXT UNIQUE COLLATE NOCASE,
+  phone TEXT UNIQUE,
+  birthday TEXT,
+  password_hash TEXT,
+  password_salt TEXT,
+  google_sub TEXT UNIQUE,
+  avatar TEXT,
+  bio TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT '',
+  rating INTEGER NOT NULL DEFAULT 800,
+  peak INTEGER NOT NULL DEFAULT 800,
+  wins INTEGER NOT NULL DEFAULT 0,
+  losses INTEGER NOT NULL DEFAULT 0,
+  draws INTEGER NOT NULL DEFAULT 0,
+  streak INTEGER NOT NULL DEFAULT 0,
+  best_streak INTEGER NOT NULL DEFAULT 0,
+  last_seen_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_users_rating ON users (rating DESC);
+CREATE INDEX IF NOT EXISTS idx_users_username ON users (username COLLATE NOCASE);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users (id),
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
+
+CREATE TABLE IF NOT EXISTS pending_google (
+  token_hash TEXT PRIMARY KEY,
+  google_sub TEXT NOT NULL,
+  email TEXT NOT NULL,
+  name TEXT,
+  picture TEXT,
+  expires_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS friend_requests (
+  id TEXT PRIMARY KEY,
+  from_user_id TEXT NOT NULL REFERENCES users (id),
+  to_user_id TEXT NOT NULL REFERENCES users (id),
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_requests_to ON friend_requests (to_user_id, status);
+CREATE INDEX IF NOT EXISTS idx_requests_from ON friend_requests (from_user_id, status);
+
+CREATE TABLE IF NOT EXISTS friendships (
+  user_id TEXT NOT NULL REFERENCES users (id),
+  friend_id TEXT NOT NULL REFERENCES users (id),
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, friend_id)
+);
+CREATE INDEX IF NOT EXISTS idx_friendships_user ON friendships (user_id);
+
+CREATE TABLE IF NOT EXISTS games (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users (id),
+  opponent TEXT NOT NULL,
+  opponent_rating INTEGER,
+  result TEXT NOT NULL,
+  mode TEXT NOT NULL DEFAULT 'bot',
+  opening TEXT,
+  moves INTEGER,
+  pgn TEXT,
+  rating_change INTEGER NOT NULL DEFAULT 0,
+  rating_after INTEGER,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_games_user ON games (user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  rate_key TEXT NOT NULL,
+  attempted_at TEXT NOT NULL,
+  success INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts (rate_key, attempted_at);

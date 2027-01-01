@@ -1,0 +1,9 @@
+name = "nord-chess-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nord-chess-db"
+database_id = "b7e2bc6e-6fa1-4b18-a914-6fc8a061eb90"
