@@ -4,7 +4,7 @@ A free chess game you can play right in your browser — no install, no download
 Challenge rated bots, play a friend on the same device, or create an online room
 and invite a friend with a room code.
 
-**Play now:** https://waliedhossain576-arch.github.io/nord-chess-pro/
+**Play now:** https://nordchess.github.io/nord-chess-pro/
 
 ## Features
 
