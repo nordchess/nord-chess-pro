@@ -100,9 +100,9 @@ h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;m
 .mission .claim{margin-left:auto;background:var(--cobalt);color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:12px}
 .mission .done{margin-left:auto;color:var(--good);font-weight:700;font-size:12px}
 /* tab bar */
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 28px));background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-radius:999px;box-shadow:0 16px 40px rgba(10,31,77,.18);display:grid;grid-template-columns:repeat(4,1fr);padding:8px;z-index:60}
-.tabbar .glide{position:absolute;top:8px;bottom:8px;width:calc((100% - 16px)/4);border-radius:999px;background:linear-gradient(145deg,var(--cobalt2),var(--cobalt));transition:left .42s cubic-bezier(.22,1.2,.36,1);z-index:0}
-.tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;color:var(--muted);font-family:var(--label);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transition:color .3s}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 28px));background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-radius:999px;box-shadow:0 16px 40px rgba(10,31,77,.18);display:grid;grid-template-columns:repeat(5,1fr);padding:8px;z-index:60}
+.tabbar .glide{position:absolute;top:8px;bottom:8px;width:calc((100% - 16px)/5);border-radius:999px;background:linear-gradient(145deg,var(--cobalt2),var(--cobalt));transition:left .42s cubic-bezier(.22,1.2,.36,1);z-index:0}
+.tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;color:var(--muted);font-family:var(--label);font-size:9.5px;font-weight:700;letter-spacing:.06em;min-width:0}text-transform:uppercase;transition:color .3s}
 .tab svg{width:21px;height:21px}
 .tab.active{color:#fff}
 /* sheets / modals */
@@ -400,6 +400,12 @@ body[data-board="neon-night"] .sq .coord{color:#7dd3fc}
 .storebody button.ghost{background:var(--soft);color:var(--navy);box-shadow:none}
 .storebody button.usingbtn{background:#e5f7ee;color:var(--good);box-shadow:none}
 @media(min-width:900px){.storegrid{grid-template-columns:repeat(4,1fr)}.storeart.tall{height:230px}}
+.storetabs{overflow-x:auto;scrollbar-width:none}.storetabs::-webkit-scrollbar{display:none}
+.storetabs button{flex:1 0 auto;min-width:104px}
+.storegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.storecard{min-width:0}.storebody b{overflow-wrap:break-word}
+.sortbar{flex-wrap:wrap}
+@media(max-width:430px){.storehead{padding:17px}.storehead h1{font-size:25px}.storeart{height:128px}.storeart.tall{height:164px}.storebody{padding:10px 11px 12px}.storebody b{font-size:13.5px}.tab svg{width:20px;height:20px}}
+@media(max-width:370px){.storegrid{gap:9px}.storetabs button{min-width:96px;font-size:11px;padding:11px 4px}.storebal span{padding:7px 10px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -622,6 +628,7 @@ const ICONS={
  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6z"/></svg>',
  bolt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
  wave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9c3-3 6-3 9 0s6 3 9 0M2 15c3-3 6-3 9 0s6 3 9 0"/></svg>',
+ bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6z"/><path d="M8.5 11V6.5a3.5 3.5 0 0 1 7 0V11"/></svg>',
  peak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20L9 8l4 6 3-4 5 10z"/></svg>'};
 function demoAvatarSVG(id){
  const piece={knight:'n',king:'k',queen:'q',rook:'r',bishop:'b',pawn:'p'}[id];
@@ -1432,9 +1439,9 @@ function headerHTML(){
  </div>`;
 }
 function tabbarHTML(){
- const tabs=[['home','Play',ICONS.play],['puzzles','Puzzles',ICONS.puzzle],['friends','Friends',ICONS.friends],['profile','Profile',ICONS.user]];
+ const tabs=[['home','Play',ICONS.play],['puzzles','Puzzles',ICONS.puzzle],['store','Store',ICONS.bag],['friends','Friends',ICONS.friends],['profile','Profile',ICONS.user]];
  const idx=Math.max(0,tabs.findIndex(t=>t[0]===view));
- return `<nav class="tabbar"><span class="glide" style="left:calc(8px + ${idx}*(100% - 16px)/4)"></span>
+ return `<nav class="tabbar"><span class="glide" style="left:calc(8px + ${idx}*(100% - 16px)/5)"></span>
   ${tabs.map(([v,l,ic])=>`<button class="tab ${view===v?'active':''}" onclick="go('${v}')">${ic}${l}</button>`).join('')}</nav>`;
 }
 function go(v){view=v;snd('tap');render();window.scrollTo(0,0);
@@ -1534,6 +1541,7 @@ function homeHTML(){
    <button class="mode rise" style="animation-delay:.26s" onclick="openSheet('online')"><span class="tile">${ICONS.globe}</span><span><h4>Online Arena</h4><p>Create a room, invite a friend</p></span><span class="chev">›</span></button>
    <button class="mode rise" style="animation-delay:.32s" onclick="openSheet('dual')"><span class="tile">${ICONS.friends}</span><span><h4>Local Duel</h4><p>Two players, one device</p></span><span class="chev">›</span></button>
   </div>
+  <button class="slim rise" style="animation-delay:.36s" onclick="openStore()"><span class="ic">${ICONS.bag}</span><span><b>Store</b><span>Characters, boards and pieces</span></span><span class="badge">${myCoins()} coins</span></button>
   <button class="slim rise" style="animation-delay:.38s" onclick="go('puzzles')"><span class="ic">${ICONS.target}</span><span><b>Daily Quest</b><span>Solve today's puzzle${(me?me.dailyStreak:guest.dailyStreak)?' · '+(me?me.dailyStreak:guest.dailyStreak)+'-day streak':', keep your streak'}</span></span><span class="badge">+40 XP</span></button>
   <button class="slim rise" style="animation-delay:.4s" onclick="startQuickPlay()"><span class="ic">${ICONS.bolt}</span><span><b>Quick Play</b><span>One tap matchmaking vs a real player</span></span><span class="badge">Online</span></button>
   <button class="slim rise" style="animation-delay:.44s" onclick="document.getElementById('missions').classList.toggle('open')"><span class="ic">${ICONS.star}</span><span><b>Today's Missions</b><span>${ready?ready+' reward ready to claim':'Play, win and solve to earn XP'}</span></span>${ready?`<span class="badge">${ready} ready</span>`:''}</button>
@@ -1543,7 +1551,6 @@ function homeHTML(){
      ${d.claimed?'<span class="done">Claimed</span>':done?`<button class="claim" onclick="claimMission('${d.id}')">Claim</button>`:`<span class="done" style="color:var(--muted)">${Math.min(d.progress,d.target)}/${d.target}</span>`}</div>`}).join('')}
   </div>
   <button class="slim" onclick="openTournament()"><span class="ic">${ICONS.trophy}</span><span><b>Bot Tournament</b><span>${tournamentState().champion?'Nord Champion — play again':'Knockout bracket · Quarter-Final to Final'}</span></span><span class="badge">${tournamentState().champion?'Champion':TOURNAMENT[tournamentState().stage].round}</span></button>
-  <button class="slim" onclick="openStore()"><span class="ic">${ICONS.star}</span><span><b>Store</b><span>Characters, boards and pieces</span></span><span class="badge">${myCoins()} coins</span></button>
  </div></div>`;
 }
 function playAgain(){
