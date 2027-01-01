@@ -139,3 +139,11 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   success INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_login_attempts ON login_attempts (rate_key, attempted_at);
+
+CREATE TABLE IF NOT EXISTS profile_likes (
+  from_user_id TEXT NOT NULL REFERENCES users (id),
+  to_user_id TEXT NOT NULL REFERENCES users (id),
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (from_user_id, to_user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_profile_likes_to ON profile_likes (to_user_id);

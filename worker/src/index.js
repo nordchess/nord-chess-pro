@@ -660,10 +660,32 @@ async function handleGoogleComplete(request, db) {
   return json(request, { token: await createSession(db, id, request), user: privateUser(user) }, 201);
 }
 
+// Profile likes (profile_likes table, migrations-profile-likes.sql).
+// Pre-migration databases report 0 / not-liked instead of failing.
+async function profileLikes(db, userId, viewerId) {
+  try {
+    const row = await db.prepare(
+      "SELECT COUNT(*) AS n FROM profile_likes WHERE to_user_id = ?"
+    ).bind(userId).first();
+    let likedByMe = false;
+    if (viewerId && viewerId !== userId) {
+      const mine = await db.prepare(
+        "SELECT 1 AS x FROM profile_likes WHERE from_user_id = ? AND to_user_id = ?"
+      ).bind(viewerId, userId).first();
+      likedByMe = !!mine;
+    }
+    return { likes: row ? row.n : 0, likedByMe };
+  } catch {
+    return { likes: 0, likedByMe: false };
+  }
+}
+
 async function handlePublicProfile(request, db, username) {
   const user = await db.prepare("SELECT * FROM users WHERE username = ? COLLATE NOCASE")
     .bind(username).first();
   if (!user) return err(request, "Player not found", 404);
+  const viewer = await authUser(request, db).catch(() => null);
+  const likeInfo = await profileLikes(db, user.id, viewer ? viewer.id : null);
   const [friends, recent] = await Promise.all([
     db.prepare("SELECT COUNT(*) AS n FROM friendships WHERE user_id = ?").bind(user.id).first(),
     db.prepare(
@@ -674,6 +696,8 @@ async function handlePublicProfile(request, db, username) {
   return json(request, {
     profile: {
       ...publicUser(user),
+      likes: likeInfo.likes,
+      likedByMe: likeInfo.likedByMe,
       friendsCount: friends ? friends.n : 0,
       recentGames: (recent.results || []).map((g) => ({
         opponent: g.opponent,
@@ -959,8 +983,40 @@ export default {
       const me = await authUser(request, db);
       if (!me) return err(request, "Login required", 401);
 
-      if (path === "/api/me" && method === "GET")
-        return json(request, { user: privateUser(me) });
+      if (path === "/api/me" && method === "GET") {
+        const likeInfo = await profileLikes(db, me.id, null);
+        return json(request, { user: { ...privateUser(me), likes: likeInfo.likes } });
+      }
+
+      // Toggle a profile like: one per player, never your own profile.
+      const likeMatch = path.match(/^\/api\/profile\/([^/]+)\/like$/);
+      if (likeMatch && method === "POST") {
+        const target = await db.prepare(
+          "SELECT id, username FROM users WHERE username = ? COLLATE NOCASE"
+        ).bind(decodeURIComponent(likeMatch[1])).first();
+        if (!target) return err(request, "Player not found", 404);
+        if (target.id === me.id)
+          return err(request, "You cannot like your own profile", 400);
+        try {
+          const existing = await db.prepare(
+            "SELECT 1 AS x FROM profile_likes WHERE from_user_id = ? AND to_user_id = ?"
+          ).bind(me.id, target.id).first();
+          if (existing) {
+            await db.prepare(
+              "DELETE FROM profile_likes WHERE from_user_id = ? AND to_user_id = ?"
+            ).bind(me.id, target.id).run();
+          } else {
+            await db.prepare(
+              "INSERT INTO profile_likes (from_user_id, to_user_id, created_at) VALUES (?,?,?)"
+            ).bind(me.id, target.id, nowIso()).run();
+          }
+          const likeInfo = await profileLikes(db, target.id, me.id);
+          return json(request, { ok: true, liked: likeInfo.likedByMe, likes: likeInfo.likes });
+        } catch {
+          return err(request,
+            "Profile likes are not set up on the server yet (migrations-profile-likes.sql not applied)", 503);
+        }
+      }
 
       if (path === "/api/account/google-photo" && method === "POST") {
         const b = await readBody(request);

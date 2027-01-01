@@ -235,6 +235,44 @@ h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;m
 .bchip{background:rgba(255,255,255,.14);border-radius:14px;padding:10px;text-align:center}
 .bchip .v{font-family:var(--disp);font-weight:700;font-size:17px}
 .bchip .k{font-family:var(--label);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#cfe0ff}
+
+/* profile banner (Free Fire-style layout, Cobalt Sport) */
+.pbanner{padding:16px 18px 14px}
+.pbanner::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 52%,rgba(255,255,255,.14) 52.2%,rgba(255,255,255,.05) 68%,transparent 68.2%);pointer-events:none}
+.pb-top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pb-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:4px 10px;font-family:var(--label);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.pb-tag svg{width:13px;height:13px}
+.pb-gear{margin-left:auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;display:grid;place-items:center;flex:none}
+.pb-gear svg{width:20px;height:20px}
+.pb-main{display:flex;gap:15px;align-items:flex-start}
+.pb-av{position:relative;flex:none}
+.pb-av .avatar{width:92px;height:92px;border-radius:20px;border:3px solid rgba(255,255,255,.85);box-shadow:0 12px 26px rgba(0,20,80,.45);font-size:34px;background:linear-gradient(145deg,#fff,#cfe0ff);color:var(--cobalt-deep)}
+.pb-av .avatar img{border-radius:17px}
+.pb-lv{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#fff;color:var(--cobalt-deep);font-family:var(--disp);font-size:11px;font-weight:700;border-radius:999px;padding:3px 11px;box-shadow:0 4px 12px rgba(0,20,80,.35);white-space:nowrap}
+.pb-mid{flex:1;min-width:0;padding-top:2px}
+.pb-mid h2{font-size:25px;line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-handle{color:#cfe0ff;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-line{display:flex;align-items:center;gap:7px;color:#dbe7ff;font-size:12.5px;font-weight:600;margin-top:7px}
+.pb-stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:11px}
+.pb-stat{display:flex;align-items:center;gap:5px;font-family:var(--disp);font-weight:700;font-size:14px}
+.pb-stat svg{width:16px;height:16px;color:#bcd4ff}
+.pb-stat small{font-family:var(--label);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#cfe0ff;font-weight:700}
+.pb-like{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:16px;padding:10px 12px;font-family:var(--disp);font-weight:700;font-size:15px;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .25s}
+.pb-like svg{width:22px;height:22px}
+.pb-like:active{transform:scale(.9)}
+.pb-like.liked{background:#fff;color:var(--cobalt-deep)}
+.pb-like[disabled]{opacity:.85}
+.pb-foot{display:flex;align-items:flex-end;gap:12px;margin-top:16px}
+.pb-xp{flex:1;min-width:0}
+.pb-xp .xpbar{margin-top:0}
+.pb-xp .xplabels{display:flex;justify-content:space-between;font-size:11.5px;color:#cfe0ff;margin-top:5px}
+.pb-id{margin-left:auto;display:flex;align-items:center;gap:7px;background:rgba(0,20,80,.28);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:6px 10px;font-family:var(--label);font-size:11px;font-weight:700;letter-spacing:.08em;flex:none}
+.pb-id svg{width:14px;height:14px}
+.pb-bio{margin:12px 0 0;color:#dbe7ff;font-size:13.5px}
+@media(max-width:480px){.pb-av .avatar{width:76px;height:76px}.pb-mid h2{font-size:20px}.pb-stats{gap:10px}.pb-stat{font-size:12.5px}.pb-like{padding:8px 9px;font-size:13px}}
+@media(min-width:900px){.pb-av .avatar{width:108px;height:108px}.pb-mid h2{font-size:30px}}
+body.no-anim .pb-like{transition:none}
+@media(prefers-reduced-motion:reduce){.pb-like{transition:none}}
 .avpick{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .avopt{position:relative;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,var(--cobalt2),var(--cobalt-deep));color:#fff;display:grid;place-items:center;font-family:var(--disp);font-weight:700;border:3px solid transparent;overflow:hidden;padding:0}
 .avopt svg{width:66%;height:66%}
@@ -771,6 +809,8 @@ const ICONS={
  bolt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
  wave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9c3-3 6-3 9 0s6 3 9 0M2 15c3-3 6-3 9 0s6 3 9 0"/></svg>',
  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6z"/><path d="M8.5 11V6.5a3.5 3.5 0 0 1 7 0V11"/></svg>',
+ thumb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm0 0l4.2-7.2c1.6 0 2.8 1.2 2.8 2.8L13.4 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
  peak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20L9 8l4 6 3-4 5 10z"/></svg>'};
 function demoAvatarSVG(id){
  const piece={knight:'n',king:'k',queen:'q',rook:'r',bishop:'b',pawn:'p'}[id];
@@ -2327,23 +2367,61 @@ async function openRanks(){
    :'<div class="empty">No ranked players yet. Be the first.</div>';
  }catch(e){$('#rankList').innerHTML=`<div class="err show">${esc(e.message)}</div>`}
 }
+
+function profileBannerHTML(o){
+ const wr=o.games?Math.round((o.wins/o.games)*100):0;
+ const stat=(ic,v,k)=>`<span class="pb-stat">${ic}${v}<small>${k}</small></span>`;
+ return `<section class="banner pbanner ${o.rise?'rise':''}">
+  <div class="pb-top"><span class="pb-tag"><span class="crown">${ICONS.crown}</span>${league(o.rating)} League</span>
+  ${o.own?`<button class="pb-gear" onclick="openSettings()" aria-label="Settings">${ICONS.gear}</button>`:''}</div>
+  <div class="pb-main">
+   <div class="pb-av">${avatarHTML(o.avatar,o.name,o.own?'mine':'')}<span class="pb-lv">Lv. ${o.level}</span></div>
+   <div class="pb-mid"><h2>${esc(o.name)}</h2>
+    <div class="pb-handle">@${esc(o.username)}</div>
+    <div class="pb-line"><span class="flag"></span>Bangladesh · ${league(o.rating)} League</div>
+    <div class="pb-stats">
+     ${stat(ICONS.swords,o.games,'Games')}${stat(ICONS.trophy,o.wins,'Wins')}
+     ${stat(ICONS.target,wr+'%','Win Rate')}${stat(ICONS.star,o.rating,'Rating')}
+    </div>
+   </div>
+   <button class="pb-like ${o.liked?'liked':''}" id="pbLike" ${o.own?'disabled title="Likes from other players"':`onclick="toggleProfileLike('${esc(o.username)}',this)"`} aria-label="Profile likes">${ICONS.thumb}<span>${o.likes||0}</span></button>
+  </div>
+  ${o.bio?`<p class="pb-bio">${esc(o.bio)}</p>`:''}
+  <div class="pb-foot">
+   ${o.own?`<div class="pb-xp"><div class="xpbar"><i style="width:${o.xpPct}%"></i></div>
+    <div class="xplabels"><span>${o.xp} XP · ${o.coins} Coins · Streak ${o.streak}</span><span>${300-(o.xp%300)} XP to Lv ${o.level+1}</span></div></div>`:''}
+   <button class="pb-id" onclick="copyPlayerId('${esc(o.username)}')" aria-label="Copy player ID">ID: @${esc(o.username)}${ICONS.copy}</button>
+  </div>
+ </section>`;
+}
+function copyPlayerId(username){
+ const done=()=>toast('Player ID copied: @'+username);
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText('@'+username).then(done).catch(()=>toast('@'+username));
+ else toast('@'+username);
+ snd('tap');
+}
+let likeBusy=false;
+async function toggleProfileLike(username,btn){
+ if(likeBusy)return;
+ if(!me){toast('Log in to like this profile');return}
+ likeBusy=true;
+ try{
+  const d=await api('/api/profile/'+encodeURIComponent(username)+'/like',{method:'POST',body:{}});
+  btn.classList.toggle('liked',!!d.liked);
+  btn.querySelector('span').textContent=d.likes;
+  snd(d.liked?'coin':'tap');
+ }catch(e){toast(e.message)}
+ likeBusy=false;
+}
 async function openPublicProfile(username){
  showSheet('<div class="skel" style="height:190px"></div><div class="skel"></div><div class="skel"></div>');
  try{const d=await api('/api/profile/'+encodeURIComponent(username));const p=d.profile||d;
   const rel=friendsCache?(friendsCache.friends||[]).some(f=>f.username===username)?'friend'
     :(friendsCache.outgoing||[]).some(f=>f.username===username)?'requested':'none':'none';
   showSheet(`
-   <div class="banner" style="margin-bottom:16px">
-    <div style="display:flex;gap:16px;align-items:center">${avatarHTML(p.avatar,p.displayName)}
-     <div style="min-width:0"><h2>${esc(p.displayName)}</h2><div class="handle">@${esc(p.username)} · Bangladesh</div>
-     <span class="pill" style="margin-top:8px"><span class="crown">${ICONS.crown}</span>${league(p.rating)} League</span></div></div>
-    <div class="bchips">
-     <div class="bchip"><div class="v">${p.rating}</div><div class="k">Rating</div></div>
-     <div class="bchip"><div class="v">${p.games??((p.wins||0)+(p.losses||0)+(p.draws||0))}</div><div class="k">Games</div></div>
-     <div class="bchip"><div class="v">${p.winRate!=null?Math.round(p.winRate)+'%':'—'}</div><div class="k">Win Rate</div></div>
-    </div>
-    ${p.bio?`<p style="margin:14px 0 0;color:#dbe7ff;font-size:14px">${esc(p.bio)}</p>`:''}
-   </div>
+   ${profileBannerHTML({avatar:p.avatar,name:p.displayName,username:p.username,rating:p.rating,
+     level:p.level||1,games:p.games??((p.wins||0)+(p.losses||0)+(p.draws||0)),wins:p.wins||0,
+     likes:p.likes||0,liked:!!p.likedByMe,own:!!(me&&me.username===p.username),bio:p.bio||''})}
    <div style="display:flex;gap:10px">
     <button class="btn btn-cobalt" style="flex:1" onclick="closeSheet();challengeFriend('${esc(p.username)}')">Challenge</button>
     ${me&&me.username!==p.username?(rel==='friend'?'<button class="btn btn-ghost" style="flex:1" disabled>Friends</button>'
@@ -2362,21 +2440,9 @@ function profileHTML(){
  const w=me?me.wins:guest.wins,l=me?me.losses:guest.losses,dr=me?me.draws:guest.draws;
  const recent=store.get('nordRecent',[]);
  return `
- <section class="banner rise">
-  <div style="display:flex;gap:16px;align-items:center">
-   <div style="position:relative;flex:none"><div class="ring" style="--p:${pct}%">${avatarHTML(myAvatar(),myName())}</div><span class="lvl">Lv ${lvl}</span></div>
-   <div style="min-width:0"><span class="pill"><span class="crown">${ICONS.crown}</span>${league(myRating())} League</span>
-    <h2 style="margin-top:8px">${esc(myName())} <span class="flag"></span></h2>
-    <div class="handle">${esc(myHandle())}${me&&me.bio?' · '+esc(me.bio):!me&&guest.bio?' · '+esc(guest.bio):''}</div></div>
-  </div>
-  <div class="xpbar"><i style="width:${pct}%"></i></div>
-  <div style="display:flex;justify-content:space-between;font-size:12px;color:#cfe0ff;margin-top:6px"><span>${xp} XP</span><span>${300-(xp%300)} XP to Lv ${lvl+1}</span></div>
-  <div class="bchips">
-   <div class="bchip"><div class="v">${myRating()}</div><div class="k">Rating</div></div>
-   <div class="bchip"><div class="v">${myCoins()}</div><div class="k">Coins</div></div>
-   <div class="bchip"><div class="v">${me?me.streak:guest.streak}</div><div class="k">Win Streak</div></div>
-  </div>
- </section>
+ ${profileBannerHTML({avatar:myAvatar(),name:myName(),username:me?me.username:'guest',
+   rating:myRating(),level:lvl,games:w+l+dr,wins:w,likes:me?(me.likes||0):0,own:true,rise:true,
+   bio:me?(me.bio||''):(guest.bio||''),xp,xpPct:pct,coins:myCoins(),streak:me?me.streak:guest.streak})}
  <div class="statstrip rise" style="animation-delay:.08s">
   <div class="stat"><div class="v">${w+l+dr}</div><div class="k">Games</div></div>
   <div class="stat"><div class="v">${w}W ${l}L ${dr}D</div><div class="k">Record</div></div>

@@ -32,7 +32,8 @@ plus localhost dev origins.
 | POST | `/api/account/2fa/disable` | yes | `{currentPassword,code}` password (when set) + TOTP/recovery code required. |
 | GET | `/api/sessions` | yes | Active sessions: `{sessions:[{id,device,createdAt,lastActiveAt,current}]}` device from User-Agent. |
 | POST | `/api/sessions/revoke` | yes | `{id}` revoke one other session, or `{allOthers:true}`. Current session cannot be revoked here. |
-| GET | `/api/profile/:username` | – | Public profile only: displayName, username, avatar, rating, peak, wins/losses/draws, games, winRate, streak, xp, coins, level, puzzleRating, dailyStreak, ownedItems, avatarFrame, friendsCount, bio, status, joined, recentGames. Never email/phone/birthday. |
+| GET | `/api/profile/:username` | – | Public profile only: displayName, username, avatar, rating, peak, wins/losses/draws, games, winRate, streak, xp, coins, level, puzzleRating, dailyStreak, ownedItems, avatarFrame, friendsCount, likes, likedByMe, bio, status, joined, recentGames. Never email/phone/birthday. |
+| POST | `/api/profile/:username/like` | yes | Toggle a profile like (one per player, own profile rejected) → `{ok,liked,likes}`. Needs `migrations-profile-likes.sql`; pre-migration returns 503 and counts read as 0. |
 | POST | `/api/account/google-photo` | yes | `{idToken}` verified Google token matching the account (same `google_sub` or email) → stores `google_picture`, sets it as avatar, returns `{user}`. |
 | POST | `/api/profile/update` | yes | `{displayName?,bio?,status?,avatar?}` avatar = demo id (e.g. `"owl"`) or `https://` photo URL. |
 | GET | `/api/search?username=` | yes | Prefix search, each result has `relation`: self/friend/requested/incoming/none. |
