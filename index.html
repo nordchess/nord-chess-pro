@@ -406,6 +406,25 @@ body[data-board="neon-night"] .sq .coord{color:#7dd3fc}
 .sortbar{flex-wrap:wrap}
 @media(max-width:430px){.storehead{padding:17px}.storehead h1{font-size:25px}.storeart{height:128px}.storeart.tall{height:164px}.storebody{padding:10px 11px 12px}.storebody b{font-size:13.5px}.tab svg{width:20px;height:20px}}
 @media(max-width:370px){.storegrid{gap:9px}.storetabs button{min-width:96px;font-size:11px;padding:11px 4px}.storebal span{padding:7px 10px;font-size:11px}}
+
+/* Store compact cards (Carrom-style small) */
+.storegrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.storecard{border-radius:14px;border-width:1.5px}
+.storeart{height:82px}.storeart.tall{height:104px}
+.storeart .swbig{width:58px;height:58px;border-radius:10px}
+.storeart .pairbig svg{width:40px;height:40px}
+.storeart .demoart{width:52px;height:52px}
+.storeart .avatar.framed{width:54px!important;height:54px!important}
+.rarity{top:5px;left:5px;font-size:7px;letter-spacing:.1em;padding:3px 6px}
+.usingbadge{top:5px;right:5px;font-size:7px;letter-spacing:.1em;padding:3px 6px}
+.lockveil{font-size:9px;padding:16px 5px 6px;line-height:1.3}
+.storebody{padding:7px 8px 8px}
+.storebody b{font-size:11.5px;line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.storebody .info{font-size:9.5px;margin:2px 0 7px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.storebody button{padding:7px 4px;font-size:11px;min-height:32px}
+@media(min-width:480px){.storegrid{grid-template-columns:repeat(4,minmax(0,1fr))}.storeart{height:92px}.storeart.tall{height:118px}}
+@media(min-width:900px){.storegrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.storeart{height:104px}.storeart.tall{height:136px}.storebody b{font-size:13px}.storebody .info{font-size:10.5px}}
+@media(max-width:370px){.storegrid{gap:7px}.storeart{height:76px}.storeart.tall{height:96px}.storebody b{font-size:10.5px}}
 </style>
 </head>
 <body>
