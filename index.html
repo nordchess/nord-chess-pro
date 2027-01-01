@@ -236,10 +236,14 @@ h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;m
 .bchip .v{font-family:var(--disp);font-weight:700;font-size:17px}
 .bchip .k{font-family:var(--label);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#cfe0ff}
 .avpick{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.avopt{aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,var(--cobalt2),var(--cobalt-deep));color:#fff;display:grid;place-items:center;font-family:var(--disp);font-weight:700;border:3px solid transparent;overflow:hidden;padding:0}
+.avopt{position:relative;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,var(--cobalt2),var(--cobalt-deep));color:#fff;display:grid;place-items:center;font-family:var(--disp);font-weight:700;border:3px solid transparent;overflow:hidden;padding:0}
 .avopt svg{width:66%;height:66%}
 .avopt img{width:100%;height:100%;object-fit:cover}
 .avopt.sel{border-color:var(--navy);transform:scale(1.06)}
+.avopt .gbadge{position:absolute;right:2px;bottom:2px;width:38%;height:38%;max-width:22px;max-height:22px;border-radius:50%;background:#fff;color:#4285f4;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:12px;border:2px solid #fff;box-shadow:0 1px 4px rgba(10,31,77,.35);line-height:1}
+.avopt.gtile,.avopt.fbtile{background:var(--soft);border-color:var(--line)}
+.avopt.gtile{color:#4285f4;font-size:26px}
+.avopt.fbtile{color:#1877f2;font-size:28px;opacity:.75}
 .photorow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--soft);border:2px solid transparent;border-radius:16px;padding:10px 12px;margin-bottom:10px;color:var(--navy)}
 .photorow.sel{border-color:var(--cobalt)}
 .photorow:disabled{opacity:.55}
@@ -2411,23 +2415,27 @@ function openEditProfile(){
  <div class="field"><label>Display name</label><input id="epName" value="${esc(myName())}"></div>
  <div class="field"><label>Bio</label><input id="epBio" value="${esc(me?me.bio||'':guest.bio||'')}" placeholder="A line about you"></div>
  <div class="optlabel">Profile picture</div>
- ${me?(googlePhoto?`<button class="photorow ${editAvatar===googlePhoto?'sel':''}" id="useGooglePhoto"><img src="${esc(googlePhoto)}" referrerpolicy="no-referrer" alt=""><span style="flex:1"><b>Use Google photo</b><span>Your Google account picture</span></span></button>`
-   :`<div class="photorow"><span class="ph-ic">G</span><span style="flex:1"><b>Use Google photo</b><span>Sign in with Google to fetch your photo</span></span></div><div id="googlePhotoBtnWrap"><button class="googlebtn" style="margin-top:0" onclick="initGooglePhotoButton(true)">Continue with Google</button></div>`)
-  :`<div class="photorow"><span class="ph-ic">G</span><span style="flex:1"><b>Use Google photo</b><span>Log in first to use your Google photo</span></span></div>`}
- <button class="photorow" disabled><span class="ph-ic">f</span><span style="flex:1"><b>Use Facebook photo</b><span>Facebook login not set up yet</span></span></button>
  <div class="avpick" id="avPick">
+  ${googlePhoto?`<button class="avopt ${editAvatar===googlePhoto?'sel':''}" id="useGooglePhoto" title="Google" aria-label="Google photo"><img src="${esc(googlePhoto)}" referrerpolicy="no-referrer" alt=""><span class="gbadge">G</span></button>`
+   :`<button class="avopt gtile" id="useGooglePhoto" title="Google" aria-label="Google photo">G</button>`}
+  <button class="avopt fbtile" id="useFacebookPhoto" title="Facebook" aria-label="Facebook photo">f</button>
   ${ownedChars.map(it=>{const b=BOTS.find(x=>x.id===it.botId);return b?`<button class="avopt ${editAvatar===it.id?'sel':''}" data-av="${it.id}" title="${esc(it.label)}"><img src="${b.img}" alt="${esc(it.label)}"></button>`:''}).join('')}
   ${DEMO_AVATARS.map(id=>`<button class="avopt ${editAvatar===id?'sel':''}" data-av="${id}">${demoAvatarSVG(id)}</button>`).join('')}
  </div>
+ <div id="googlePhotoBtnWrap" style="display:none;margin-top:14px"></div>
  <div style="height:20px"></div>
  <button class="btn btn-cobalt btn-block" onclick="saveProfile()">Save Profile</button>`);
  $$('#avPick .avopt').forEach(b=>b.onclick=()=>{editAvatar=b.dataset.av;
   $$('#avPick .avopt').forEach(x=>x.classList.toggle('sel',x===b));
   const g=$('#useGooglePhoto');if(g)g.classList.remove('sel');snd('tap')});
  const gp=$('#useGooglePhoto');
- if(gp)gp.onclick=()=>{editAvatar=googlePhoto;gp.classList.add('sel');
-  $$('#avPick .avopt').forEach(x=>x.classList.remove('sel'));snd('tap')};
- if(me&&!googlePhoto)initGooglePhotoButton(false);
+ if(gp)gp.onclick=()=>{
+  if(googlePhoto){editAvatar=googlePhoto;
+   $$('#avPick .avopt').forEach(x=>x.classList.toggle('sel',x===gp));snd('tap')}
+  else if(!me){toast('Log in first to use your Google photo')}
+  else{const w=$('#googlePhotoBtnWrap');if(w)w.style.display='block';initGooglePhotoButton(true)}};
+ const fp=$('#useFacebookPhoto');
+ if(fp)fp.onclick=()=>toast('Facebook login is not set up yet');
 }
 let googlePhotoInFlight=false;
 function googlePhotoFail(msg){googlePhotoInFlight=false;const e=$('#editErr');if(e){e.textContent=msg;e.classList.add('show')}else toast(msg)}
