@@ -600,7 +600,7 @@ async function equipItem(kind,id){
 }
 let storeTab='characters',storeSortDesc=true;
 function openStore(tab){
- const map={board:'boards',piece:'pieces',frame:'characters',character:'characters',demo:'characters',boards:'boards',pieces:'pieces',characters:'characters'};
+ const map={board:'boards',piece:'pieces',frame:'frames',character:'characters',demo:'avatars',boards:'boards',pieces:'pieces',characters:'characters',frames:'frames',avatars:'avatars'};
  if(tab)storeTab=map[tab]||'characters';
  view='store';snd('tap');render();window.scrollTo(0,0);
 }
@@ -668,13 +668,13 @@ async function storeAction(kind,id,fromDetail){
  }
 }
 function storeHTML(){
- const kinds={characters:['character','demo','frame'],boards:['board'],pieces:['piece']}[storeTab];
+ const kinds={characters:['character'],boards:['board'],pieces:['piece'],frames:['frame'],avatars:['demo']}[storeTab]||['character'];
  const items=SHOP_ITEMS.filter(i=>kinds.includes(i.kind))
   .sort((a,b)=>((RARITY_RANK[a.rarity]??0)-(RARITY_RANK[b.rarity]??0))*(storeSortDesc?-1:1)||a.price-b.price);
  return `<section class="storehead rise"><div class="eyebrow" style="color:#bcd2ff">Nord Chess Pro</div><h1>Store</h1>
-  <p>Collect characters, boards and pieces. Characters equip as your profile avatar.</p>
+  <p>Collect characters, boards, pieces, frames and avatars — each in its own tab.</p>
   <div class="storebal"><span>${myCoins()} coins</span><span>Level ${myLevel()}</span><span>${ownedItems().length} collected</span></div></section>
- <div class="storetabs rise" style="animation-delay:.06s">${[['characters','Characters'],['boards','Boards'],['pieces','Pieces']].map(([k,l])=>`<button class="${storeTab===k?'sel':''}" onclick="setStoreTab('${k}')">${l}</button>`).join('')}</div>
+ <div class="storetabs rise" style="animation-delay:.06s">${[['characters','Characters'],['boards','Boards'],['pieces','Pieces'],['frames','Frames'],['avatars','Avatars']].map(([k,l])=>`<button class="${storeTab===k?'sel':''}" onclick="setStoreTab('${k}')">${l}</button>`).join('')}</div>
  <div class="sortbar rise" style="animation-delay:.1s"><b>Sort by rarity</b><span style="font-size:12px;color:var(--muted)">${storeSortDesc?'Mythic first':'Standard first'}</span>
   <button onclick="toggleStoreSort()">${storeSortDesc?'Highest ↓':'Lowest ↑'}</button></div>
  <div class="storegrid">${items.map(storeCard).join('')}</div>`;
@@ -1642,7 +1642,7 @@ function homeHTML(){
    <button class="mode rise" style="animation-delay:.26s" onclick="openSheet('online')"><span class="tile">${ICONS.globe}</span><span><h4>Online Arena</h4><p>Create a room, invite a friend</p></span><span class="chev">›</span></button>
    <button class="mode rise" style="animation-delay:.32s" onclick="openSheet('dual')"><span class="tile">${ICONS.friends}</span><span><h4>Local Duel</h4><p>Two players, one device</p></span><span class="chev">›</span></button>
   </div>
-  <button class="slim rise" style="animation-delay:.36s" onclick="openStore()"><span class="ic">${ICONS.bag}</span><span><b>Store</b><span>Characters, boards and pieces</span></span><span class="badge">${myCoins()} coins</span></button>
+  <button class="slim rise" style="animation-delay:.36s" onclick="openStore()"><span class="ic">${ICONS.bag}</span><span><b>Store</b><span>Characters, boards, pieces, frames, avatars</span></span><span class="badge">${myCoins()} coins</span></button>
   <button class="slim rise" style="animation-delay:.38s" onclick="go('puzzles')"><span class="ic">${ICONS.target}</span><span><b>Daily Quest</b><span>Solve today's puzzle${(me?me.dailyStreak:guest.dailyStreak)?' · '+(me?me.dailyStreak:guest.dailyStreak)+'-day streak':', keep your streak'}</span></span><span class="badge">+40 XP</span></button>
   <button class="slim rise" style="animation-delay:.4s" onclick="startQuickPlay()"><span class="ic">${ICONS.bolt}</span><span><b>Quick Play</b><span>One tap matchmaking vs a real player</span></span><span class="badge">Online</span></button>
   <button class="slim rise" style="animation-delay:.44s" onclick="document.getElementById('missions').classList.toggle('open')"><span class="ic">${ICONS.star}</span><span><b>Today's Missions</b><span>${ready?ready+' reward ready to claim':'Play, win and solve to earn XP'}</span></span>${ready?`<span class="badge">${ready} ready</span>`:''}</button>
