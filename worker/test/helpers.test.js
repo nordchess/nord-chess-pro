@@ -42,3 +42,46 @@ assert.ok(!validUsername("ab"));
 assert.ok(!validUsername("bad name!"));
 
 console.log("All helper tests passed.");
+
+// ---- TOTP / recovery helpers (async, RFC 4226 test vectors) ----
+(async () => {
+  eval(extract("timingSafeEqual"));
+  const start = src.indexOf("// __TOTP_HELPERS_START__");
+  const end = src.indexOf("// __TOTP_HELPERS_END__");
+  assert(start >= 0 && end > start, "totp helper markers");
+  eval(src.slice(start, end));
+
+  // Base32 roundtrip
+  const raw = new Uint8Array([0, 1, 2, 250, 251, 252, 10, 99]);
+  assert.deepStrictEqual([...base32Decode(base32Encode(raw))], [...raw]);
+  assert.strictEqual(base32Encode(new TextEncoder().encode("12345678901234567890")),
+    "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ");
+
+  // RFC 4226 HOTP vectors, secret = ASCII "12345678901234567890"
+  const secretBytes = new TextEncoder().encode("12345678901234567890");
+  const vectors = ["755224", "287082", "359152", "969429", "338314",
+    "254676", "287922", "162583", "399871", "520489"];
+  for (let counter = 0; counter < vectors.length; counter++)
+    assert.strictEqual(await hotpCode(secretBytes, counter), vectors[counter]);
+
+  // TOTP verify: current step, ±1 step accepted, wrong code rejected
+  const secret = generateTotpSecret();
+  assert.strictEqual(secret.length, 32);
+  const now = 1700000000000;
+  const code = await totpCode(secret, now);
+  assert.ok(await verifyTotp(secret, code, now));
+  assert.ok(await verifyTotp(secret, code, now + 30000)); // next step, -1 window
+  assert.ok(await verifyTotp(secret, code, now - 30000)); // prev step, +1 window
+  assert.ok(!(await verifyTotp(secret, code, now + 120000))); // too far
+  assert.ok(!(await verifyTotp(secret, "000000" === code ? "111111" : "000000", now)));
+  assert.ok(!(await verifyTotp(secret, "12345", now)));
+
+  // Recovery codes: format + normalization
+  const codes = generateRecoveryCodes(8);
+  assert.strictEqual(codes.length, 8);
+  for (const c of codes) assert.match(c, /^[A-Z2-7]{4}-[A-Z2-7]{4}-[A-Z2-7]{4}$/);
+  assert.strictEqual(normalizeRecoveryCode(codes[0].toLowerCase().replace(/-/g, " ")),
+    normalizeRecoveryCode(codes[0]));
+
+  console.log("All TOTP/recovery tests passed.");
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -441,7 +441,8 @@ function showAuth(tab='login'){
  </div>`;
  const lf=$('#loginForm'),sf=$('#signupForm');
  if(lf)lf.onsubmit=async e=>{e.preventDefault();const f=new FormData(lf);authBusy(true);
-  try{const d=await api('/api/login',{method:'POST',body:{identifier:f.get('identifier'),password:f.get('password')}});setSession(d.token,d.user)}
+  try{const d=await api('/api/login',{method:'POST',body:{identifier:f.get('identifier'),password:f.get('password')}});
+   if(d.needs2fa)showTwoFactor(d.pendingToken);else setSession(d.token,d.user)}
   catch(err){authError(err.message)}finally{authBusy(false)}};
  if(sf)sf.onsubmit=async e=>{e.preventDefault();const f=new FormData(sf);
   if(f.get('password')!==f.get('confirm'))return authError('Passwords do not match.');
@@ -463,7 +464,8 @@ function onGoogleCredential(r){
  googleBusyTimer=setTimeout(()=>googleFail('Google sign-in timed out. Please try again, or use email login.'),30000);
  api('/api/google',{method:'POST',body:{idToken:r.credential}}).then(d=>{
    clearTimeout(googleBusyTimer);
-   if(d.needsUsername){pendingGoogle=d;showGoogleComplete(d.profile)}
+   if(d.needs2fa)showTwoFactor(d.pendingToken);
+   else if(d.needsUsername){pendingGoogle=d;showGoogleComplete(d.profile)}
    else setSession(d.token,d.user);
  }).catch(err=>googleFail(err.message)).finally(()=>{googleInFlight=false;authBusy(false)});
 }
@@ -488,6 +490,23 @@ function initGoogleButton(manual){
  document.head.appendChild(s);
 }
 function googleLogin(){initGoogleButton(true)}
+function showTwoFactor(pendingToken){
+ $('#auth').classList.add('open');
+ $('#auth').innerHTML=`<div class="authwrap">
+  <div class="logo"><div class="mark">${ICONS.shield}</div>
+  <h1>Two-Factor Check</h1><p>Enter the 6-digit code from your authenticator app,<br>or one of your recovery codes.</p></div>
+  <div class="err" id="authErr"></div>
+  <form id="tfaForm">
+   <div class="field"><label>Verification code</label>
+   <input name="code" required autocomplete="one-time-code" inputmode="numeric" placeholder="123456" style="text-align:center;font-size:22px;letter-spacing:4px"></div>
+   <button class="btn btn-cobalt btn-block" type="submit">Verify and Log In</button>
+  </form>
+  <button class="guestlink" onclick="showAuth('login')">Back to log in</button>
+ </div>`;
+ $('#tfaForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);authBusy(true);
+  try{const d=await api('/api/login/2fa',{method:'POST',body:{pendingToken,code:String(f.get('code')).trim()}});setSession(d.token,d.user)}
+  catch(err){authError(err.message)}finally{authBusy(false)}};
+}
 function showGoogleComplete(profile){
  $('#auth').innerHTML=`<div class="authwrap">
   <div class="logo"><div class="mark">${profile&&profile.picture?`<img src="${esc(profile.picture)}" style="width:100%;height:100%;object-fit:cover;border-radius:24px">`:getPieceSVG('w','n')}</div>
@@ -1404,12 +1423,13 @@ function openSettings(keep){
 
  <section class="setgroup${secOpen('account')}">${head('account',ICONS.user,'Account')}<div class="setbody"><div class="setinner">
   ${me?`<div class="srow">${avatarHTML(myAvatar(),myName())}<span style="min-width:0"><b>${esc(me.displayName)}</b><span class="sub">@${esc(me.username)} · ${league(myRating())} League · ${myRating()}</span></span></div>
-  ${link(ICONS.user,'Edit Profile','Name, bio and profile picture','closeSheet();openEditProfile()')}
+  ${link(ICONS.chat,'Contact Info',esc([me.email,me.phone].filter(Boolean).join(' · ')||'Add email and phone'),'openContactInfo()')}
+  ${link(ICONS.star,'Birthday',me.birthday?esc(fmtDate(me.birthday))+' · private, never shown publicly':'Not set · private, never shown publicly','openBirthday()')}
+  ${link(ICONS.shield,'Two-Factor Authentication',me.twoFactorEnabled?'On · authenticator code at login':'Off · add an extra login check','openTwoFactor()')}
+  ${link(ICONS.globe,"Where You're Logged In",'Devices with an active session','openSessions()')}
   ${link(ICONS.shield,'Change Password','Keep your account secure','openChangePassword()')}
   ${link(ICONS.flag,'Log Out','Sign out on this device','closeSheet();logout()',true)}`
-  :`<div class="srow"><span class="ic">${ICONS.user}</span><span><b>Guest player</b><span class="sub">Log in to save rating and friends</span></span></div>
-  ${link(ICONS.user,'Edit Profile','Guest name, bio and picture','closeSheet();openEditProfile()')}
-  ${link(ICONS.shield,'Change Password','Log in first to manage your password','closeSheet();showAuth(\'login\')')}
+  :`<div class="srow"><span class="ic">${ICONS.user}</span><span><b>Guest player</b><span class="sub">Log in for contact info, birthday, two-factor and devices</span></span></div>
   <button class="btn btn-cobalt btn-block" style="margin:12px 0" onclick="closeSheet();showAuth('login')">Log In / Sign Up</button>`}
  </div></div></section>
 
@@ -1430,13 +1450,156 @@ function openChangePassword(){
   <button class="btn btn-cobalt btn-block" type="submit">Update Password</button>
  </form>
  <div style="height:10px"></div>
- <button class="btn btn-ghost btn-block" onclick="openSettings(true)">Back to Settings</button>`);
+ <button class="btn btn-ghost btn-block" onclick="backToAccountSettings()">Back to Settings</button>`);
  $('#pwForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
   const err=$('#pwErr');
   if(f.get('next')!==f.get('confirm')){err.textContent='New passwords do not match.';err.classList.add('show');return}
   try{await api('/api/change-password',{method:'POST',body:{currentPassword:f.get('current')||'',newPassword:f.get('next')}});
-   toast('Password updated');openSettings(true)}
+   toast('Password updated');backToAccountSettings()}
   catch(ex){err.textContent=ex.message;err.classList.add('show')}};
+}
+/* ---------- Account settings ---------- */
+function fmtDate(iso){
+ if(!iso)return '';
+ const d=new Date(iso.length===10?iso+'T00:00:00':iso);
+ return Number.isNaN(d.getTime())?String(iso)
+  :d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+}
+function fmtDateTime(iso){
+ if(!iso)return '';
+ const d=new Date(iso);
+ return Number.isNaN(d.getTime())?String(iso)
+  :d.toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+}
+function backToAccountSettings(){settingsOpenSection='account';openSettings(true)}
+function sheetError(id,msg){const e=document.getElementById(id);if(e){e.textContent=msg;e.classList.add('show')}}
+function openContactInfo(){
+ if(!me){closeSheet();showAuth('login');return}
+ showSheet(`<h2>Contact Info</h2><p class="sub">Used for log in and account recovery. Never shown on your public profile.</p>
+ <div class="err" id="ciErr"></div>
+ <form id="ciForm">
+  <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email" value="${esc(me.email||'')}"></div>
+  <div class="field"><label>Phone</label><input name="phone" autocomplete="tel" placeholder="017..." value="${esc(me.phone||'')}"></div>
+  ${me.hasPassword?`<div class="field"><label>Current password</label><input name="current" type="password" required autocomplete="current-password" placeholder="Confirm it is you"></div>`:''}
+  <button class="btn btn-cobalt btn-block" type="submit">Save Contact Info</button>
+ </form>
+ <div style="height:10px"></div>
+ <button class="btn btn-ghost btn-block" onclick="backToAccountSettings()">Back to Settings</button>`);
+ $('#ciForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+  try{const d=await api('/api/account/contact',{method:'POST',body:{email:f.get('email'),phone:f.get('phone'),currentPassword:f.get('current')||''}});
+   me=d.user;toast('Contact info saved');backToAccountSettings()}
+  catch(ex){sheetError('ciErr',ex.message)}};
+}
+function openBirthday(){
+ if(!me){closeSheet();showAuth('login');return}
+ showSheet(`<h2>Birthday</h2><p class="sub">Private. It is never shown on your public profile or leaderboard.</p>
+ <div class="err" id="bdErr"></div>
+ <form id="bdForm">
+  <div class="field"><label>Birthday</label><input name="birthday" type="date" value="${esc(me.birthday||'')}"></div>
+  <button class="btn btn-cobalt btn-block" type="submit">Save Birthday</button>
+ </form>
+ ${me.birthday?`<div style="height:10px"></div><button class="btn btn-ghost btn-block" style="color:var(--bad)" onclick="clearBirthday()">Remove Birthday</button>`:''}
+ <div style="height:10px"></div>
+ <button class="btn btn-ghost btn-block" onclick="backToAccountSettings()">Back to Settings</button>`);
+ $('#bdForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+  try{const d=await api('/api/account/birthday',{method:'POST',body:{birthday:f.get('birthday')}});
+   me=d.user;toast('Birthday saved');backToAccountSettings()}
+  catch(ex){sheetError('bdErr',ex.message)}};
+}
+async function clearBirthday(){
+ try{const d=await api('/api/account/birthday',{method:'POST',body:{birthday:''}});
+  me=d.user;toast('Birthday removed');backToAccountSettings()}
+ catch(ex){sheetError('bdErr',ex.message)}
+}
+function openTwoFactor(){
+ if(!me){closeSheet();showAuth('login');return}
+ if(me.twoFactorEnabled){
+  showSheet(`<h2>Two-Factor Authentication</h2>
+  <p class="sub">On. Logging in asks for a code from your authenticator app, even with Google.</p>
+  <div class="err" id="tfaErr"></div>
+  <form id="tfaOffForm">
+   ${me.hasPassword?`<div class="field"><label>Current password</label><input name="current" type="password" required autocomplete="current-password"></div>`:''}
+   <div class="field"><label>Authenticator or recovery code</label><input name="code" required autocomplete="one-time-code" placeholder="123456"></div>
+   <button class="btn btn-block" style="background:var(--bad);color:#fff" type="submit">Turn Off Two-Factor</button>
+  </form>
+  <div style="height:10px"></div>
+  <button class="btn btn-ghost btn-block" onclick="backToAccountSettings()">Back to Settings</button>`);
+  $('#tfaOffForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+   try{const d=await api('/api/account/2fa/disable',{method:'POST',body:{currentPassword:f.get('current')||'',code:String(f.get('code')).trim()}});
+    me=d.user;toast('Two-factor turned off');backToAccountSettings()}
+   catch(ex){sheetError('tfaErr',ex.message)}};
+  return;
+ }
+ showSheet(`<h2>Two-Factor Authentication</h2>
+ <p class="sub">Add an extra check at login: after your password or Google sign-in, Nord Chess asks for a 6-digit code from an authenticator app (Google Authenticator, Authy, etc.).</p>
+ <div class="err" id="tfaErr"></div>
+ <button class="btn btn-cobalt btn-block" onclick="startTwoFactorSetup()">Set Up Two-Factor</button>
+ <div style="height:10px"></div>
+ <button class="btn btn-ghost btn-block" onclick="backToAccountSettings()">Back to Settings</button>`);
+}
+async function startTwoFactorSetup(){
+ let d;
+ try{d=await api('/api/account/2fa/setup',{method:'POST',body:{}})}
+ catch(ex){sheetError('tfaErr',ex.message);return}
+ const grouped=d.secret.replace(/(.{4})/g,'$1 ').trim();
+ showSheet(`<h2>Set Up Authenticator</h2>
+ <p class="sub">1. Open your authenticator app and add an account.<br>
+ 2. On this phone, tap the button below — or type the setup key manually.<br>
+ 3. Enter the 6-digit code the app shows.</p>
+ <a class="btn btn-cobalt btn-block" style="text-decoration:none;text-align:center" href="${esc(d.otpauthUrl)}">Open in Authenticator App</a>
+ <div class="field" style="margin-top:14px"><label>Setup key (manual entry)</label>
+ <input readonly value="${esc(grouped)}" onclick="this.select()" style="text-align:center;font-family:monospace;letter-spacing:1px"></div>
+ <button class="btn btn-ghost btn-block" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(d.secret)}');toast('Setup key copied')">Copy Setup Key</button>
+ <div class="err" id="tfaErr" style="margin-top:12px"></div>
+ <form id="tfaOnForm" style="margin-top:12px">
+  <div class="field"><label>6-digit code from the app</label>
+  <input name="code" required autocomplete="one-time-code" inputmode="numeric" placeholder="123456" style="text-align:center;font-size:22px;letter-spacing:4px"></div>
+  <button class="btn btn-cobalt btn-block" type="submit">Verify and Turn On</button>
+ </form>
+ <div style="height:10px"></div>
+ <button class="btn btn-ghost btn-block" onclick="backToAccountSettings()">Cancel</button>`);
+ $('#tfaOnForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+  try{const r=await api('/api/account/2fa/enable',{method:'POST',body:{code:String(f.get('code')).trim()}});
+   me=r.user;showRecoveryCodes(r.recoveryCodes||[])}
+  catch(ex){sheetError('tfaErr',ex.message)}};
+}
+function showRecoveryCodes(codes){
+ showSheet(`<h2>Save Your Recovery Codes</h2>
+ <p class="sub">Two-factor is on. Keep these codes somewhere safe — each one works once if you lose your authenticator. They will not be shown again.</p>
+ <div style="background:var(--surface2,#eef3ff);border-radius:16px;padding:16px;text-align:center;font-family:monospace;font-size:17px;line-height:2;letter-spacing:1px">
+ ${codes.map(c=>esc(c)).join('<br>')}</div>
+ <div style="height:12px"></div>
+ <button class="btn btn-ghost btn-block" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(codes.join('\n'))}');toast('Recovery codes copied')">Copy Codes</button>
+ <div style="height:10px"></div>
+ <button class="btn btn-cobalt btn-block" onclick="toast('Two-factor is on');backToAccountSettings()">I Saved Them — Done</button>`);
+}
+async function openSessions(){
+ if(!me){closeSheet();showAuth('login');return}
+ showSheet(`<h2>Where You're Logged In</h2><p class="sub">Loading your devices…</p>`);
+ let d;
+ try{d=await api('/api/sessions')}
+ catch(ex){showSheet(`<h2>Where You're Logged In</h2><div class="err show">${esc(ex.message)}</div>
+  <button class="btn btn-ghost btn-block" onclick="backToAccountSettings()">Back to Settings</button>`);return}
+ const rows=(d.sessions||[]).map(s=>`<div class="srow"><span class="ic">${ICONS.globe}</span>
+  <span style="min-width:0"><b>${esc(s.device)}${s.current?' · This device':''}</b>
+  <span class="sub">Last active ${esc(fmtDateTime(s.lastActiveAt))} · signed in ${esc(fmtDate(s.createdAt))}</span></span>
+  ${s.current?'':`<span class="end"><button class="btn btn-ghost" style="color:var(--bad);padding:8px 14px" onclick="revokeSession('${esc(s.id)}')">Log Out</button></span>`}
+ </div>`).join('');
+ const others=(d.sessions||[]).filter(s=>!s.current).length;
+ showSheet(`<h2>Where You're Logged In</h2>
+ <p class="sub">Every device signed in to @${esc(me.username)}. Log out any device you do not recognise.</p>
+ <div class="setgroup open"><div class="setbody"><div class="setinner">${rows||'<p class="sub">No active sessions found.</p>'}</div></div></div>
+ ${others?`<button class="btn btn-block" style="background:var(--bad);color:#fff;margin-top:12px" onclick="revokeAllOtherSessions()">Log Out All Other Devices (${others})</button>`:''}
+ <div style="height:10px"></div>
+ <button class="btn btn-ghost btn-block" onclick="backToAccountSettings()">Back to Settings</button>`);
+}
+async function revokeSession(id){
+ try{await api('/api/sessions/revoke',{method:'POST',body:{id}});toast('Device logged out');openSessions()}
+ catch(ex){toast(ex.message)}
+}
+async function revokeAllOtherSessions(){
+ try{await api('/api/sessions/revoke',{method:'POST',body:{allOthers:true}});toast('All other devices logged out');openSessions()}
+ catch(ex){toast(ex.message)}
 }
 /* ---------- Puzzles ---------- */
 const PUZZLES=[

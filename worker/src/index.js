@@ -15,6 +15,8 @@ const PENDING_GOOGLE_MINUTES = 15;
 const PBKDF2_ITERATIONS = 100000;
 const LOGIN_MAX_ATTEMPTS = 10; // per identifier+IP per 15 minutes
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const PENDING_2FA_MINUTES = 10;
+const PENDING_2FA_MAX_ATTEMPTS = 5;
 
 // ---------------------------------------------------------------- helpers
 
@@ -76,6 +78,83 @@ function timingSafeEqual(a, b) {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
+}
+
+// ---------------------------------------------------------------- totp
+// __TOTP_HELPERS_START__
+const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function base32Encode(bytes) {
+  let bits = 0, value = 0, out = "";
+  for (const b of bytes) {
+    value = (value << 8) | b; bits += 8;
+    while (bits >= 5) { out += BASE32_ALPHABET[(value >>> (bits - 5)) & 31]; bits -= 5; }
+  }
+  if (bits > 0) out += BASE32_ALPHABET[(value << (5 - bits)) & 31];
+  return out;
+}
+function base32Decode(str) {
+  const clean = String(str || "").toUpperCase().replace(/[^A-Z2-7]/g, "");
+  let bits = 0, value = 0; const out = [];
+  for (const ch of clean) {
+    value = (value << 5) | BASE32_ALPHABET.indexOf(ch); bits += 5;
+    if (bits >= 8) { out.push((value >>> (bits - 8)) & 255); bits -= 8; }
+  }
+  return new Uint8Array(out);
+}
+async function hotpCode(secretBytes, counter) {
+  const msg = new Uint8Array(8);
+  let c = BigInt(counter);
+  for (let i = 7; i >= 0; i--) { msg[i] = Number(c & 255n); c >>= 8n; }
+  const key = await crypto.subtle.importKey(
+    "raw", secretBytes, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+  const offset = sig[sig.length - 1] & 0x0f;
+  const binary = ((sig[offset] & 0x7f) << 24) | (sig[offset + 1] << 16) |
+    (sig[offset + 2] << 8) | sig[offset + 3];
+  return String(binary % 1000000).padStart(6, "0");
+}
+async function totpCode(secretBase32, nowMs = Date.now()) {
+  return hotpCode(base32Decode(secretBase32), Math.floor(nowMs / 30000));
+}
+async function verifyTotp(secretBase32, code, nowMs = Date.now()) {
+  const clean = String(code || "").replace(/\s/g, "");
+  if (!/^\d{6}$/.test(clean) || !secretBase32) return false;
+  const counter = Math.floor(nowMs / 30000);
+  for (const step of [-1, 0, 1]) {
+    if (timingSafeEqual(await hotpCode(base32Decode(secretBase32), counter + step), clean))
+      return true;
+  }
+  return false;
+}
+function generateTotpSecret() {
+  return base32Encode(crypto.getRandomValues(new Uint8Array(20)));
+}
+function generateRecoveryCodes(count = 8) {
+  const codes = [];
+  for (let i = 0; i < count; i++) {
+    const raw = base32Encode(crypto.getRandomValues(new Uint8Array(8))).slice(0, 12);
+    codes.push(raw.slice(0, 4) + "-" + raw.slice(4, 8) + "-" + raw.slice(8, 12));
+  }
+  return codes;
+}
+function normalizeRecoveryCode(code) {
+  return String(code || "").toUpperCase().replace(/[^A-Z2-7]/g, "");
+}
+// __TOTP_HELPERS_END__
+
+function deviceLabel(request) {
+  const ua = request.headers.get("User-Agent") || "";
+  const browser = /Edg\//.test(ua) ? "Edge"
+    : /OPR\//.test(ua) ? "Opera"
+    : /Firefox\//.test(ua) ? "Firefox"
+    : /Chrome\//.test(ua) ? "Chrome"
+    : /Safari\//.test(ua) ? "Safari" : "Browser";
+  const device = /Android/i.test(ua) ? "Android"
+    : /iPhone|iPad|iPod/i.test(ua) ? "iPhone/iPad"
+    : /Windows/i.test(ua) ? "Windows PC"
+    : /Macintosh|Mac OS/i.test(ua) ? "Mac"
+    : /Linux/i.test(ua) ? "Linux" : "Device";
+  return browser + " on " + device;
 }
 
 // ---------------------------------------------------------------- http
@@ -146,18 +225,35 @@ function privateUser(row) {
     birthday: row.birthday,
     hasPassword: !!row.password_hash,
     googleLinked: !!row.google_sub,
+    twoFactorEnabled: !!row.totp_enabled,
   };
 }
 async function getUserById(db, id) {
   return db.prepare("SELECT * FROM users WHERE id = ?").bind(id).first();
 }
-async function createSession(db, userId) {
+async function createSession(db, userId, request) {
   const token = randomToken();
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
-  await db.prepare(
-    "INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?,?,?,?)"
-  ).bind(await sha256Hex(token), userId, expires, nowIso()).run();
+  const tokenHash = await sha256Hex(token);
+  try {
+    await db.prepare(
+      `INSERT INTO sessions (id, token_hash, user_id, expires_at, created_at,
+         device_label, user_agent, last_active_at) VALUES (?,?,?,?,?,?,?,?)`
+    ).bind(uid(), tokenHash, userId, expires, nowIso(),
+      request ? deviceLabel(request) : "Browser",
+      request ? cleanStr(request.headers.get("User-Agent") || "", 300) : "",
+      nowIso()).run();
+  } catch {
+    // Pre-migration database: sessions table has no device columns yet.
+    await db.prepare(
+      "INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?,?,?,?)"
+    ).bind(tokenHash, userId, expires, nowIso()).run();
+  }
   return token;
+}
+function bearerToken(request) {
+  const header = request.headers.get("Authorization") || "";
+  return header.startsWith("Bearer ") ? header.slice(7) : "";
 }
 async function authUser(request, db) {
   const header = request.headers.get("Authorization") || "";
@@ -172,6 +268,8 @@ async function authUser(request, db) {
     // Presence heartbeat (fire and forget).
     db.prepare("UPDATE users SET last_seen_at = ? WHERE id = ?")
       .bind(nowIso(), user.id).run().catch(() => {});
+    db.prepare("UPDATE sessions SET last_active_at = ? WHERE token_hash = ?")
+      .bind(nowIso(), await sha256Hex(token)).run().catch(() => {});
   }
   return user;
 }
@@ -233,6 +331,74 @@ async function verifyGoogleIdToken(idToken) {
   return payload;
 }
 
+// ---------------------------------------------------------------- 2fa flow
+
+async function startTwoFactorChallenge(request, db, user) {
+  const pendingToken = randomToken();
+  const expires = new Date(Date.now() + PENDING_2FA_MINUTES * 60e3).toISOString();
+  await db.prepare(
+    `INSERT INTO pending_2fa (token_hash, user_id, attempts, expires_at, created_at)
+     VALUES (?,?,0,?,?)`
+  ).bind(await sha256Hex(pendingToken), user.id, expires, nowIso()).run();
+  return json(request, { needs2fa: true, pendingToken });
+}
+
+// Returns true if code is a valid TOTP or an unused recovery code (consumed).
+async function verifySecondFactor(db, user, code) {
+  const clean = String(code || "").trim();
+  if (/^\d{6}$/.test(clean.replace(/\s/g, "")))
+    return verifyTotp(user.totp_secret, clean);
+  const normalized = normalizeRecoveryCode(clean);
+  if (normalized.length < 8) return false;
+  const hash = await sha256Hex(normalized);
+  const row = await db.prepare(
+    "SELECT id FROM recovery_codes WHERE user_id = ? AND code_hash = ? AND used_at IS NULL"
+  ).bind(user.id, hash).first();
+  if (!row) return false;
+  await db.prepare("UPDATE recovery_codes SET used_at = ? WHERE id = ?")
+    .bind(nowIso(), row.id).run();
+  return true;
+}
+
+async function handleLogin2fa(request, db) {
+  const b = await readBody(request);
+  const pending = await db.prepare(
+    "SELECT * FROM pending_2fa WHERE token_hash = ?"
+  ).bind(await sha256Hex(String(b.pendingToken || ""))).first();
+  if (!pending || new Date(pending.expires_at).getTime() < Date.now())
+    return err(request, "Verification expired. Please log in again.", 401);
+  if (pending.attempts >= PENDING_2FA_MAX_ATTEMPTS) {
+    await db.prepare("DELETE FROM pending_2fa WHERE token_hash = ?")
+      .bind(pending.token_hash).run();
+    return err(request, "Too many incorrect codes. Please log in again.", 429);
+  }
+  const user = await getUserById(db, pending.user_id);
+  if (!user || !user.totp_enabled) {
+    await db.prepare("DELETE FROM pending_2fa WHERE token_hash = ?")
+      .bind(pending.token_hash).run();
+    return err(request, "Verification expired. Please log in again.", 401);
+  }
+  const ok = await verifySecondFactor(db, user, b.code);
+  if (!ok) {
+    await db.prepare("UPDATE pending_2fa SET attempts = attempts + 1 WHERE token_hash = ?")
+      .bind(pending.token_hash).run();
+    return err(request, "Incorrect code. Check your authenticator app and try again.", 401);
+  }
+  await db.prepare("DELETE FROM pending_2fa WHERE token_hash = ?")
+    .bind(pending.token_hash).run();
+  return json(request, {
+    token: await createSession(db, user.id, request),
+    user: privateUser(user),
+  });
+}
+
+async function verifyCurrentPassword(user, password) {
+  if (!user.password_hash) return true; // Google-only account: no password set
+  if (!password) return false;
+  const { hash } = await hashPassword(password, user.password_salt);
+  return timingSafeEqual(hash, user.password_hash);
+}
+
 // ---------------------------------------------------------------- routes
 
 async function handleSignup(request, db) {
@@ -264,7 +430,7 @@ async function handleSignup(request, db) {
   ).bind(id, firstName, lastName, displayName, username, email, phone, birthday,
     hash, salt, nowIso(), nowIso(), nowIso()).run();
   const user = await getUserById(db, id);
-  return json(request, { token: await createSession(db, id), user: privateUser(user) }, 201);
+  return json(request, { token: await createSession(db, id, request), user: privateUser(user) }, 201);
 }
 
 async function handleLogin(request, db) {
@@ -295,8 +461,9 @@ async function handleLogin(request, db) {
   ).bind(rateKey, nowIso(), ok ? 1 : 0).run();
   if (!ok) return err(request, "Invalid email/phone or password", 401);
   await db.prepare("DELETE FROM login_attempts WHERE rate_key = ?").bind(rateKey).run();
+  if (user.totp_enabled) return startTwoFactorChallenge(request, db, user);
   return json(request, {
-    token: await createSession(db, user.id),
+    token: await createSession(db, user.id, request),
     user: privateUser(user),
   });
 }
@@ -325,8 +492,9 @@ async function handleGoogle(request, db) {
     ).bind(payload.sub, keepAvatar ? user.avatar : (payload.picture || user.avatar),
       nowIso(), user.id).run();
     user = await getUserById(db, user.id);
+    if (user.totp_enabled) return startTwoFactorChallenge(request, db, user);
     return json(request, {
-      token: await createSession(db, user.id),
+      token: await createSession(db, user.id, request),
       user: privateUser(user),
       needsUsername: false,
     });
@@ -376,7 +544,7 @@ async function handleGoogleComplete(request, db) {
   await db.prepare("DELETE FROM pending_google WHERE token_hash = ?")
     .bind(pending.token_hash).run();
   const user = await getUserById(db, id);
-  return json(request, { token: await createSession(db, id), user: privateUser(user) }, 201);
+  return json(request, { token: await createSession(db, id, request), user: privateUser(user) }, 201);
 }
 
 async function handlePublicProfile(request, db, username) {
@@ -439,6 +607,7 @@ export default {
         return json(request, { ok: true, service: "nord-chess-api" });
       if (path === "/api/signup" && method === "POST") return handleSignup(request, db);
       if (path === "/api/login" && method === "POST") return handleLogin(request, db);
+      if (path === "/api/login/2fa" && method === "POST") return handleLogin2fa(request, db);
       if (path === "/api/google" && method === "POST") return handleGoogle(request, db);
       if (path === "/api/google/complete" && method === "POST")
         return handleGoogleComplete(request, db);
@@ -489,6 +658,157 @@ export default {
         const token = (request.headers.get("Authorization") || "").slice(7);
         await db.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?")
           .bind(me.id, await sha256Hex(token)).run();
+        return json(request, { ok: true });
+      }
+
+      if (path === "/api/account/contact" && method === "POST") {
+        const b = await readBody(request);
+        const email = b.email !== undefined ? cleanStr(b.email, 254).toLowerCase() : me.email;
+        const phone = b.phone !== undefined
+          ? (cleanStr(b.phone, 20) ? normalizePhone(b.phone) : null) : me.phone;
+        if (!validEmail(email)) return err(request, "A valid email is required");
+        if (phone && !validPhone(phone))
+          return err(request, "A valid Bangladeshi phone number is required");
+        if (me.password_hash &&
+            !(await verifyCurrentPassword(me, typeof b.currentPassword === "string" ? b.currentPassword : "")))
+          return err(request, "Current password is incorrect", 401);
+        const dup = await checkUnique(db, { email, phone }, me.id);
+        if (dup) return err(request, dup, 409);
+        await db.prepare(
+          "UPDATE users SET email = ?, phone = ?, updated_at = ? WHERE id = ?"
+        ).bind(email, phone, nowIso(), me.id).run();
+        return json(request, { user: privateUser(await getUserById(db, me.id)) });
+      }
+
+      if (path === "/api/account/birthday" && method === "POST") {
+        const b = await readBody(request);
+        const birthday = cleanStr(b.birthday, 10) || null;
+        if (birthday) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday) ||
+              Number.isNaN(Date.parse(birthday)) ||
+              new Date(birthday).getTime() > Date.now())
+            return err(request, "Enter a valid birthday");
+        }
+        await db.prepare(
+          "UPDATE users SET birthday = ?, updated_at = ? WHERE id = ?"
+        ).bind(birthday, nowIso(), me.id).run();
+        return json(request, { user: privateUser(await getUserById(db, me.id)) });
+      }
+
+      if (path === "/api/account/2fa/setup" && method === "POST") {
+        if (me.totp_enabled) return err(request, "Two-factor authentication is already on", 409);
+        const secret = generateTotpSecret();
+        await db.prepare(
+          "UPDATE users SET totp_pending_secret = ?, updated_at = ? WHERE id = ?"
+        ).bind(secret, nowIso(), me.id).run();
+        const label = encodeURIComponent("Nord Chess Pro:" + me.username);
+        return json(request, {
+          secret,
+          otpauthUrl: "otpauth://totp/" + label +
+            "?secret=" + secret + "&issuer=" + encodeURIComponent("Nord Chess Pro") +
+            "&digits=6&period=30",
+        });
+      }
+
+      if (path === "/api/account/2fa/enable" && method === "POST") {
+        const b = await readBody(request);
+        if (me.totp_enabled) return err(request, "Two-factor authentication is already on", 409);
+        if (!me.totp_pending_secret)
+          return err(request, "Start two-factor setup first");
+        if (!(await verifyTotp(me.totp_pending_secret, b.code)))
+          return err(request, "Incorrect code. Check your authenticator app and try again.", 401);
+        const recoveryCodes = generateRecoveryCodes(8);
+        const stmts = [
+          db.prepare(
+            `UPDATE users SET totp_secret = totp_pending_secret, totp_pending_secret = NULL,
+               totp_enabled = 1, updated_at = ? WHERE id = ?`
+          ).bind(nowIso(), me.id),
+          db.prepare("DELETE FROM recovery_codes WHERE user_id = ?").bind(me.id),
+        ];
+        for (const code of recoveryCodes) {
+          stmts.push(db.prepare(
+            `INSERT INTO recovery_codes (id, user_id, code_hash, used_at, created_at)
+             VALUES (?,?,?,NULL,?)`
+          ).bind(uid(), me.id, await sha256Hex(normalizeRecoveryCode(code)), nowIso()));
+        }
+        await db.batch(stmts);
+        return json(request, {
+          ok: true, recoveryCodes,
+          user: privateUser(await getUserById(db, me.id)),
+        });
+      }
+
+      if (path === "/api/account/2fa/disable" && method === "POST") {
+        const b = await readBody(request);
+        if (!me.totp_enabled) return err(request, "Two-factor authentication is not on", 409);
+        if (me.password_hash &&
+            !(await verifyCurrentPassword(me, typeof b.currentPassword === "string" ? b.currentPassword : "")))
+          return err(request, "Current password is incorrect", 401);
+        if (!(await verifySecondFactor(db, me, b.code)))
+          return err(request, "Incorrect code. Check your authenticator app and try again.", 401);
+        await db.batch([
+          db.prepare(
+            `UPDATE users SET totp_secret = NULL, totp_pending_secret = NULL,
+               totp_enabled = 0, updated_at = ? WHERE id = ?`
+          ).bind(nowIso(), me.id),
+          db.prepare("DELETE FROM recovery_codes WHERE user_id = ?").bind(me.id),
+          db.prepare("DELETE FROM pending_2fa WHERE user_id = ?").bind(me.id),
+        ]);
+        return json(request, { ok: true, user: privateUser(await getUserById(db, me.id)) });
+      }
+
+      if (path === "/api/sessions" && method === "GET") {
+        const currentHash = await sha256Hex(bearerToken(request));
+        let rows;
+        try {
+          rows = await db.prepare(
+            `SELECT id, token_hash, device_label, created_at, last_active_at, expires_at
+             FROM sessions WHERE user_id = ? AND expires_at > ?
+             ORDER BY COALESCE(last_active_at, created_at) DESC`
+          ).bind(me.id, nowIso()).all();
+        } catch {
+          rows = await db.prepare(
+            `SELECT token_hash, created_at, expires_at FROM sessions
+             WHERE user_id = ? AND expires_at > ? ORDER BY created_at DESC`
+          ).bind(me.id, nowIso()).all();
+        }
+        return json(request, {
+          sessions: (rows.results || []).map((r) => ({
+            id: r.id || r.token_hash,
+            device: r.device_label || "Browser",
+            createdAt: r.created_at,
+            lastActiveAt: r.last_active_at || r.created_at,
+            current: r.token_hash === currentHash,
+          })),
+        });
+      }
+
+      if (path === "/api/sessions/revoke" && method === "POST") {
+        const b = await readBody(request);
+        const currentHash = await sha256Hex(bearerToken(request));
+        if (b.allOthers) {
+          await db.prepare(
+            "DELETE FROM sessions WHERE user_id = ? AND token_hash != ?"
+          ).bind(me.id, currentHash).run();
+          return json(request, { ok: true });
+        }
+        const id = cleanStr(b.id, 100);
+        if (!id) return err(request, "Session id is required");
+        let target = null;
+        try {
+          target = await db.prepare(
+            "SELECT token_hash FROM sessions WHERE user_id = ? AND (id = ? OR token_hash = ?)"
+          ).bind(me.id, id, id).first();
+        } catch {
+          target = await db.prepare(
+            "SELECT token_hash FROM sessions WHERE user_id = ? AND token_hash = ?"
+          ).bind(me.id, id).first();
+        }
+        if (!target) return err(request, "Session not found", 404);
+        if (target.token_hash === currentHash)
+          return err(request, "This is your current device. Use Log Out instead.");
+        await db.prepare("DELETE FROM sessions WHERE token_hash = ?")
+          .bind(target.token_hash).run();
         return json(request, { ok: true });
       }
 

@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS users (
   streak INTEGER NOT NULL DEFAULT 0,
   best_streak INTEGER NOT NULL DEFAULT 0,
   last_seen_at TEXT,
+  totp_secret TEXT,
+  totp_pending_secret TEXT,
+  totp_enabled INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -29,12 +32,35 @@ CREATE INDEX IF NOT EXISTS idx_users_rating ON users (rating DESC);
 CREATE INDEX IF NOT EXISTS idx_users_username ON users (username COLLATE NOCASE);
 
 CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT,
   token_hash TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users (id),
   expires_at TEXT NOT NULL,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  device_label TEXT,
+  user_agent TEXT,
+  last_active_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_id ON sessions (id);
+
+CREATE TABLE IF NOT EXISTS recovery_codes (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users (id),
+  code_hash TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_recovery_user ON recovery_codes (user_id);
+
+CREATE TABLE IF NOT EXISTS pending_2fa (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users (id),
+  attempts INTEGER NOT NULL DEFAULT 0,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pending_2fa_user ON pending_2fa (user_id);
 
 CREATE TABLE IF NOT EXISTS pending_google (
   token_hash TEXT PRIMARY KEY,
