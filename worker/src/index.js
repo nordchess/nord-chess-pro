@@ -1,5 +1,6 @@
 // Nord Chess Pro API — Cloudflare Worker + D1 (free tier)
-// Accounts, Google login, friends, public profiles, rating, leaderboard.
+// Accounts, Google login, friends, public profiles, rating, leaderboard,
+// plus server-verified XP/coins, daily missions, puzzles and shop.
 // No secrets in code: the Google Client ID below is a public identifier.
 
 const GOOGLE_CLIENT_ID =
@@ -17,6 +18,79 @@ const LOGIN_MAX_ATTEMPTS = 10; // per identifier+IP per 15 minutes
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const PENDING_2FA_MINUTES = 10;
 const PENDING_2FA_MAX_ATTEMPTS = 5;
+
+// ------------------------------------------------------- progression/shop
+// Server is the source of truth for XP, coins, missions and owned items;
+// the client only displays what these payloads/endpoints return.
+const XP_PER_LEVEL = 300;
+const GAME_REWARDS = { // bot + online games (not local/dual); no daily cap
+  win: { xp: 30, coins: 20 },
+  draw: { xp: 15, coins: 10 },
+  loss: { xp: 10, coins: 5 },
+};
+const DAILY_PUZZLE_REWARD = { xp: 40, coins: 15 };
+const MISSIONS = [
+  { id: "play1", title: "Play 1 Game", description: "Play 1 game today",
+    target: 1, xp: 20, coins: 0 },
+  { id: "winbot", title: "Win vs a Bot", description: "Win a game against a bot today",
+    target: 1, xp: 30, coins: 20 },
+  { id: "play3", title: "Play 3 Games", description: "Play 3 games today",
+    target: 3, xp: 40, coins: 0 },
+  { id: "puzzle", title: "Solve Daily Quest", description: "Solve a puzzle today",
+    target: 1, xp: 40, coins: 0 },
+];
+// Accept a few spellings from older clients; canonical ids are above.
+const MISSION_ALIASES = {
+  play_1: "play1", play1game: "play1",
+  win_bot: "winbot", win_vs_bot: "winbot",
+  play_3: "play3", play3games: "play3",
+  daily_puzzle: "puzzle", daily_quest: "puzzle", solve_puzzle: "puzzle",
+};
+const SHOP_CATALOG = [
+  // board themes
+  { id: "platinum-ice", name: "Platinum Ice", type: "board", price: 150 },
+  { id: "marble-palace", name: "Marble Palace", type: "board", price: 250 },
+  { id: "neon-night", name: "Neon Night", type: "board", price: 300 },
+  { id: "emerald-pro", name: "Emerald Pro", type: "board", price: 200 },
+  { id: "walnut-wood", name: "Walnut Wood", type: "board", price: 200 },
+  { id: "royal-amethyst", name: "Royal Amethyst", type: "board", price: 350 },
+  // piece styles
+  { id: "cobalt", name: "Cobalt", type: "pieces", price: 120 },
+  { id: "neon", name: "Neon", type: "pieces", price: 220 },
+  { id: "outline", name: "Outline", type: "pieces", price: 180 },
+  { id: "silver-frost", name: "Silver Frost", type: "pieces", price: 300 },
+  // avatar frames
+  { id: "platinum-frame", name: "Platinum Frame", type: "frame", price: 200 },
+  { id: "cobalt-frame", name: "Cobalt Frame", type: "frame", price: 150 },
+  { id: "diamond-frame", name: "Diamond Frame", type: "frame", price: 400 },
+];
+const SHOP_BY_ID = Object.fromEntries(SHOP_CATALOG.map((i) => [i.id, i]));
+
+function levelForXp(xp) {
+  return Math.floor(Math.max(0, xp || 0) / XP_PER_LEVEL) + 1;
+}
+function parseOwnedItems(raw) {
+  if (Array.isArray(raw)) return raw.filter((x) => typeof x === "string");
+  try {
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+// Progression columns exist only after migrations-parity.sql. A row from
+// SELECT * on a pre-migration DB simply lacks those keys; payloads then
+// fall back to defaults (so login/me never break) and the new write
+// endpoints answer 503 until the migration is applied.
+function parityReady(row) {
+  return !!row && "xp" in row && "coins" in row && "owned_items" in row;
+}
+function todayStr(now = new Date()) {
+  return now.toISOString().slice(0, 10); // UTC day, matches created_at prefix
+}
+function yesterdayStr(now = new Date()) {
+  return new Date(now.getTime() - 864e5).toISOString().slice(0, 10);
+}
 
 // ---------------------------------------------------------------- helpers
 
@@ -193,6 +267,8 @@ async function readBody(request) {
 function publicUser(row) {
   if (!row) return null;
   const games = row.wins + row.losses + row.draws;
+  // Progression fields default on a pre-migration row (columns absent).
+  const xp = Number.isFinite(row.xp) ? row.xp : 0;
   return {
     id: row.id,
     displayName: row.display_name,
@@ -207,6 +283,15 @@ function publicUser(row) {
     winRate: games ? Math.round((row.wins / games) * 100) : 0,
     streak: row.streak,
     bestStreak: row.best_streak,
+    xp,
+    coins: Number.isFinite(row.coins) ? row.coins : 100,
+    level: levelForXp(xp),
+    levelXp: Math.max(0, xp) % XP_PER_LEVEL,
+    xpForNextLevel: XP_PER_LEVEL,
+    puzzleRating: Number.isFinite(row.puzzle_rating) ? row.puzzle_rating : 800,
+    dailyStreak: Number.isFinite(row.daily_streak) ? row.daily_streak : 0,
+    ownedItems: parseOwnedItems(row.owned_items),
+    avatarFrame: row.avatar_frame || null,
     bio: row.bio || "",
     status: row.status || "",
     joined: row.created_at,
@@ -226,6 +311,7 @@ function privateUser(row) {
     hasPassword: !!row.password_hash,
     googleLinked: !!row.google_sub,
     twoFactorEnabled: !!row.totp_enabled,
+    lastDaily: row.last_daily || null,
   };
 }
 async function getUserById(db, id) {
@@ -594,6 +680,222 @@ async function relationOf(db, meId, otherId) {
   return "none";
 }
 
+// ------------------------------------------------- missions/puzzles/shop
+
+function migrationRequired(request) {
+  return err(request,
+    "Progression is not set up on the server yet (migrations-parity.sql not applied)", 503);
+}
+
+// Today's mission progress, computed server-side from games/puzzle_results.
+async function missionState(db, userId) {
+  const day = todayStr();
+  const gamesToday = await db.prepare(
+    "SELECT result, mode FROM games WHERE user_id = ? AND substr(created_at, 1, 10) = ?"
+  ).bind(userId, day).all();
+  // Local/dual games earn no rewards and do not count toward missions.
+  const rows = (gamesToday.results || []).filter(
+    (g) => g.mode !== "local" && g.mode !== "dual");
+  const botWins = rows.filter(
+    (g) => g.result === "win" && (g.mode === "bot" || g.mode === "ai")).length;
+  let puzzlesSolved = 0;
+  let claimed = new Set();
+  try {
+    const puzzles = await db.prepare(
+      "SELECT solved FROM puzzle_results WHERE user_id = ? AND day = ?"
+    ).bind(userId, day).all();
+    puzzlesSolved = (puzzles.results || []).filter((p) => p.solved).length;
+  } catch { /* pre-migration: no puzzle_results table yet */ }
+  try {
+    const claims = await db.prepare(
+      "SELECT mission_id FROM mission_claims WHERE user_id = ? AND day = ?"
+    ).bind(userId, day).all();
+    claimed = new Set((claims.results || []).map((c) => c.mission_id));
+  } catch { /* pre-migration: no mission_claims table yet */ }
+  const progress = {
+    play1: rows.length,
+    winbot: botWins,
+    play3: rows.length,
+    puzzle: puzzlesSolved,
+  };
+  const missions = MISSIONS.map((m) => {
+    const raw = progress[m.id] || 0;
+    const completed = raw >= m.target;
+    const isClaimed = claimed.has(m.id);
+    return {
+      id: m.id,
+      title: m.title,
+      description: m.description,
+      xp: m.xp,
+      coins: m.coins,
+      reward: { xp: m.xp, coins: m.coins },
+      progress: Math.min(raw, m.target),
+      target: m.target,
+      completed,
+      done: completed,
+      claimed: isClaimed,
+      claimable: completed && !isClaimed,
+    };
+  });
+  return { day, missions };
+}
+
+async function handleMissions(request, db, me) {
+  const { day, missions } = await missionState(db, me.id);
+  return json(request, { day, missions, user: privateUser(me) });
+}
+
+async function handleMissionClaim(request, db, me) {
+  if (!parityReady(me)) return migrationRequired(request);
+  const b = await readBody(request);
+  const rawId = cleanStr(b.missionId || b.id, 40);
+  const missionId = MISSION_ALIASES[rawId] || rawId;
+  const def = MISSIONS.find((m) => m.id === missionId);
+  if (!def) return err(request, "Unknown mission", 404);
+  const { day, missions } = await missionState(db, me.id);
+  const state = missions.find((m) => m.id === missionId);
+  if (state.claimed) return err(request, "Mission already claimed today", 409);
+  if (!state.completed)
+    return json(request, {
+      error: "Mission not completed yet",
+      mission: state,
+    }, 400);
+  try {
+    // Claim row + reward in one batch (atomic on D1); the UNIQUE
+    // (user_id, mission_id, day) constraint stops double claims.
+    await db.batch([
+      db.prepare(
+        `INSERT INTO mission_claims (id, user_id, mission_id, day, created_at)
+         VALUES (?,?,?,?,?)`
+      ).bind(uid(), me.id, missionId, day, nowIso()),
+      db.prepare(
+        "UPDATE users SET xp = xp + ?, coins = coins + ?, updated_at = ? WHERE id = ?"
+      ).bind(def.xp, def.coins, nowIso(), me.id),
+    ]);
+  } catch {
+    const after = await missionState(db, me.id).catch(() => null);
+    if (after && after.missions.find((m) => m.id === missionId).claimed)
+      return err(request, "Mission already claimed today", 409);
+    return migrationRequired(request);
+  }
+  const user = await getUserById(db, me.id);
+  const refreshed = await missionState(db, me.id);
+  return json(request, {
+    ok: true,
+    missionId,
+    rewards: { xp: def.xp, coins: def.coins },
+    day,
+    missions: refreshed.missions,
+    user: privateUser(user),
+  });
+}
+
+async function handlePuzzleResult(request, db, me) {
+  if (!parityReady(me)) return migrationRequired(request);
+  const b = await readBody(request);
+  const puzzleId = cleanStr(b.puzzleId || b.id, 100);
+  if (!puzzleId) return err(request, "puzzleId is required");
+  const solved = !!b.solved;
+  const daily = !!b.daily;
+  const day = todayStr();
+  const currentPuzzleRating = Number.isFinite(me.puzzle_rating) ? me.puzzle_rating : 800;
+  const newPuzzleRating = Math.max(100, Math.min(3000,
+    currentPuzzleRating + (solved ? 12 : -8)));
+  let dailyStreak = Number.isFinite(me.daily_streak) ? me.daily_streak : 0;
+  let lastDaily = me.last_daily || null;
+  let rewards = { xp: 0, coins: 0 };
+  if (daily && solved && lastDaily !== day) {
+    // Once per day: a repeat daily solve today earns nothing extra.
+    dailyStreak = lastDaily === yesterdayStr() ? dailyStreak + 1 : 1;
+    lastDaily = day;
+    rewards = { ...DAILY_PUZZLE_REWARD };
+  }
+  try {
+    await db.batch([
+      db.prepare(
+        `INSERT INTO puzzle_results (id, user_id, puzzle_id, solved, day, created_at)
+         VALUES (?,?,?,?,?,?)`
+      ).bind(uid(), me.id, puzzleId, solved ? 1 : 0, day, nowIso()),
+      db.prepare(
+        `UPDATE users SET puzzle_rating = ?, daily_streak = ?, last_daily = ?,
+           xp = xp + ?, coins = coins + ?, updated_at = ? WHERE id = ?`
+      ).bind(newPuzzleRating, dailyStreak, lastDaily,
+        rewards.xp, rewards.coins, nowIso(), me.id),
+    ]);
+  } catch {
+    return migrationRequired(request);
+  }
+  const user = await getUserById(db, me.id);
+  return json(request, {
+    ok: true,
+    puzzleId,
+    solved,
+    daily,
+    rewards,
+    puzzleRating: newPuzzleRating,
+    puzzleRatingChange: newPuzzleRating - currentPuzzleRating,
+    dailyStreak,
+    user: privateUser(user),
+  });
+}
+
+function shopPayload(me) {
+  const owned = new Set(parseOwnedItems(me.owned_items));
+  return SHOP_CATALOG.map((item) => ({ ...item, coins: item.price, owned: owned.has(item.id) }));
+}
+
+async function handleShopBuy(request, db, me) {
+  if (!parityReady(me)) return migrationRequired(request);
+  const b = await readBody(request);
+  const itemId = cleanStr(b.itemId || b.id, 60);
+  const item = SHOP_BY_ID[itemId];
+  if (!item) return err(request, "Unknown item", 404);
+  const owned = parseOwnedItems(me.owned_items);
+  if (owned.includes(itemId)) return err(request, "Item already owned", 409);
+  const coins = Number.isFinite(me.coins) ? me.coins : 100;
+  if (coins < item.price) return err(request, "Not enough coins", 400);
+  let res;
+  try {
+    // coins >= price guard keeps a concurrent buy from going negative.
+    res = await db.prepare(
+      `UPDATE users SET coins = coins - ?, owned_items = ?, updated_at = ?
+       WHERE id = ? AND coins >= ?`
+    ).bind(item.price, JSON.stringify([...owned, itemId]), nowIso(), me.id, item.price).run();
+  } catch {
+    return migrationRequired(request);
+  }
+  if (res && res.meta && res.meta.changes === 0)
+    return err(request, "Not enough coins", 400);
+  const user = await getUserById(db, me.id);
+  return json(request, {
+    ok: true,
+    item: { ...item, coins: item.price, owned: true },
+    shop: shopPayload(user),
+    user: privateUser(user),
+  });
+}
+
+async function handleProfileFrame(request, db, me) {
+  if (!parityReady(me)) return migrationRequired(request);
+  const b = await readBody(request);
+  const frame = b.frame === null || b.frame === undefined || b.frame === ""
+    ? null : cleanStr(b.frame, 60);
+  if (frame !== null) {
+    const item = SHOP_BY_ID[frame];
+    if (!item || item.type !== "frame") return err(request, "Unknown avatar frame", 404);
+    if (!parseOwnedItems(me.owned_items).includes(frame))
+      return err(request, "You do not own that avatar frame", 403);
+  }
+  try {
+    await db.prepare(
+      "UPDATE users SET avatar_frame = ?, updated_at = ? WHERE id = ?"
+    ).bind(frame, nowIso(), me.id).run();
+  } catch {
+    return migrationRequired(request);
+  }
+  return json(request, { ok: true, user: privateUser(await getUserById(db, me.id)) });
+}
+
 export default {
   async fetch(request, env) {
     const db = env.DB;
@@ -929,6 +1231,19 @@ export default {
         return json(request, { ok: true });
       }
 
+      if (path === "/api/missions" && method === "GET")
+        return handleMissions(request, db, me);
+      if (path === "/api/missions/claim" && method === "POST")
+        return handleMissionClaim(request, db, me);
+      if (path === "/api/puzzles/result" && method === "POST")
+        return handlePuzzleResult(request, db, me);
+      if (path === "/api/shop" && method === "GET")
+        return json(request, { shop: shopPayload(me), user: privateUser(me) });
+      if (path === "/api/shop/buy" && method === "POST")
+        return handleShopBuy(request, db, me);
+      if (path === "/api/profile/frame" && method === "POST")
+        return handleProfileFrame(request, db, me);
+
       if (path === "/api/games" && method === "POST") {
         const b = await readBody(request);
         const opponent = cleanStr(b.opponent, 60) || "Unknown";
@@ -950,6 +1265,22 @@ export default {
           : result === "loss" ? Math.min(0, me.streak) - 1 : 0;
         const bestStreak = Math.max(me.best_streak, streak);
         const peak = Math.max(me.peak, newRating);
+        // Server-awarded XP/coins for bot/online games (local/dual: none).
+        // Pre-migration rows have no xp/coins columns: keep the old update
+        // so recording a game never breaks before the migration is applied.
+        const rewards = counts && parityReady(me)
+          ? { ...GAME_REWARDS[result] } : { xp: 0, coins: 0 };
+        const userUpdate = parityReady(me)
+          ? db.prepare(
+              `UPDATE users SET rating = ?, peak = ?, wins = ?, losses = ?, draws = ?,
+                 streak = ?, best_streak = ?, xp = xp + ?, coins = coins + ?,
+                 updated_at = ? WHERE id = ?`
+            ).bind(newRating, peak, wins, losses, draws, streak, bestStreak,
+              rewards.xp, rewards.coins, nowIso(), me.id)
+          : db.prepare(
+              `UPDATE users SET rating = ?, peak = ?, wins = ?, losses = ?, draws = ?,
+                 streak = ?, best_streak = ?, updated_at = ? WHERE id = ?`
+            ).bind(newRating, peak, wins, losses, draws, streak, bestStreak, nowIso(), me.id);
         await db.batch([
           db.prepare(
             `INSERT INTO games (id, user_id, opponent, opponent_rating, result, mode,
@@ -960,14 +1291,12 @@ export default {
             Number.isFinite(b.moves) ? Math.max(0, Math.round(b.moves)) : null,
             typeof b.pgn === "string" ? b.pgn.slice(0, 20000) : null,
             change, newRating, nowIso()),
-          db.prepare(
-            `UPDATE users SET rating = ?, peak = ?, wins = ?, losses = ?, draws = ?,
-               streak = ?, best_streak = ?, updated_at = ? WHERE id = ?`
-          ).bind(newRating, peak, wins, losses, draws, streak, bestStreak, nowIso(), me.id),
+          userUpdate,
         ]);
         return json(request, {
           ok: true,
           ratingChange: change,
+          rewards,
           user: privateUser(await getUserById(db, me.id)),
         }, 201);
       }

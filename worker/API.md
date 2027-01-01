@@ -2,7 +2,8 @@
 
 Cloudflare Worker + D1 backend for the static frontend at
 https://nordchess.github.io/nord-chess-pro/ — accounts, Google login,
-friends, public profiles, rating and leaderboard. Free tier only.
+friends, public profiles, rating, leaderboard, and server-verified
+XP/coins, daily missions, puzzles and shop. Free tier only.
 
 Base URL after deploy: `https://nord-chess-api.<account-subdomain>.workers.dev`
 
@@ -21,7 +22,7 @@ plus localhost dev origins.
 | POST | `/api/login/2fa` | – | `{pendingToken,code}` code = 6-digit TOTP or a recovery code (single-use). Pending token valid 10 min, max 5 attempts. → `{token,user}`. |
 | POST | `/api/google` | – | `{idToken}` verified RS256 vs Google JWKS, aud/iss/exp/email_verified checked. Existing/linked user → `{token,user,needsUsername:false}`. New user → `{needsUsername:true,pendingToken,profile}`. Google photo becomes avatar unless a demo avatar was chosen. |
 | POST | `/api/google/complete` | – | `{pendingToken,username,phone?,birthday?}` → `{token,user}`. Pending token valid 15 min. |
-| GET | `/api/me` | yes | `{user}` private profile. |
+| GET | `/api/me` | yes | `{user}` private profile, incl. progression: `xp,coins,level` (`floor(xp/300)+1`), `levelXp,xpForNextLevel,puzzleRating,dailyStreak,ownedItems,avatarFrame,lastDaily`. |
 | POST | `/api/logout` | yes | Invalidates the session token. |
 | POST | `/api/change-password` | yes | `{currentPassword,newPassword}`; other sessions invalidated. Google-only accounts may set a first password. |
 | POST | `/api/account/contact` | yes | `{email,phone,currentPassword}` edit email/phone; current password required when one is set; uniqueness checked. → `{user}`. |
@@ -31,15 +32,27 @@ plus localhost dev origins.
 | POST | `/api/account/2fa/disable` | yes | `{currentPassword,code}` password (when set) + TOTP/recovery code required. |
 | GET | `/api/sessions` | yes | Active sessions: `{sessions:[{id,device,createdAt,lastActiveAt,current}]}` device from User-Agent. |
 | POST | `/api/sessions/revoke` | yes | `{id}` revoke one other session, or `{allOthers:true}`. Current session cannot be revoked here. |
-| GET | `/api/profile/:username` | – | Public profile only: displayName, username, avatar, rating, peak, wins/losses/draws, games, winRate, streak, friendsCount, bio, status, joined, recentGames. Never email/phone/birthday. |
+| GET | `/api/profile/:username` | – | Public profile only: displayName, username, avatar, rating, peak, wins/losses/draws, games, winRate, streak, xp, coins, level, puzzleRating, dailyStreak, ownedItems, avatarFrame, friendsCount, bio, status, joined, recentGames. Never email/phone/birthday. |
 | POST | `/api/profile/update` | yes | `{displayName?,bio?,status?,avatar?}` avatar = demo id (e.g. `"owl"`) or `https://` photo URL. |
 | GET | `/api/search?username=` | yes | Prefix search, each result has `relation`: self/friend/requested/incoming/none. |
 | GET | `/api/friends` | yes | `{friends,incoming,outgoing}` with avatar, rating, online flag. |
 | POST | `/api/friends/request` | yes | `{username}` |
 | POST | `/api/friends/respond` | yes | `{id,accept}` id from incoming list. |
 | POST | `/api/friends/remove` | yes | `{username}` |
-| POST | `/api/games` | yes | `{opponent,opponentRating,result:"win"\|"loss"\|"draw",mode,opening,moves,pgn}`. Bot games update Elo (K=32, floor 100), W/L/D, streak, peak. Returns `{ratingChange,user}`. |
-| GET | `/api/leaderboard?limit=50` | – | Top players by rating (max 100). |
+| POST | `/api/games` | yes | `{opponent,opponentRating,result:"win"\|"loss"\|"draw",mode,opening,moves,pgn}`. Bot games update Elo (K=32, floor 100), W/L/D, streak, peak. Server awards XP/coins for bot/online games (win 30/20, draw 15/10, loss 10/5; local/dual none, no daily cap). Returns `{ratingChange,rewards:{xp,coins},user}`. |
+| GET | `/api/missions` | yes | `{day,missions,user}`. Today's (UTC) missions with server-computed progress: `play1` Play 1 Game +20XP, `winbot` Win vs a Bot +30XP/+20 coins, `play3` Play 3 Games +40XP, `puzzle` Solve Daily Quest +40XP. Each: `{id,title,description,xp,coins,reward,progress,target,completed,claimed,claimable}`. Progress from today's `games` (local/dual excluded) and `puzzle_results`. |
+| POST | `/api/missions/claim` | yes | `{missionId}` (`play1`/`winbot`/`play3`/`puzzle`; `play_3`-style aliases accepted). Progress re-verified server-side: incomplete → 400, already claimed today → 409. Awards XP/coins with the claim row in one batch. → `{ok,missionId,rewards,day,missions,user}`. |
+| POST | `/api/puzzles/result` | yes | `{puzzleId,solved,daily}`. Puzzle rating +12 solved / −8 failed (clamped 100–3000). Daily solve: streak +1 if yesterday was the last daily, else reset to 1, +40XP/+15 coins once per day (repeat same-day daily solves earn 0). → `{ok,rewards,puzzleRating,puzzleRatingChange,dailyStreak,user}`. |
+| GET | `/api/shop` | yes | `{shop,user}` catalog with `price`/`coins` and per-user `owned` flags. |
+| POST | `/api/shop/buy` | yes | `{itemId}` server-side catalog (below). Unknown → 404, already owned → 409, insufficient coins → 400. Deducts coins, adds to `ownedItems`. → `{ok,item,shop,user}`. |
+| POST | `/api/profile/frame` | yes | `{frame}` equip an owned avatar frame, or `null`/`""` to clear. Unknown/non-frame → 404, not owned → 403. → `{ok,user}`. |
+| GET | `/api/leaderboard?limit=50` | – | Top players by rating (max 100), each incl. `xp` and `level`. |
+
+Shop catalog (coins): board themes `platinum-ice` 150, `marble-palace` 250,
+`neon-night` 300, `emerald-pro` 200, `walnut-wood` 200, `royal-amethyst` 350;
+piece styles `cobalt` 120, `neon` 220, `outline` 180, `silver-frost` 300;
+avatar frames `platinum-frame` 200, `cobalt-frame` 150, `diamond-frame` 400.
+New accounts start with 0 XP, 100 coins, puzzle rating 800.
 
 Sessions: random 32-byte token, stored SHA-256-hashed in D1, 30-day expiry,
 with device label + last-active time for "Where You're Logged In".
@@ -48,8 +61,14 @@ Two-factor: TOTP (HMAC-SHA1, 30s step, ±1 window) enforced on password
 stored hashed. The TOTP secret itself is stored in D1 (no server encryption
 key is configured), so database access would expose it — same trust level
 as the rest of the account data.
-Existing databases: apply `migrations-2fa.sql` **before** deploying the
-updated Worker (fresh installs get everything from `schema.sql`).
+Existing databases: apply `migrations-2fa.sql` and `migrations-parity.sql`
+**before** deploying the updated Worker (fresh installs get everything from
+`schema.sql`). The Worker also tolerates a pre-parity-migration database:
+user payloads fall back to progression defaults, games still record (with
+zero rewards), `GET /api/missions` still answers, and the new write
+endpoints return 503 until the migration is applied — login never breaks.
+Mission/puzzle "today" is the UTC day. Note the puzzle mission counts any
+puzzle solved today (`puzzle_results` has no daily flag column).
 Passwords: PBKDF2-SHA256, 100k iterations, per-user salt (WebCrypto).
 All queries parameterized. No secrets in code (Google Client ID is public).
 
@@ -80,6 +99,10 @@ Alternatively with wrangler: fill `database_id` in `wrangler.toml`,
 
 `node --check src/index.js`, `node test/helpers.test.js`
 (phone normalization, Elo, username rules, RFC 4226 TOTP vectors, recovery
-codes) and `node test/account.test.js` (full signup → contact/birthday edit
+codes), `node test/account.test.js` (full signup → contact/birthday edit
 → 2FA enable → login challenge → recovery code → sessions revoke → disable
-simulation against the real fetch handler with a fake D1).
+simulation against the real fetch handler with a fake D1) and
+`node test/parity.test.js` (game XP/coin rewards, mission verify +
+double-claim reject, puzzle daily streak/reward-once, shop
+insufficient/owned/success, avatar frame, leaderboard xp/level,
+pre-migration tolerance — same fake-D1 style).

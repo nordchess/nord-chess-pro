@@ -21,6 +21,13 @@ CREATE TABLE IF NOT EXISTS users (
   draws INTEGER NOT NULL DEFAULT 0,
   streak INTEGER NOT NULL DEFAULT 0,
   best_streak INTEGER NOT NULL DEFAULT 0,
+  xp INTEGER NOT NULL DEFAULT 0,
+  coins INTEGER NOT NULL DEFAULT 100,
+  puzzle_rating INTEGER NOT NULL DEFAULT 800,
+  daily_streak INTEGER NOT NULL DEFAULT 0,
+  last_daily TEXT,
+  owned_items TEXT NOT NULL DEFAULT '[]',
+  avatar_frame TEXT,
   last_seen_at TEXT,
   totp_secret TEXT,
   totp_pending_secret TEXT,
@@ -104,6 +111,26 @@ CREATE TABLE IF NOT EXISTS games (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_games_user ON games (user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS mission_claims (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users (id),
+  mission_id TEXT NOT NULL,
+  day TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (user_id, mission_id, day)
+);
+CREATE INDEX IF NOT EXISTS idx_mission_claims_user_day ON mission_claims (user_id, day);
+
+CREATE TABLE IF NOT EXISTS puzzle_results (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users (id),
+  puzzle_id TEXT NOT NULL,
+  solved INTEGER NOT NULL DEFAULT 0,
+  day TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_puzzle_results_user_day ON puzzle_results (user_id, day);
 
 CREATE TABLE IF NOT EXISTS login_attempts (
   rate_key TEXT NOT NULL,
