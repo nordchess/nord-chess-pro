@@ -142,7 +142,7 @@ h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;m
 .authtabs{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:999px;padding:5px;box-shadow:var(--shadow-sm);margin-bottom:18px;position:relative}
 .authtabs button{padding:11px;border-radius:999px;font-family:var(--disp);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);transition:all .25s}
 .authtabs button.sel{background:var(--cobalt);color:#fff}
-.googlebtn{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:14px;font-weight:700;font-size:15px;color:var(--navy);margin-top:14px}
+.googlewrap{width:100%;display:flex;justify-content:center;margin-top:14px;min-height:48px}.googlewrap iframe{border-radius:999px!important}.googlebtn{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:14px;font-weight:700;font-size:15px;color:var(--navy);margin-top:14px}
 .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:18px 0 4px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .guestlink{display:block;width:100%;text-align:center;padding:14px;color:var(--cobalt);font-weight:700}
@@ -435,37 +435,59 @@ function showAuth(tab='login'){
     <button class="btn btn-cobalt btn-block" type="submit">Create Account</button>
    </form>`}
   <div class="or">OR</div>
-  <button class="googlebtn" onclick="googleLogin()"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</button>
+  <div class="googlewrap" id="googleBtnWrap"><button class="googlebtn" style="margin-top:0" onclick="initGoogleButton(true)">Continue with Google</button></div>
   <button class="guestlink" onclick="continueGuest()">Continue as guest</button>
   <p style="text-align:center;font-size:12px;color:var(--muted)"><a href="privacy.html" style="color:var(--cobalt)">Privacy Policy</a> · <a href="terms.html" style="color:var(--cobalt)">Terms</a></p>
  </div>`;
  const lf=$('#loginForm'),sf=$('#signupForm');
  if(lf)lf.onsubmit=async e=>{e.preventDefault();const f=new FormData(lf);authBusy(true);
   try{const d=await api('/api/login',{method:'POST',body:{identifier:f.get('identifier'),password:f.get('password')}});setSession(d.token,d.user)}
-  catch(err){authError(err.message);authBusy(false)}};
+  catch(err){authError(err.message)}finally{authBusy(false)}};
  if(sf)sf.onsubmit=async e=>{e.preventDefault();const f=new FormData(sf);
   if(f.get('password')!==f.get('confirm'))return authError('Passwords do not match.');
   authBusy(true);
   try{const d=await api('/api/signup',{method:'POST',body:Object.fromEntries(['firstName','lastName','username','email','phone','birthday','password'].map(k=>[k,f.get(k)]))});setSession(d.token,d.user)}
-  catch(err){authError(err.message);authBusy(false)}};
+  catch(err){authError(err.message)}finally{authBusy(false)}};
+ initGoogleButton(false);
 }
 function authError(m){const e=$('#authErr');if(e){e.textContent=m;e.classList.add('show')}}
 function authBusy(b){$$('#auth button').forEach(x=>x.disabled=b)}
 function continueGuest(){store.set('nordGuestSeen',true);$('#auth').classList.remove('open');render()}
-function googleLogin(){
+let googleBtnReady=false, googleBusyTimer=null, googleInFlight=false;
+function googleFail(msg){googleInFlight=false;clearTimeout(googleBusyTimer);authBusy(false);authError(msg||'Google sign-in could not open. Allow popups for this site, try again, or use email login.')}
+function onGoogleCredential(r){
+ if(!r||!r.credential)return googleFail();
+ if(googleInFlight)return;googleInFlight=true;
  authBusy(true);
- const start=()=>{try{
-   google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async r=>{
-     try{const d=await api('/api/google',{method:'POST',body:{idToken:r.credential}});
-       if(d.needsUsername){pendingGoogle=d;showGoogleComplete(d.profile)}
-       else setSession(d.token,d.user);
-     }catch(err){authError(err.message);authBusy(false)}
-   }});
-   google.accounts.id.prompt(n=>{if(n.isNotDisplayed&&n.isNotDisplayed()){authError('Google sign-in could not open here. Use email login or guest.');authBusy(false)}});
- }catch(_){authError('Google sign-in failed to load.');authBusy(false)}};
- if(window.google&&google.accounts)start();
- else{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=start;s.onerror=()=>{authError('Google sign-in failed to load. Check your connection.');authBusy(false)};document.head.appendChild(s)}
+ clearTimeout(googleBusyTimer);
+ googleBusyTimer=setTimeout(()=>googleFail('Google sign-in timed out. Please try again, or use email login.'),30000);
+ api('/api/google',{method:'POST',body:{idToken:r.credential}}).then(d=>{
+   clearTimeout(googleBusyTimer);
+   if(d.needsUsername){pendingGoogle=d;showGoogleComplete(d.profile)}
+   else setSession(d.token,d.user);
+ }).catch(err=>googleFail(err.message)).finally(()=>{googleInFlight=false;authBusy(false)});
 }
+function renderGoogleButton(){
+ const wrap=$('#googleBtnWrap');if(!wrap)return;
+ try{
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential,auto_select:false,cancel_on_tap_outside:true});
+  wrap.innerHTML='';
+  google.accounts.id.renderButton(wrap,{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',logo_alignment:'left',width:Math.min(400,Math.max(240,wrap.clientWidth||320))});
+  googleBtnReady=true;
+ }catch(_){googleFail('Google sign-in failed to load. Check your connection and tap Continue with Google to retry.')}
+}
+function initGoogleButton(manual){
+ if(window.google&&google.accounts&&google.accounts.id){renderGoogleButton();return}
+ const existing=document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+ if(existing&&!manual)return;
+ if(existing)existing.remove();
+ const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.defer=true;
+ const t=setTimeout(()=>{if(!(window.google&&google.accounts))googleFail('Google sign-in is taking too long to load. Check your connection, tap Continue with Google to retry, or use email login.')},15000);
+ s.onload=()=>{clearTimeout(t);renderGoogleButton()};
+ s.onerror=()=>{clearTimeout(t);googleFail('Google sign-in failed to load. Check your connection, tap Continue with Google to retry, or use email login.')};
+ document.head.appendChild(s);
+}
+function googleLogin(){initGoogleButton(true)}
 function showGoogleComplete(profile){
  $('#auth').innerHTML=`<div class="authwrap">
   <div class="logo"><div class="mark">${profile&&profile.picture?`<img src="${esc(profile.picture)}" style="width:100%;height:100%;object-fit:cover;border-radius:24px">`:getPieceSVG('w','n')}</div>
