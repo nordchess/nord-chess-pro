@@ -150,7 +150,6 @@ h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;m
 .logo .mark{width:76px;height:76px;border-radius:24px;background:linear-gradient(150deg,var(--cobalt2),var(--cobalt-deep));display:grid;place-items:center;color:#fff;box-shadow:0 16px 36px rgba(0,71,255,.4)}
 .logo .mark svg{width:44px;height:44px}
 .logo .mark img{width:100%;height:100%;object-fit:cover;border-radius:24px;display:block}
-.brandlogo{width:42px;height:42px;border-radius:13px;object-fit:cover;box-shadow:0 6px 16px rgba(0,71,255,.35);flex:none}
 .logo h1{font-size:27px}
 .logo p{margin:0;color:var(--muted);font-size:14px}
 .authtabs{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:999px;padding:5px;box-shadow:var(--shadow-sm);margin-bottom:18px;position:relative}
@@ -241,6 +240,14 @@ h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;m
 .avopt svg{width:66%;height:66%}
 .avopt img{width:100%;height:100%;object-fit:cover}
 .avopt.sel{border-color:var(--navy);transform:scale(1.06)}
+.photorow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--soft);border:2px solid transparent;border-radius:16px;padding:10px 12px;margin-bottom:10px;color:var(--navy)}
+.photorow.sel{border-color:var(--cobalt)}
+.photorow:disabled{opacity:.55}
+.photorow img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}
+.photorow .ph-ic{width:46px;height:46px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-family:var(--disp);font-weight:700;flex:none;color:var(--cobalt)}
+.photorow b{display:block;font-size:15px}
+.photorow span{display:block;font-size:12px;color:var(--muted)}
+#googlePhotoBtnWrap{display:flex;justify-content:center;margin:4px 0 12px}
 .result-pill{font-family:var(--label);font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.06em}
 .rw{background:#dcf5e8;color:#067a43}.rl{background:#ffe3e4;color:#b4232a}.rd{background:var(--soft);color:var(--navy)}
 .bigresult{text-align:center;padding:8px 0 4px}
@@ -1560,7 +1567,6 @@ function publishOnline(obj) {
             }/* ---------- Shell / navigation ---------- */
 function headerHTML(){
  return `<div class="topbar">
-  <button onclick="go('home')" aria-label="Nord Chess Pro home"><img class="brandlogo" src="${LOGO}" alt="Nord Chess Pro"></button>
   <button onclick="go('profile')" aria-label="Profile">${avatarHTML(myAvatar(),myName(),'mine')}</button>
   <div class="who"><div class="uname">${esc(myHandle())}</div>
    <div class="sub"><span class="crown">${ICONS.crown}</span>${league(myRating())} League <span class="flag"></span> BD</div></div>
@@ -2395,22 +2401,62 @@ function profileHTML(){
  </div>`;
 }
 let editAvatar=null;
+function googlePhotoURL(){return me&&(me.googlePicture||(/^https?:\/\//.test(me.avatar||'')?me.avatar:null))||null}
 function openEditProfile(){
  editAvatar=myAvatar();
- const googlePhoto=me&&me.avatar&&/^https?:\/\//.test(me.avatar)?me.avatar:null;
+ const googlePhoto=googlePhotoURL();
+ const ownedChars=(typeof SHOP!=='undefined'?SHOP.filter(it=>it.kind==='character'&&itemOwned(it)):[]);
  showSheet(`<h2>Edit Profile</h2><p class="sub">Name, bio and your picture.</p>
  <div class="err" id="editErr"></div>
  <div class="field"><label>Display name</label><input id="epName" value="${esc(myName())}"></div>
  <div class="field"><label>Bio</label><input id="epBio" value="${esc(me?me.bio||'':guest.bio||'')}" placeholder="A line about you"></div>
  <div class="optlabel">Profile picture</div>
+ ${me?(googlePhoto?`<button class="photorow ${editAvatar===googlePhoto?'sel':''}" id="useGooglePhoto"><img src="${esc(googlePhoto)}" referrerpolicy="no-referrer" alt=""><span style="flex:1"><b>Use Google photo</b><span>Your Google account picture</span></span></button>`
+   :`<div class="photorow"><span class="ph-ic">G</span><span style="flex:1"><b>Use Google photo</b><span>Sign in with Google to fetch your photo</span></span></div><div id="googlePhotoBtnWrap"><button class="googlebtn" style="margin-top:0" onclick="initGooglePhotoButton(true)">Continue with Google</button></div>`)
+  :`<div class="photorow"><span class="ph-ic">G</span><span style="flex:1"><b>Use Google photo</b><span>Log in first to use your Google photo</span></span></div>`}
+ <button class="photorow" disabled><span class="ph-ic">f</span><span style="flex:1"><b>Use Facebook photo</b><span>Facebook login not set up yet</span></span></button>
  <div class="avpick" id="avPick">
-  ${googlePhoto?`<button class="avopt ${editAvatar===googlePhoto?'sel':''}" data-av="${esc(googlePhoto)}" title="Google photo"><img src="${esc(googlePhoto)}" referrerpolicy="no-referrer"></button>`:''}
+  ${ownedChars.map(it=>{const b=BOTS.find(x=>x.id===it.botId);return b?`<button class="avopt ${editAvatar===it.id?'sel':''}" data-av="${it.id}" title="${esc(it.label)}"><img src="${b.img}" alt="${esc(it.label)}"></button>`:''}).join('')}
   ${DEMO_AVATARS.map(id=>`<button class="avopt ${editAvatar===id?'sel':''}" data-av="${id}">${demoAvatarSVG(id)}</button>`).join('')}
  </div>
  <div style="height:20px"></div>
  <button class="btn btn-cobalt btn-block" onclick="saveProfile()">Save Profile</button>`);
  $$('#avPick .avopt').forEach(b=>b.onclick=()=>{editAvatar=b.dataset.av;
-  $$('#avPick .avopt').forEach(x=>x.classList.toggle('sel',x===b));snd('tap')});
+  $$('#avPick .avopt').forEach(x=>x.classList.toggle('sel',x===b));
+  const g=$('#useGooglePhoto');if(g)g.classList.remove('sel');snd('tap')});
+ const gp=$('#useGooglePhoto');
+ if(gp)gp.onclick=()=>{editAvatar=googlePhoto;gp.classList.add('sel');
+  $$('#avPick .avopt').forEach(x=>x.classList.remove('sel'));snd('tap')};
+ if(me&&!googlePhoto)initGooglePhotoButton(false);
+}
+let googlePhotoInFlight=false;
+function googlePhotoFail(msg){googlePhotoInFlight=false;const e=$('#editErr');if(e){e.textContent=msg;e.classList.add('show')}else toast(msg)}
+function onGooglePhotoCredential(r){
+ if(!r||!r.credential)return googlePhotoFail('Google sign-in could not open. Allow popups for this site and try again.');
+ if(googlePhotoInFlight)return;googlePhotoInFlight=true;
+ api('/api/account/google-photo',{method:'POST',body:{idToken:r.credential}}).then(d=>{
+   me=d.user||me;editAvatar=googlePhotoURL()||editAvatar;
+   toast('Google photo applied');closeSheet();render();
+ }).catch(err=>googlePhotoFail(err.message)).finally(()=>{googlePhotoInFlight=false});
+}
+function renderGooglePhotoButton(){
+ const wrap=$('#googlePhotoBtnWrap');if(!wrap)return;
+ try{
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGooglePhotoCredential,auto_select:false,cancel_on_tap_outside:true});
+  wrap.innerHTML='';
+  google.accounts.id.renderButton(wrap,{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',logo_alignment:'left',width:Math.min(400,Math.max(240,wrap.clientWidth||320))});
+ }catch(_){googlePhotoFail('Google sign-in failed to load. Check your connection and try again.')}
+}
+function initGooglePhotoButton(manual){
+ if(window.google&&google.accounts&&google.accounts.id){renderGooglePhotoButton();return}
+ const existing=document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+ if(existing&&!manual){existing.addEventListener('load',renderGooglePhotoButton);return}
+ if(existing)existing.remove();
+ const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.defer=true;
+ const t=setTimeout(()=>{if(!(window.google&&google.accounts))googlePhotoFail('Google sign-in is taking too long to load. Check your connection and try again.')},15000);
+ sc.onload=()=>{clearTimeout(t);renderGooglePhotoButton()};
+ sc.onerror=()=>{clearTimeout(t);googlePhotoFail('Google sign-in failed to load. Check your connection and try again.')};
+ document.head.appendChild(sc);
 }
 async function saveProfile(){
  const displayName=$('#epName').value.trim(),bio=$('#epBio').value.trim();

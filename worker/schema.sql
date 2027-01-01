@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT,
   password_salt TEXT,
   google_sub TEXT UNIQUE,
+  google_picture TEXT,
   avatar TEXT,
   bio TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT '',

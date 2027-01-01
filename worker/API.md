@@ -20,9 +20,9 @@ plus localhost dev origins.
 | POST | `/api/signup` | – | `{firstName,lastName,username,email,phone,birthday,password}` → `{token,user}`. Unique username/email/phone; phone normalized (`+880…` = `017…`). |
 | POST | `/api/login` | – | `{identifier,password}` identifier = email **or** phone. Generic error; rate-limited 10 tries / 15 min per identifier+IP. If 2FA is on: `{needs2fa:true,pendingToken}` instead of a session. |
 | POST | `/api/login/2fa` | – | `{pendingToken,code}` code = 6-digit TOTP or a recovery code (single-use). Pending token valid 10 min, max 5 attempts. → `{token,user}`. |
-| POST | `/api/google` | – | `{idToken}` verified RS256 vs Google JWKS, aud/iss/exp/email_verified checked. Existing/linked user → `{token,user,needsUsername:false}`. New user → `{needsUsername:true,pendingToken,profile}`. Google photo becomes avatar unless a demo avatar was chosen. |
+| POST | `/api/google` | – | `{idToken}` verified RS256 vs Google JWKS, aud/iss/exp/email_verified checked. Existing/linked user → `{token,user,needsUsername:false}`. New user → `{needsUsername:true,pendingToken,profile}`. Google photo is stored in `google_picture` (see `migrations-google-photo.sql`) and becomes avatar unless a demo/character avatar was manually chosen; manual choice is never overwritten. |
 | POST | `/api/google/complete` | – | `{pendingToken,username,phone?,birthday?}` → `{token,user}`. Pending token valid 15 min. |
-| GET | `/api/me` | yes | `{user}` private profile, incl. progression: `xp,coins,level` (`floor(xp/300)+1`), `levelXp,xpForNextLevel,puzzleRating,dailyStreak,ownedItems,avatarFrame,lastDaily`. |
+| GET | `/api/me` | yes | `{user}` private profile, incl. `googlePicture,googleLinked` and progression: `xp,coins,level` (`floor(xp/300)+1`), `levelXp,xpForNextLevel,puzzleRating,dailyStreak,ownedItems,avatarFrame,lastDaily`. |
 | POST | `/api/logout` | yes | Invalidates the session token. |
 | POST | `/api/change-password` | yes | `{currentPassword,newPassword}`; other sessions invalidated. Google-only accounts may set a first password. |
 | POST | `/api/account/contact` | yes | `{email,phone,currentPassword}` edit email/phone; current password required when one is set; uniqueness checked. → `{user}`. |
@@ -33,6 +33,7 @@ plus localhost dev origins.
 | GET | `/api/sessions` | yes | Active sessions: `{sessions:[{id,device,createdAt,lastActiveAt,current}]}` device from User-Agent. |
 | POST | `/api/sessions/revoke` | yes | `{id}` revoke one other session, or `{allOthers:true}`. Current session cannot be revoked here. |
 | GET | `/api/profile/:username` | – | Public profile only: displayName, username, avatar, rating, peak, wins/losses/draws, games, winRate, streak, xp, coins, level, puzzleRating, dailyStreak, ownedItems, avatarFrame, friendsCount, bio, status, joined, recentGames. Never email/phone/birthday. |
+| POST | `/api/account/google-photo` | yes | `{idToken}` verified Google token matching the account (same `google_sub` or email) → stores `google_picture`, sets it as avatar, returns `{user}`. |
 | POST | `/api/profile/update` | yes | `{displayName?,bio?,status?,avatar?}` avatar = demo id (e.g. `"owl"`) or `https://` photo URL. |
 | GET | `/api/search?username=` | yes | Prefix search, each result has `relation`: self/friend/requested/incoming/none. |
 | GET | `/api/friends` | yes | `{friends,incoming,outgoing}` with avatar, rating, online flag. |

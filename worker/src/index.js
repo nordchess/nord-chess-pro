@@ -316,6 +316,8 @@ function privateUser(row) {
     birthday: row.birthday,
     hasPassword: !!row.password_hash,
     googleLinked: !!row.google_sub,
+    googlePicture: row.google_picture ||
+      (row.avatar && /^https?:\/\//.test(row.avatar) ? row.avatar : null),
     twoFactorEnabled: !!row.totp_enabled,
     lastDaily: row.last_daily || null,
   };
@@ -579,10 +581,18 @@ async function handleGoogle(request, db) {
     // Link Google identity + refresh photo avatar unless a demo avatar was
     // manually chosen (demo ids are stored without "http"; photos are URLs).
     const keepAvatar = user.avatar && !user.avatar.startsWith("http");
-    await db.prepare(
-      "UPDATE users SET google_sub = ?, avatar = ?, updated_at = ? WHERE id = ?"
-    ).bind(payload.sub, keepAvatar ? user.avatar : (payload.picture || user.avatar),
-      nowIso(), user.id).run();
+    const nextAvatar = keepAvatar ? user.avatar : (payload.picture || user.avatar);
+    try {
+      await db.prepare(
+        "UPDATE users SET google_sub = ?, google_picture = ?, avatar = ?, updated_at = ? WHERE id = ?"
+      ).bind(payload.sub, payload.picture || user.google_picture || null,
+        nextAvatar, nowIso(), user.id).run();
+    } catch {
+      // Pre-migration database: no google_picture column yet.
+      await db.prepare(
+        "UPDATE users SET google_sub = ?, avatar = ?, updated_at = ? WHERE id = ?"
+      ).bind(payload.sub, nextAvatar, nowIso(), user.id).run();
+    }
     user = await getUserById(db, user.id);
     if (user.totp_enabled) return startTwoFactorChallenge(request, db, user);
     return json(request, {
@@ -627,12 +637,23 @@ async function handleGoogleComplete(request, db) {
   const firstName = nameParts[0] || username;
   const lastName = nameParts.slice(1).join(" ");
   const id = uid();
-  await db.prepare(
-    `INSERT INTO users (id, first_name, last_name, display_name, username, email, phone,
-       birthday, google_sub, avatar, created_at, updated_at, last_seen_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
-  ).bind(id, firstName, lastName, pending.name || username, username, pending.email,
-    phone, birthday, pending.google_sub, pending.picture, nowIso(), nowIso(), nowIso()).run();
+  try {
+    await db.prepare(
+      `INSERT INTO users (id, first_name, last_name, display_name, username, email, phone,
+         birthday, google_sub, google_picture, avatar, created_at, updated_at, last_seen_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+    ).bind(id, firstName, lastName, pending.name || username, username, pending.email,
+      phone, birthday, pending.google_sub, pending.picture, pending.picture,
+      nowIso(), nowIso(), nowIso()).run();
+  } catch {
+    // Pre-migration database: no google_picture column yet.
+    await db.prepare(
+      `INSERT INTO users (id, first_name, last_name, display_name, username, email, phone,
+         birthday, google_sub, avatar, created_at, updated_at, last_seen_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+    ).bind(id, firstName, lastName, pending.name || username, username, pending.email,
+      phone, birthday, pending.google_sub, pending.picture, nowIso(), nowIso(), nowIso()).run();
+  }
   await db.prepare("DELETE FROM pending_google WHERE token_hash = ?")
     .bind(pending.token_hash).run();
   const user = await getUserById(db, id);
@@ -940,6 +961,35 @@ export default {
 
       if (path === "/api/me" && method === "GET")
         return json(request, { user: privateUser(me) });
+
+      if (path === "/api/account/google-photo" && method === "POST") {
+        const b = await readBody(request);
+        let payload;
+        try {
+          payload = await verifyGoogleIdToken(b.idToken);
+        } catch {
+          return err(request, "Google could not verify that sign-in", 401);
+        }
+        const email = String(payload.email || "").toLowerCase();
+        if ((me.google_sub && me.google_sub !== payload.sub) ||
+            (!me.google_sub && me.email && me.email.toLowerCase() !== email))
+          return err(request,
+            "That Google account does not match this account's email", 403);
+        if (!payload.picture)
+          return err(request, "That Google account has no profile photo");
+        try {
+          await db.prepare(
+            "UPDATE users SET google_sub = ?, google_picture = ?, avatar = ?, updated_at = ? WHERE id = ?"
+          ).bind(payload.sub, payload.picture, payload.picture, nowIso(), me.id).run();
+        } catch {
+          // Pre-migration database: store as avatar only; privateUser
+          // still surfaces it as googlePicture.
+          await db.prepare(
+            "UPDATE users SET google_sub = ?, avatar = ?, updated_at = ? WHERE id = ?"
+          ).bind(payload.sub, payload.picture, nowIso(), me.id).run();
+        }
+        return json(request, { user: privateUser(await getUserById(db, me.id)) });
+      }
 
       if (path === "/api/logout" && method === "POST") {
         const token = (request.headers.get("Authorization") || "").slice(7);
