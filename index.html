@@ -474,6 +474,21 @@ body[data-board="neon-night"] .sq .coord{color:#7dd3fc}
 @media(min-width:640px){.storegrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
 @media(min-width:900px){.storegrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}.cardtop b{font-size:14px}.cardfoot .unlock{font-size:10px}}
 @media(max-width:370px){.storegrid{gap:7px}.cardtop b{font-size:11px}.cardtop .raritylabel{font-size:7px;padding:2px 6px}}
+
+/* Store character art root fix: tall portrait art, compact header/footer */
+.storecard{aspect-ratio:auto}
+.cardtop{padding:6px 4px 3px}
+.cardtop b{font-size:11.5px;line-height:1.1}
+.cardtop .raritylabel{margin-top:2px;font-size:7px;padding:2px 6px}
+.storecard .storeart{flex:none;width:100%;aspect-ratio:4/5;display:block}
+.storecard .storeart img.charimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.storecard:not(.kind-character) .storeart{aspect-ratio:1/1;display:grid;place-items:center}
+.cardfoot{padding:5px 6px 6px}
+.cardfoot .unlock{font-size:8.5px;min-height:0;line-height:1.25}
+.cardfoot button{margin-top:4px;padding:5px 3px;font-size:10.5px;min-height:30px}
+.storedetail.kind-character .dart{height:auto;aspect-ratio:4/5;max-height:60vh;display:block}
+.storedetail .dart img.charimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+@media(min-width:900px){.cardtop b{font-size:13px}}
 </style>
 </head>
 <body>
@@ -616,7 +631,7 @@ function storeEquipped(it){
  return false;
 }
 function storeArtInner(it){
- if(it.kind==='character'){const b=BOTS.find(x=>x.id===it.botId);return b?`<img src="${b.img}" alt="${esc(it.label)}">`:''}
+ if(it.kind==='character'){const b=BOTS.find(x=>x.id===it.botId);const focal={beginner:'50% 8%',casual:'50% 6%',club:'50% 5%',expert:'50% 8%',master:'50% 3%'}[it.botId]||'50% 8%';return b?`<img class="charimg" style="object-position:${focal}" src="${b.img}" alt="${esc(it.label)}">`:''}
  if(it.kind==='board'){let cells='';for(let i=0;i<16;i++)cells+=`<i style="background:${(Math.floor(i/4)+i)%2?it.d:it.l}"></i>`;return `<span class="swbig">${cells}</span>`}
  if(it.kind==='piece'){const keep=settings.pieceStyle;settings.pieceStyle=it.id;const art=`<span class="pairbig">${getPieceSVG('w','q')}${getPieceSVG('b','n')}</span>`;settings.pieceStyle=keep;return art}
  if(it.kind==='frame')return `<span class="avatar framed" style="--frame:${it.color};width:92px;height:92px">${demoAvatarSVG('knight')}</span>`;
@@ -629,7 +644,7 @@ function storeCard(it,i){
   :it.price?`<button onclick="event.stopPropagation();storeAction('${it.kind}','${it.id}')">Buy · ${it.price} coins</button>`
   :'<button class="lockedbtn" disabled>Locked</button>';
  const foot=using?'Equipped now':owned?'Owned · tap to equip':'Unlock: '+unlockText(it);
- return `<article class="storecard rcard-${r} ${using?'using':''}" style="animation-delay:${Math.min(i*0.04,0.4)}s" onclick="openStoreDetail('${it.kind}','${it.id}',this)" role="button" aria-label="${esc(it.label)}">
+ return `<article class="storecard kind-${it.kind} rcard-${r} ${using?'using':''}" style="animation-delay:${Math.min(i*0.04,0.4)}s" onclick="openStoreDetail('${it.kind}','${it.id}',this)" role="button" aria-label="${esc(it.label)}">
   ${using?'<span class="usingbadge">USING</span>':''}
   <div class="cardtop"><b>${esc(it.label)}</b><span class="raritylabel">${esc(it.rarity||'Standard')}</span></div>
   <div class="storeart">${storeArtInner(it)}</div>
@@ -648,7 +663,7 @@ function showStoreDetail(it,celebrate){
   :owned?`<button onclick="storeAction('${it.kind}','${it.id}',true)">Equip</button>`
   :it.price?`<button onclick="storeAction('${it.kind}','${it.id}',true)">Buy · ${it.price} coins</button>`
   :`<button class="lockedbtn" disabled>Locked · ${esc(unlockText(it))}</button>`;
- showSheet(`<div class="storedetail rcard-${r} ${celebrate?'celebrate':''}">
+ showSheet(`<div class="storedetail kind-${it.kind} rcard-${r} ${celebrate?'celebrate':''}">
   <div class="dart">${storeArtInner(it)}${using?'<span class="usingbadge">USING</span>':''}</div>
   <div class="dbody"><h2>${esc(it.label)}</h2><span class="raritylabel">${esc(it.rarity||'Standard')}</span>
   <p>${esc(it.info||'Collectible')}</p>
