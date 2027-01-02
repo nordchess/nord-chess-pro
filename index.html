@@ -689,6 +689,69 @@ body[data-board="neon-night"] .sq .coord{color:#7dd3fc}
 
 @media(min-width:900px){.tlevel{min-height:108px;padding:6px 46px}.tplat{width:88px;height:88px}.tinfo{max-width:44%}}
 @media(max-width:370px){.tplat{width:68px;height:68px}.tinfo{max-width:50%;padding:8px 10px}.tinfo b{font-size:12px}}
+/* ===== Puzzle Tower scene (reference style) ===== */
+.towerscene{position:relative;max-width:540px;margin:0 auto;border-radius:30px;color:#fff;box-shadow:0 24px 60px rgba(2,16,60,.45);background:radial-gradient(120% 42% at 50% -6%,#2f7bff 0%,#0b3fa8 34%,transparent 62%),linear-gradient(180deg,#03113d 0%,#07307e 30%,#0a56c9 58%,#79b8ff 82%,#cfe9ff 100%)}
+.towerscene::before{content:"";position:absolute;inset:0;border-radius:30px;background:radial-gradient(2px 2px at 12% 9%,#fff9,transparent 60%),radial-gradient(2px 2px at 84% 14%,#fff8,transparent 60%),radial-gradient(3px 3px at 66% 6%,#cfe6ffcc,transparent 60%),radial-gradient(2px 2px at 30% 20%,#fff7,transparent 60%),radial-gradient(2px 2px at 92% 30%,#fff6,transparent 60%),radial-gradient(46% 12% at 8% 34%,#ffffffd9,transparent 70%),radial-gradient(52% 13% at 96% 46%,#ffffffcf,transparent 70%),radial-gradient(58% 14% at 4% 68%,#ffffffc9,transparent 70%),radial-gradient(50% 12% at 98% 78%,#ffffffd4,transparent 70%);pointer-events:none}
+.towertop{position:relative;z-index:6;display:flex;align-items:center;gap:8px;padding:14px 14px 0}
+.tcounter{flex:1;display:flex;align-items:center;gap:7px;background:rgba(3,17,61,.72);border:1.5px solid rgba(125,180,255,.65);border-radius:999px;padding:5px 6px 5px 12px;font-family:var(--disp);font-weight:800;font-size:15px;backdrop-filter:blur(6px)}
+.tcounter svg{width:19px;height:19px;color:#7db4ff}.tcounter .plus{margin-left:auto;width:26px;height:26px;border-radius:9px;background:linear-gradient(150deg,#2f7bff,#0047ff);display:grid;place-items:center;font-size:17px;box-shadow:0 0 14px rgba(47,123,255,.8)}
+.towertitle{position:relative;z-index:6;padding:16px 20px 0;text-shadow:0 4px 22px rgba(0,20,80,.65)}
+.towertitle h1{color:#fff;font-size:44px;line-height:.98;letter-spacing:.01em;font-style:italic}
+.towertitle h1 span{display:block;background:linear-gradient(180deg,#fff,#8fc2ff 60%,#2f7bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.towertitle p{margin:8px 0 0;font-family:var(--label);font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:#dbeaff}
+.towerwrap{background:transparent;box-shadow:none;border-radius:0;margin-top:0;padding:10px 10px 26px;overflow:visible}
+.tower-body{position:absolute;left:50%;top:86px;bottom:0;width:47%;max-width:230px;transform:translateX(-50%);border-radius:26px 26px 0 0;background:linear-gradient(90deg,#8fb6e8 0%,#eef6ff 22%,#b9d4f7 48%,#5f8fd6 78%,#33598f 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset -26px 0 44px rgba(3,25,80,.45),inset 20px 0 34px rgba(255,255,255,.55),0 0 70px rgba(47,123,255,.5)}
+.tower-body::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(180deg,transparent 0 74px,rgba(10,45,110,.28) 74px 78px),repeating-linear-gradient(90deg,transparent 0 44px,rgba(10,45,110,.16) 44px 47px),radial-gradient(9px 15px at 50% 12%,#0a2c6e,transparent 72%),radial-gradient(9px 15px at 50% 30%,#0a2c6e,transparent 72%),radial-gradient(9px 15px at 50% 48%,#0a2c6e,transparent 72%),radial-gradient(9px 15px at 50% 66%,#0a2c6e,transparent 72%),radial-gradient(9px 15px at 50% 84%,#0a2c6e,transparent 72%)}
+.tower-body::after{content:"";position:absolute;inset:-6px -14px;border-radius:30px;background:repeating-linear-gradient(168deg,transparent 0 86px,rgba(219,234,255,.92) 86px 104px,rgba(47,123,255,.95) 104px 109px,transparent 109px 196px);opacity:.85;filter:drop-shadow(0 6px 8px rgba(3,25,80,.4))}
+.towerwrap::before,.towerwrap::after{display:none}
+.tower-crown{margin-bottom:2px}
+.tower-crown .crownring{width:104px;height:104px;background:radial-gradient(circle at 50% 34%,#fff,#bcd9ff 58%,#5f9bf2);color:#0a3fa8;border:4px solid #eaf4ff;box-shadow:0 0 54px rgba(125,180,255,.95),0 18px 38px rgba(3,25,80,.5)}
+.tower-crown .crownring svg{width:58px;height:58px}
+.tower-crown b{color:#fff;text-shadow:0 3px 14px rgba(0,20,80,.7);font-size:17px}
+.tower-crown span{color:#dbeaff}
+.tzone{margin:20px 0 0}.tzone span{background:rgba(3,17,61,.78);border:1.5px solid rgba(125,180,255,.7);color:#cfe6ff;backdrop-filter:blur(5px)}
+.tlevel{min-height:122px;padding:8px 6px;gap:0}
+.tlevel.left{justify-content:flex-start}.tlevel.right{justify-content:flex-end;flex-direction:row}
+.tinfo{display:none}
+.tplat{width:124px;height:72px;border-radius:50%;background:repeating-conic-gradient(#f4f9ff 0% 25%,#2b4d8f 0% 50%) 0 0/30px 30px;border:4px solid #dcecff;box-shadow:0 14px 0 -4px #173d7d,0 22px 34px rgba(3,20,66,.55),inset 0 -10px 18px rgba(3,25,80,.45)}
+.tplat .tpiece{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:58px;height:58px;filter:drop-shadow(0 10px 10px rgba(3,20,66,.55))}
+.tplat .tnum{top:auto;right:auto;bottom:-15px;left:50%;transform:translateX(-50%);min-width:38px;height:34px;border-radius:12px;background:linear-gradient(180deg,#123a86,#061c4a);border:2.5px solid #7db4ff;font-size:16px;box-shadow:0 0 16px rgba(47,123,255,.65)}
+.tlevel.done .tplat{border-color:#9fd0ff;box-shadow:0 14px 0 -4px #0a4fd6,0 0 30px rgba(47,123,255,.75),0 22px 34px rgba(3,20,66,.55)}
+.tlevel.done .tnum{background:linear-gradient(180deg,#2f7bff,#0047ff)}
+.tlevel.current .tplat{border-color:#fff;animation:towerGlow 1.5s ease-in-out infinite}
+.tlevel.current .tnum{background:linear-gradient(180deg,#2f7bff,#0047ff)}
+@keyframes towerGlow{0%,100%{box-shadow:0 14px 0 -4px #0a4fd6,0 0 26px rgba(96,180,255,.9),0 22px 34px rgba(3,20,66,.55)}50%{box-shadow:0 14px 0 -4px #0a4fd6,0 0 54px rgba(96,200,255,1),0 22px 34px rgba(3,20,66,.55)}}
+.tlevel.selected .tplat{outline:3px solid #fff;outline-offset:5px}
+.tlevel.locked .tplat{background:repeating-conic-gradient(#aebdd6 0% 25%,#5b6f92 0% 50%) 0 0/30px 30px;border-color:#c3d2ea;box-shadow:0 14px 0 -4px #3c4f73,0 18px 28px rgba(3,20,66,.45)}
+.tlevel.locked .tnum{background:#33415e;border-color:#8ea3c7}
+.tlevel .tlock{bottom:auto;top:-12px;left:auto;right:2px;background:#061c4a;color:#bcd9ff;border:2px solid #7db4ff}
+.tplat .tstars{position:absolute;bottom:88px;left:50%;transform:translateX(-50%);margin:0;filter:drop-shadow(0 3px 6px rgba(3,20,66,.6))}
+.tplat .tstars svg{width:20px;height:20px;color:rgba(220,236,255,.45)}
+.tplat .tstars svg.on{color:#8fd8ff}
+.youhere{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#0a2c6e;font-family:var(--label);font-size:10px;font-weight:900;letter-spacing:.14em;padding:6px 11px;border-radius:8px;box-shadow:0 8px 20px rgba(3,20,66,.5);z-index:4}
+.youhere::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+.tower-pawn{top:auto;bottom:40px;width:64px;height:64px;z-index:4}
+.tower-base{color:#dbeaff;text-shadow:0 2px 10px rgba(0,20,80,.7)}
+.tower-vprog{position:absolute;z-index:6;left:10px;top:340px;width:38px;border-radius:14px;background:rgba(3,17,61,.78);border:1.5px solid rgba(125,180,255,.65);padding:10px 0 12px;text-align:center;backdrop-filter:blur(6px)}
+.tower-vprog svg{width:18px;height:18px;color:#8fd8ff}
+.tower-vprog .track{width:7px;height:150px;margin:8px auto;border-radius:99px;background:rgba(255,255,255,.22);display:flex;align-items:flex-end;overflow:hidden}
+.tower-vprog .track i{display:block;width:100%;border-radius:99px;background:linear-gradient(180deg,#8fd8ff,#2f7bff);box-shadow:0 0 12px rgba(96,180,255,.9)}
+.tower-vprog small{font-family:var(--label);font-size:9px;font-weight:800;letter-spacing:.12em;color:#cfe6ff;writing-mode:vertical-rl}
+.tower-vprog b{display:block;font-size:11px;margin-top:6px}
+.tower-hud{position:sticky;bottom:86px;z-index:8;margin:0 12px 14px;display:flex;align-items:center;gap:13px;background:linear-gradient(160deg,rgba(6,28,74,.96),rgba(3,13,44,.97));border:1.5px solid rgba(125,180,255,.75);border-radius:20px;padding:13px 14px;box-shadow:0 20px 44px rgba(2,12,44,.65),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(8px)}
+.miniboard{flex:none;width:66px;height:66px;border-radius:10px;overflow:hidden;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border:2px solid #7db4ff;box-shadow:0 0 18px rgba(47,123,255,.55)}
+.miniboard i{display:grid;place-items:center;font-size:8.5px;font-style:normal;line-height:1}
+.miniboard .l{background:#eaf4ff}.miniboard .d{background:#2b5cb8}
+.miniboard .wp{color:#fff;text-shadow:0 1px 2px #061c4a}.miniboard .bp{color:#061c4a}
+.tower-hud .hud-info{flex:1;min-width:0}
+.tower-hud small{font-family:var(--label);font-size:10px;font-weight:900;letter-spacing:.22em;color:#8fd8ff;text-transform:uppercase}
+.tower-hud b{display:block;font-family:var(--disp);font-size:18px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.tower-hud span.sub{display:block;font-size:12px;font-weight:700;color:#bcd9ff;margin-top:2px}
+.hud-play{flex:none;border:0;cursor:pointer;color:#fff;font-family:var(--disp);font-weight:800;font-size:19px;letter-spacing:.06em;padding:17px 24px;border-radius:16px;background:linear-gradient(160deg,#3d8bff,#0047ff 65%,#0033c4);box-shadow:0 14px 32px rgba(0,71,255,.6),inset 0 2px 0 rgba(255,255,255,.45);transition:transform .15s}
+.hud-play:active{transform:scale(.94)}.hud-play.locked{filter:grayscale(.7);opacity:.65}
+@media(min-width:900px){.towerscene{max-width:560px}.tlevel{padding:8px 26px}.tower-hud{bottom:18px}}
+@media(max-width:370px){.tplat{width:108px;height:64px}.towertitle h1{font-size:36px}.tower-vprog{display:none}.hud-play{padding:15px 16px;font-size:16px}.miniboard{width:56px;height:56px}}
+
 </style>
 </head>
 <body>
@@ -2481,9 +2544,15 @@ function openDailyQuest(){
 function backToTower(){snd('tap');puzzleMode='map';towerScrollPending=true;render()}
 function towerPieceFor(l){return l<=8?'p':l<=16?'n':l<=24?'b':l<=31?'r':l<=36?'q':'k'}
 function towerZoneFor(l){return l>=31?'Royal Crown':l>=21?'Bishop Heights':l>=11?'Knight Climb':'Pawn Steps'}
+let towerSelected=0;
+function towerDiff(r){return r<950?'Easy':r<1250?'Medium':r<1550?'Hard':'Expert'}
+function miniBoardHTML(fen){const glyph={k:'\u265A',q:'\u265B',r:'\u265C',b:'\u265D',n:'\u265E',p:'\u265F'};let out='';fen.split(' ')[0].split('/').forEach((row,r)=>{let c=0;for(const ch of row){if(/\d/.test(ch)){for(let i=0;i<+ch;i++){out+=`<i class="${(r+c)%2?'d':'l'}"></i>`;c++}}else{out+=`<i class="${(r+c)%2?'d':'l'} ${ch===ch.toUpperCase()?'wp':'bp'}">${glyph[ch.toLowerCase()]}</i>`;c++}}});return `<span class="miniboard">${out}</span>`}
+function towerHUDHTML(l){const pz=TOWER[l-1],unlocked=towerIsUnlocked(l),st=towerStars(l);return `${miniBoardHTML(pz.fen)}<span class="hud-info"><small>Level ${l} · ${towerZoneFor(l)}</small><b>${esc(pz.title)}</b><span class="sub">${esc(pz.type)} · ${towerDiff(pz.rating)} · Rating ${pz.rating}${st?' · '+st+' star'+(st>1?'s':'')+' cleared':unlocked?'':' · Locked'}</span></span><button class="hud-play ${unlocked?'':'locked'}" onclick="openTowerLevel(${l})">${unlocked?'PLAY \u25B6':'LOCKED'}</button>`}
+function selectTowerLevel(l){towerSelected=l;snd('tap');document.querySelectorAll('.tlevel').forEach(el=>el.classList.toggle('selected',+el.dataset.level===l));const hud=document.getElementById('towerHud');if(hud)hud.innerHTML=towerHUDHTML(l)}
 function starsHTML(n){return `<span class="tstars">${[1,2,3].map(i=>ICONS.star.replace('<svg',`<svg class="${i<=n?'on':''}"`)).join('')}</span>`}
 function towerHTML(){
  const cur=towerCurrentLevel(),done=towerDoneCount(),total=towerTotalStars();
+ const sel=towerSelected>=1&&towerSelected<=TOWER.length?towerSelected:cur;
  const filters=['All','Mate in 1','Mate in 2','Tactics'];
  let rows='';
  for(let l=TOWER.length;l>=1;l--){
@@ -2491,9 +2560,10 @@ function towerHTML(){
   const isCur=l===cur&&done<TOWER.length;
   if(l===TOWER.length||l===30||l===20||l===10)
    rows+=`<div class="tzone"><span>${towerZoneFor(l)} · ${l>=31?'31–38':l>=21?'21–30':l>=11?'11–20':'1–10'}</span></div>`;
-  rows+=`<div class="tlevel ${l%2?'left':'right'} ${st?'done':''} ${isCur?'current':''} ${unlocked?'':'locked'} ${towerJustCompleted===l?'just-done':''} ${towerJustCompleted&&l===towerJustCompleted+1?'just-unlocked':''}" data-level="${l}">
-   <button class="tplat" onclick="openTowerLevel(${l})" aria-label="Level ${l}${unlocked?'':' locked'}">
-    ${isCur?`<span class="tower-pawn">${getPieceSVG('w','p')}</span>`:''}
+  rows+=`<div class="tlevel ${l%2?'left':'right'} ${st?'done':''} ${isCur?'current':''} ${unlocked?'':'locked'} ${towerJustCompleted===l?'just-done':''} ${towerJustCompleted&&l===towerJustCompleted+1?'just-unlocked':''} ${l===sel?'selected':''}" data-level="${l}">
+   <button class="tplat" onclick="selectTowerLevel(${l})" aria-label="Level ${l}${unlocked?'':' locked'}">
+    ${starsHTML(st)}
+    ${isCur?`<span class="youhere">YOU ARE HERE</span><span class="tower-pawn">${getPieceSVG('w','p')}</span>`:''}
     <span class="tpiece">${getPieceSVG(unlocked?'w':'b',towerPieceFor(l))}</span>
     <span class="tnum">${l}</span>
     ${unlocked?'':`<span class="tlock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>`}
@@ -2503,13 +2573,23 @@ function towerHTML(){
     ${starsHTML(st)}</div>
   </div>`;
  }
- return `<div class="towerhead rise"><small>Climb the rook tower</small><h1>Puzzle Tower</h1>
-  <p>38 levels, easy to hard. First clear earns 10–30 coins by stars for the Store. Big chests at Levels 10, 20, 30 and the Crown.</p>
-  <div class="towerprog"><i style="width:${Math.round(done/TOWER.length*100)}%"></i></div></div>
- <div class="statstrip rise" style="animation-delay:.05s">
-  <div class="stat"><div class="v">${done}/${TOWER.length}</div><div class="k">Levels Cleared</div></div>
-  <div class="stat"><div class="v">${total}/${TOWER.length*3}</div><div class="k">Stars</div></div>
-  <div class="stat"><div class="v">${myCoins()}</div><div class="k">Coins</div></div>
+ return `<div class="towerscene rise">
+  <div class="towertop">
+   <span class="tcounter">${ICONS.coin}${myCoins()}<span class="plus">+</span></span>
+   <span class="tcounter">${ICONS.star}${total}<span class="plus">+</span></span>
+  </div>
+  <div class="towertitle"><h1>PUZZLE<span>TOWER</span></h1>
+  <p>${TOWER.length} Levels · Solve to Ascend</p></div>
+  <div class="tower-vprog">${ICONS.crown}<div class="track"><i style="height:${Math.round(done/TOWER.length*100)}%"></i></div><small>PROGRESS</small><b>${done} / ${TOWER.length}</b></div>
+  <div class="towerwrap" id="towerWrap">
+   <div class="tower-body"></div>
+   <div class="tower-crown"><div class="crownring">${ICONS.crown}</div>
+    <b>${done>=TOWER.length?'Tower Conquered':'The Crown Awaits'}</b>
+    <span>${done>=TOWER.length?'Every level cleared. Replay any level for 3 stars.':'Clear Level 38 to take the crown'}</span></div>
+   ${rows}
+   <div class="tower-base">Tower Base · Level 1</div>
+  </div>
+  <div class="tower-hud" id="towerHud">${towerHUDHTML(sel)}</div>
  </div>
  <div class="milestone-track rise" style="animation-delay:.08s">${TOWER_MILESTONES.map(m=>{const claimed=towerMilestoneClaimed(m.milestone),claimable=!claimed&&done>=m.milestone;return `<button class="milestone ${claimed?'claimed':claimable?'claimable':'locked'}" onclick="claimTowerMilestone(${m.milestone})" aria-label="${m.title}"><span class="chest-ic">${ICONS.chest}</span><b>${m.milestone===38?'Crown':'Level '+m.milestone}</b><span>${claimed?'Claimed':claimable?'Tap to open':'+'+m.coins+' coins<br>+'+m.xp+' XP'}</span></button>`}).join('')}</div>
  <button class="dailycard rise" style="animation-delay:.1s" onclick="openDailyQuest()">
@@ -2517,14 +2597,7 @@ function towerHTML(){
   <span><b>Daily Quest</b><span class="sub">Solve today's puzzle${dailyStreak()?' · '+dailyStreak()+'-day streak':', keep your streak'}</span></span>
   <span class="badge">+40 XP</span></button>
  <div class="practice-label">Practice</div>
- <div class="puzfilters">${filters.map(f=>`<button class="chip" onclick="setPuzzleFilter('${f}')">${f}</button>`).join('')}</div>
- <div class="towerwrap rise" style="animation-delay:.12s" id="towerWrap">
-  <div class="tower-crown"><div class="crownring">${ICONS.crown}</div>
-   <b>${done>=TOWER.length?'Tower Conquered':'The Crown Awaits'}</b>
-   <span>${done>=TOWER.length?'Every level cleared. Replay any level for 3 stars.':'Clear Level 38 to take the crown'}</span></div>
-  ${rows}
-  <div class="tower-base">Tower Base · Level 1</div>
- </div>`;
+ <div class="puzfilters">${filters.map(f=>`<button class="chip" onclick="setPuzzleFilter('${f}')">${f}</button>`).join('')}</div>`;
 }
 function puzzlesHTML(){
  if(puzzleMode==='map')return towerHTML();
