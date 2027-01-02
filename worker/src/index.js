@@ -30,20 +30,17 @@ const GAME_REWARDS = { // bot + online games (not local/dual); no daily cap
 };
 const DAILY_PUZZLE_REWARD = { xp: 40, coins: 25 }; // first daily solve
 const MISSIONS = [
-  { id: "play1", title: "Play 1 Game", description: "Play 1 game today",
-    target: 1, xp: 20, coins: 0 },
-  { id: "winbot", title: "Win vs a Bot", description: "Win a game against a bot today",
+  { id: "play1", title: "Enter Arena", description: "Play a game today",
+    target: 1, xp: 15, coins: 10 },
+  { id: "puzzle", title: "Daily Quest", description: "Solve a puzzle today",
+    target: 1, xp: 20, coins: 15 },
+  { id: "winbot", title: "Boss Slayer", description: "Win a game against a bot today",
     target: 1, xp: 30, coins: 20 },
-  { id: "play3", title: "Play 3 Games", description: "Play 3 games today",
-    target: 3, xp: 40, coins: 0 },
-  { id: "puzzle", title: "Solve Daily Quest", description: "Solve a puzzle today",
-    target: 1, xp: 40, coins: 0 },
 ];
 // Accept a few spellings from older clients; canonical ids are above.
 const MISSION_ALIASES = {
   play_1: "play1", play1game: "play1",
   win_bot: "winbot", win_vs_bot: "winbot",
-  play_3: "play3", play3games: "play3",
   daily_puzzle: "puzzle", daily_quest: "puzzle", solve_puzzle: "puzzle",
 };
 const SHOP_CATALOG = [
@@ -772,7 +769,6 @@ async function missionState(db, userId) {
   const progress = {
     play1: rows.length,
     winbot: botWins,
-    play3: rows.length,
     puzzle: puzzlesSolved,
   };
   const missions = MISSIONS.map((m) => {
