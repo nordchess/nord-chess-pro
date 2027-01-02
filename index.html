@@ -120,7 +120,10 @@ h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;m
 /* sheets / modals */
 .scrim{position:fixed;inset:0;background:rgba(6,18,48,.45);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:80}
 .scrim.open{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(560px,100%);max-height:92dvh;overflow:auto;background:#f6f9ff;border-radius:28px 28px 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom));z-index:90;transition:transform .45s cubic-bezier(.22,1,.36,1);box-shadow:0 -18px 50px rgba(6,18,48,.3)}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(560px,100%);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;background:#f6f9ff;border-radius:28px 28px 0 0;padding:14px 0 0;z-index:90;transition:transform .45s cubic-bezier(.22,1,.36,1);box-shadow:0 -18px 50px rgba(6,18,48,.3)}
+.sheet-scroll{position:relative;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scroll-behavior:smooth;min-height:0;padding:0 20px calc(22px + env(safe-area-inset-bottom));scrollbar-width:thin}
+body.sheet-open{overflow:hidden}
+.sheet .grab{flex:none}
 .sheet.open{transform:translate(-50%,0)}
 .grab{width:44px;height:5px;border-radius:99px;background:#c3d2ee;margin:0 auto 14px}
 .sheet h2{font-size:20px;margin-bottom:4px}
@@ -371,10 +374,21 @@ body[data-pieces="cobalt"] .sq .pc{filter:drop-shadow(0 3px 4px rgba(0,51,184,.4
 .sethead .sum{font-size:12px;color:var(--muted);display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sethead .chev{margin-left:auto;flex:none;color:#9db4dd;font-size:22px;line-height:1;transition:transform .35s cubic-bezier(.22,1,.36,1)}
 .setgroup.open .sethead .chev{transform:rotate(90deg)}
-.setbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1)}
-.setbody>.setinner{overflow:hidden;min-height:0;opacity:0;transform:translateY(-6px);transition:opacity .3s ease,transform .38s cubic-bezier(.22,1,.36,1)}
-.setgroup.open .setbody{grid-template-rows:1fr}
-.setgroup.open .setbody>.setinner{opacity:1;transform:none;padding-bottom:10px}
+.setbody{height:0;overflow:hidden;transition:height .42s cubic-bezier(.22,1,.36,1);will-change:height}
+.setgroup.open .setbody{height:auto}
+.setbody>.setinner{opacity:0;transform:translateY(-8px);visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .42s cubic-bezier(.22,1,.36,1),visibility 0s linear .42s}
+.setgroup.open .setbody>.setinner{opacity:1;transform:none;visibility:visible;pointer-events:auto;padding-bottom:10px;transition:opacity .32s ease .05s,transform .42s cubic-bezier(.22,1,.36,1),visibility 0s}
+@keyframes setRowIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.setgroup.open .setinner>*{animation:setRowIn .45s cubic-bezier(.22,1,.36,1) both}
+.setgroup.open .setinner>*:nth-child(2){animation-delay:.05s}.setgroup.open .setinner>*:nth-child(3){animation-delay:.1s}
+.setgroup.open .setinner>*:nth-child(4){animation-delay:.15s}.setgroup.open .setinner>*:nth-child(5){animation-delay:.2s}
+.setgroup.open .setinner>*:nth-child(6){animation-delay:.25s}.setgroup.open .setinner>*:nth-child(n+7){animation-delay:.3s}
+.sethead:active{transform:none}
+/* settings sheet entrance stagger */
+.sheet.settings-sheet .setpreview,.sheet.settings-sheet .setgroup{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+.sheet.settings-sheet .setgroup:nth-of-type(2){animation-delay:.06s}.sheet.settings-sheet .setgroup:nth-of-type(3){animation-delay:.12s}
+.sheet.settings-sheet .setgroup:nth-of-type(4){animation-delay:.18s}.sheet.settings-sheet .setgroup:nth-of-type(5){animation-delay:.24s}
+.sheet.settings-sheet .setgroup:nth-of-type(6){animation-delay:.3s}
 .srow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 0;border-bottom:1px solid var(--line);background:none}
 .srow:last-child{border-bottom:0}
 .srow .ic{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--cobalt);display:grid;place-items:center;flex:none}
@@ -387,7 +401,7 @@ body[data-pieces="cobalt"] .sq .pc{filter:drop-shadow(0 3px 4px rgba(0,51,184,.4
 .seg{display:flex;background:var(--soft);border-radius:999px;padding:4px;gap:2px}
 .seg button{padding:7px 11px;border-radius:999px;font-family:var(--label);font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
 .seg button.sel{background:var(--cobalt);color:#fff;box-shadow:0 5px 12px rgba(0,71,255,.3)}
-input[type=range].vol{-webkit-appearance:none;appearance:none;width:128px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--cobalt) var(--fill,70%),#d7e3fa var(--fill,70%));outline:none}
+input[type=range].vol{-webkit-appearance:none;appearance:none;width:128px;height:28px;touch-action:none;cursor:pointer;background-clip:content-box;padding:11px 0;border-radius:99px;background:linear-gradient(90deg,var(--cobalt) var(--fill,70%),#d7e3fa var(--fill,70%));outline:none}
 input[type=range].vol::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--cobalt);box-shadow:0 3px 10px rgba(0,51,184,.35)}
 input[type=range].vol::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--cobalt)}
 .piecepick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:8px 0 12px}
@@ -1784,16 +1798,16 @@ function openSheet(kind){
   <div class="optlabel">Time</div><div class="chips">${TIMES.map((t,i)=>`<button class="chip ${sheetSel.time===i?'sel':''}" onclick="sheetSel.time=${i};openSheet('dual')">${t.label}</button>`).join('')}</div>
   <div style="height:20px"></div><button class="btn btn-cobalt btn-block" onclick="closeSheet();startDualGame(sheetSel.dualSide,sheetSel.time)">Start Duel</button>`;
  }
- root.innerHTML=`<div class="sheet" id="sheet"><div class="grab"></div>${inner}</div>`;
- $('#scrim').classList.add('open');
+ root.innerHTML=`<div class="sheet" id="sheet"><div class="grab"></div><div class="sheet-scroll">${inner}</div></div>`;
+ $('#scrim').classList.add('open');document.body.classList.add('sheet-open');
  requestAnimationFrame(()=>$('#sheet').classList.add('open'));
 }
-function showSheet(html){
- $('#sheetRoot').innerHTML=`<div class="sheet" id="sheet"><div class="grab"></div>${html}</div>`;
- $('#scrim').classList.add('open');
+function showSheet(html,cls){
+ $('#sheetRoot').innerHTML=`<div class="sheet ${cls||''}" id="sheet"><div class="grab"></div><div class="sheet-scroll">${html}</div></div>`;
+ $('#scrim').classList.add('open');document.body.classList.add('sheet-open');
  requestAnimationFrame(()=>$('#sheet').classList.add('open'));
 }
-function closeSheet(){const s=$('#sheet');if(s)s.classList.remove('open');$('#scrim').classList.remove('open');
+function closeSheet(){const s=$('#sheet');if(s)s.classList.remove('open');$('#scrim').classList.remove('open');document.body.classList.remove('sheet-open');
  setTimeout(()=>{if(!$('#scrim').classList.contains('open'))$('#sheetRoot').innerHTML=''},380)}
 $('#scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
@@ -1855,11 +1869,46 @@ function previewBoardHTML(){
  return `<div class="pvboard" aria-label="Live board preview">${h}</div>`;
 }
 let settingsOpenSection=null;
+function animateSetBody(sec,open){
+ const body=sec.querySelector('.setbody');if(!body)return;
+ const inner=body.querySelector('.setinner');
+ clearTimeout(body._animT);
+ if(open){
+  sec.classList.add('open');
+  body.style.height='0px';
+  void body.offsetHeight;
+  body.style.height=(inner?inner.scrollHeight:body.scrollHeight)+'px';
+  body._animT=setTimeout(()=>{if(sec.classList.contains('open'))body.style.height=''},document.body.classList.contains('no-anim')?30:460);
+ }else{
+  body.style.height=body.scrollHeight+'px';
+  void body.offsetHeight;
+  sec.classList.remove('open');
+  body.style.height='0px';
+  body._animT=setTimeout(()=>{if(!sec.classList.contains('open'))body.style.height=''},document.body.classList.contains('no-anim')?30:460);
+ }
+}
 function toggleSettingsSection(id,btn){
  const sec=btn.closest('.setgroup');const willOpen=!sec.classList.contains('open');
- document.querySelectorAll('.setgroup.open').forEach(g=>{g.classList.remove('open');const h=g.querySelector('.sethead');if(h)h.setAttribute('aria-expanded','false')});
+ document.querySelectorAll('.setgroup.open').forEach(g=>{if(g!==sec){animateSetBody(g,false);const h=g.querySelector('.sethead');if(h)h.setAttribute('aria-expanded','false')}});
  settingsOpenSection=willOpen?id:null;
- if(willOpen){sec.classList.add('open');btn.setAttribute('aria-expanded','true');snd('tap')}
+ if(willOpen){
+  animateSetBody(sec,true);btn.setAttribute('aria-expanded','true');snd('tap');
+  const scroller=sec.closest('.sheet-scroll');
+  if(scroller){
+   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+   setTimeout(()=>{
+    const headH=sec.querySelector('.sethead')?sec.querySelector('.sethead').offsetHeight:0;
+    const inner=sec.querySelector('.setinner');
+    const finalBottom=sec.offsetTop+headH+(inner?inner.scrollHeight:0);
+    const viewBottom=scroller.scrollTop+scroller.clientHeight;
+    if(finalBottom>viewBottom-8||sec.offsetTop<scroller.scrollTop+8){
+     scroller.scrollTo({top:Math.max(0,sec.offsetTop-10),behavior:(settings.animation&&!reduce)?'smooth':'auto'});
+    }
+   },90);
+  }
+ }else{
+  animateSetBody(sec,false);btn.setAttribute('aria-expanded','false');
+ }
 }
 function openSettings(keep){
  if(!keep){snd('tap');settingsOpenSection=null}
@@ -1936,7 +1985,7 @@ function openSettings(keep){
   <a href="privacy.html" style="color:var(--cobalt);font-weight:700">Privacy Policy</a> ·
   <a href="terms.html" style="color:var(--cobalt);font-weight:700">Terms of Service</a><br>
   Nord Chess Pro · Version 1.2</p>
- <button class="btn btn-ghost btn-block" onclick="closeSheet()">Close</button>`);
+ <button class="btn btn-ghost btn-block" onclick="closeSheet()">Close</button>`,'settings-sheet');
 }
 function openChangePassword(){
  if(!me){closeSheet();showAuth('login');return}
@@ -2872,10 +2921,10 @@ function tryPremove(){
 }
 function promoPicker(move){
  $('#promoRoot').innerHTML=`<div class="scrim open" style="z-index:95"></div>
- <div class="sheet open" style="z-index:96"><div class="grab"></div><h2>Promote to</h2><div style="height:14px"></div>
+ <div class="sheet open" style="z-index:96"><div class="grab"></div><div class="sheet-scroll"><h2>Promote to</h2><div style="height:14px"></div>
  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
  ${['q','r','b','n'].map(t=>`<button class="card" style="padding:10px;margin:0" onclick="document.getElementById('promoRoot').innerHTML='';requestCommit(window._promoMove,'${t}',true)">${getPieceSVG(move.piece.color,t)}</button>`).join('')}
- </div></div>`;
+ </div></div></div>`;
  window._promoMove=move;
 }
 function commitMove(move,promo='q',mine=false){
