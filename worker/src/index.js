@@ -1122,6 +1122,11 @@ async function handleTowerComplete(request, db, me) {
     if (row && row.claim_id === milestoneClaimIds[m.milestone])
       actuallyPaidMilestones.push(m);
   }
+  for (const m of actuallyPaidMilestones)
+    await notify(db, me.id, "tower_milestone",
+      "Puzzle Tower milestone: " + m.milestone + " levels",
+      "Chest reward claimed: +" + m.coins + " coins, +" + m.xp + " XP.",
+      null, "puzzles");
   const totalReward = {
     coins: paidReward.coins + actuallyPaidMilestones.reduce((a, m) => a + m.coins, 0),
     xp: paidReward.xp + actuallyPaidMilestones.reduce((a, m) => a + m.xp, 0),
@@ -1189,6 +1194,199 @@ async function handleTowerMilestoneClaim(request, db, me) {
     user: privateUser(user),
     ...towerPayload(after.rows, after.claims),
   });
+}
+
+
+// ---------------------------------------------------------------- inbox
+// Message box: Gifts / Notifications / Report. Tables come from
+// migrations-inbox.sql; every helper tolerates a pre-migration DB so
+// friend requests, likes and tower claims never break before it lands.
+const INBOX_MIGRATION_MSG =
+  "Message box is not set up on the server yet (migrations-inbox.sql not applied)";
+async function notify(db, userId, type, title, body, actorUsername, action) {
+  try {
+    await db.prepare(
+      `INSERT INTO notifications (id, user_id, type, title, body, actor_username, action, read_at, created_at)
+       VALUES (?,?,?,?,?,?,?,NULL,?)`
+    ).bind(uid(), userId, type, title, body || "", actorUsername || null,
+      action || null, nowIso()).run();
+  } catch { /* pre-migration: notifications simply do not exist yet */ }
+}
+async function seedGift(db, me, key, title, body, coins, xp) {
+  const existing = await db.prepare(
+    "SELECT id FROM inbox_gifts WHERE user_id = ? AND gift_key = ?"
+  ).bind(me.id, key).first();
+  if (existing) return false;
+  await db.prepare(
+    `INSERT OR IGNORE INTO inbox_gifts
+       (id, user_id, gift_key, title, body, coins, xp, claimed_at, created_at)
+     VALUES (?,?,?,?,?,?,?,NULL,?)`
+  ).bind(uid(), me.id, key, title, body, coins, xp, nowIso()).run();
+  return true;
+}
+async function seedInbox(db, me) {
+  // Welcome gift + welcome notification, once per account (new or old).
+  if (await seedGift(db, me, "welcome", "Welcome Gift",
+      "Welcome to Nord Chess Pro. Here are coins to start your climb.", 100, 50))
+    await notify(db, me.id, "system", "Welcome to Nord Chess Pro",
+      "Your welcome gift is waiting in the Gifts tab.", null, "gifts");
+  // Daily gift, once per UTC day.
+  const day = todayStr();
+  if (await seedGift(db, me, "daily-" + day, "Daily Gift",
+      "Come back every day for a fresh gift.", 25, 10))
+    await notify(db, me.id, "gift", "Daily gift arrived",
+      "Open the Gifts tab to claim today's coins.", null, "gifts");
+  // Puzzle Tower milestone bonus gifts (10/20/30/38 cleared).
+  try {
+    const rows = await towerRows(db, me.id);
+    const done = towerDoneCount(rows);
+    for (const m of [10, 20, 30, 38]) {
+      if (done >= m)
+        await seedGift(db, me, "tower-" + m, "Puzzle Tower " + m + " Gift",
+          "You cleared " + m + " Puzzle Tower levels. Bonus reward inside.",
+          m === 38 ? 250 : 50, m === 38 ? 100 : 25);
+    }
+  } catch { /* tower table may not exist yet */ }
+}
+function giftPayload(r) {
+  return { id: r.id, key: r.gift_key, title: r.title, body: r.body,
+    coins: r.coins, xp: r.xp, claimed: !!r.claimed_at,
+    claimedAt: r.claimed_at, createdAt: r.created_at };
+}
+function notifPayload(r) {
+  return { id: r.id, type: r.type, title: r.title, body: r.body,
+    actorUsername: r.actor_username, action: r.action,
+    read: !!r.read_at, createdAt: r.created_at };
+}
+async function handleInboxGet(request, db, me) {
+  try {
+    await seedInbox(db, me);
+    const [gifts, notifs] = await Promise.all([
+      db.prepare(
+        "SELECT * FROM inbox_gifts WHERE user_id = ? ORDER BY claimed_at IS NOT NULL, created_at DESC LIMIT 50"
+      ).bind(me.id).all(),
+      db.prepare(
+        "SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 50"
+      ).bind(me.id).all(),
+    ]);
+    const notifications = (notifs.results || []).map(notifPayload);
+    const giftList = (gifts.results || []).map(giftPayload);
+    return json(request, {
+      gifts: giftList, notifications,
+      unread: notifications.filter((n) => !n.read).length,
+      unclaimedGifts: giftList.filter((g) => !g.claimed).length,
+      user: privateUser(me),
+    });
+  } catch (e) {
+    if (e && /no such table/i.test(String(e.message || e)))
+      return json(request, { gifts: [], notifications: [], unread: 0,
+        unclaimedGifts: 0, migrationRequired: true, user: privateUser(me) });
+    throw e;
+  }
+}
+async function handleGiftClaim(request, db, me, giftId) {
+  if (!parityReady(me)) return migrationRequired(request);
+  let gift;
+  try {
+    gift = await db.prepare(
+      "SELECT * FROM inbox_gifts WHERE id = ? AND user_id = ?"
+    ).bind(giftId, me.id).first();
+  } catch (e) {
+    if (e && /no such table/i.test(String(e.message || e)))
+      return err(request, INBOX_MIGRATION_MSG, 503);
+    throw e;
+  }
+  if (!gift) return err(request, "Gift not found", 404);
+  if (gift.claimed_at) return err(request, "Gift already claimed", 409);
+  // Atomic claim: only the attempt that flips claimed_at gets paid.
+  const claimStamp = nowIso();
+  const res = await db.prepare(
+    "UPDATE inbox_gifts SET claimed_at = ? WHERE id = ? AND user_id = ? AND claimed_at IS NULL"
+  ).bind(claimStamp, gift.id, me.id).run();
+  if (res && res.meta && res.meta.changes === 0)
+    return err(request, "Gift already claimed", 409);
+  await db.prepare(
+    "UPDATE users SET coins = coins + ?, xp = xp + ?, updated_at = ? WHERE id = ?"
+  ).bind(gift.coins, gift.xp, nowIso(), me.id).run();
+  const user = await getUserById(db, me.id);
+  return json(request, { ok: true,
+    gift: { ...giftPayload(gift), claimed: true, claimedAt: claimStamp },
+    reward: { coins: gift.coins, xp: gift.xp },
+    user: privateUser(user) });
+}
+async function handleNotifRead(request, db, me) {
+  const b = await readBody(request);
+  try {
+    if (b.all) {
+      await db.prepare(
+        "UPDATE notifications SET read_at = ? WHERE user_id = ? AND read_at IS NULL"
+      ).bind(nowIso(), me.id).run();
+    } else {
+      const id = cleanStr(b.id, 100);
+      if (!id) return err(request, "Notification id is required");
+      await db.prepare(
+        "UPDATE notifications SET read_at = ? WHERE id = ? AND user_id = ? AND read_at IS NULL"
+      ).bind(nowIso(), id, me.id).run();
+    }
+  } catch (e) {
+    if (e && /no such table/i.test(String(e.message || e)))
+      return err(request, INBOX_MIGRATION_MSG, 503);
+    throw e;
+  }
+  const row = await db.prepare(
+    "SELECT COUNT(*) AS c FROM notifications WHERE user_id = ? AND read_at IS NULL"
+  ).bind(me.id).first().catch(() => ({ c: 0 }));
+  return json(request, { ok: true, unread: row ? row.c : 0 });
+}
+async function handleReport(request, db, me) {
+  const b = await readBody(request);
+  const username = cleanStr(b.username, 20).replace(/^@/, "");
+  const reason = ["cheating", "abuse", "spam", "other"].includes(b.reason)
+    ? b.reason : null;
+  const details = cleanStr(b.details, 500);
+  if (!username) return err(request, "Reported player's username is required");
+  if (!reason) return err(request, "Choose a reason: cheating, abuse, spam or other");
+  const target = await db.prepare(
+    "SELECT id, username FROM users WHERE username = ? COLLATE NOCASE"
+  ).bind(username).first();
+  if (!target) return err(request, "Player not found", 404);
+  if (target.id === me.id) return err(request, "You cannot report yourself");
+  try {
+    // One open report per reporter/target/reason per day keeps spam down.
+    const dup = await db.prepare(
+      `SELECT id FROM player_reports WHERE reporter_id = ? AND reported_user_id = ?
+         AND reason = ? AND created_at >= ?`
+    ).bind(me.id, target.id, reason,
+      new Date(Date.now() - 864e5).toISOString()).first();
+    if (dup) return err(request, "You already reported this player for this reason today", 409);
+    await db.prepare(
+      `INSERT INTO player_reports
+         (id, reporter_id, reported_user_id, reported_username, reason, details, status, created_at)
+       VALUES (?,?,?,?,?,?,?,?)`
+    ).bind(uid(), me.id, target.id, target.username, reason, details,
+      "open", nowIso()).run();
+  } catch (e) {
+    if (e && /no such table/i.test(String(e.message || e)))
+      return err(request, INBOX_MIGRATION_MSG, 503);
+    throw e;
+  }
+  return json(request, { ok: true,
+    message: "Report sent. Our team will review @" + target.username + "." }, 201);
+}
+async function handleChallengeNotify(request, db, me) {
+  const b = await readBody(request);
+  const username = cleanStr(b.username, 20).replace(/^@/, "");
+  const roomCode = cleanStr(b.roomCode, 12).toUpperCase();
+  const target = await db.prepare(
+    "SELECT id, username FROM users WHERE username = ? COLLATE NOCASE"
+  ).bind(username).first();
+  if (!target) return err(request, "Player not found", 404);
+  if (target.id === me.id) return err(request, "You cannot challenge yourself");
+  await notify(db, target.id, "challenge",
+    "@" + me.username + " challenged you",
+    roomCode ? "Join with room code " + roomCode + "." : "Open Friends to play.",
+    me.username, roomCode ? "room:" + roomCode : "friends");
+  return json(request, { ok: true });
 }
 
 function shopPayload(me) {
@@ -1310,6 +1508,9 @@ export default {
             await db.prepare(
               "INSERT INTO profile_likes (from_user_id, to_user_id, created_at) VALUES (?,?,?)"
             ).bind(me.id, target.id, nowIso()).run();
+            await notify(db, target.id, "profile_like",
+              "@" + me.username + " liked your profile",
+              "Tap to view their profile.", me.username, "profile:" + me.username);
           }
           const likeInfo = await profileLikes(db, target.id, me.id);
           return json(request, { ok: true, liked: likeInfo.likedByMe, likes: likeInfo.likes });
@@ -1603,6 +1804,9 @@ export default {
           `INSERT INTO friend_requests (id, from_user_id, to_user_id, status, created_at)
            VALUES (?,?,?,'pending',?)`
         ).bind(id, me.id, other.id, nowIso()).run();
+        await notify(db, other.id, "friend_request",
+          "@" + me.username + " sent you a friend request",
+          "Open Friends to accept or decline.", me.username, "friends");
         return json(request, { ok: true, requestId: id }, 201);
       }
 
@@ -1622,6 +1826,9 @@ export default {
             ).bind(reqRow.from_user_id, me.id, nowIso()),
             db.prepare("UPDATE friend_requests SET status = 'accepted' WHERE id = ?").bind(reqRow.id),
           ]);
+          await notify(db, reqRow.from_user_id, "friend_accepted",
+            "@" + me.username + " accepted your friend request",
+            "You are now allies. Challenge them from Friends.", me.username, "friends");
         } else {
           await db.prepare("UPDATE friend_requests SET status = 'declined' WHERE id = ?")
             .bind(reqRow.id).run();
@@ -1656,6 +1863,17 @@ export default {
         return handleTowerComplete(request, db, me);
       if (path === "/api/puzzles/tower/milestone/claim" && method === "POST")
         return handleTowerMilestoneClaim(request, db, me);
+      if (path === "/api/inbox" && method === "GET")
+        return handleInboxGet(request, db, me);
+      const giftClaimMatch = path.match(/^\/api\/inbox\/gifts\/([^/]+)\/claim$/);
+      if (giftClaimMatch && method === "POST")
+        return handleGiftClaim(request, db, me, decodeURIComponent(giftClaimMatch[1]));
+      if (path === "/api/inbox/notifications/read" && method === "POST")
+        return handleNotifRead(request, db, me);
+      if (path === "/api/inbox/challenge-notify" && method === "POST")
+        return handleChallengeNotify(request, db, me);
+      if (path === "/api/report" && method === "POST")
+        return handleReport(request, db, me);
       if (path === "/api/shop" && method === "GET")
         return json(request, { shop: shopPayload(me), user: privateUser(me) });
       if (path === "/api/shop/buy" && method === "POST")

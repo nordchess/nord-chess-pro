@@ -800,6 +800,32 @@ body[data-board="neon-night"] .sq .coord{color:#7dd3fc}
 @media(min-width:900px){.towerscene{max-width:480px}.tlevel.left{padding-left:9%}.tlevel.right{padding-right:9%}.tower-hud{bottom:14px}}
 @media(max-width:370px){.tplat{width:70px;height:42px}.tlevel{min-height:66px}.tlevel.left{padding-left:5%}.tlevel.right{padding-right:5%}.towertitle h1{font-size:31px}.towerwrap{padding-top:96px}.tower-vprog{display:none}.hud-play{padding:11px 13px;font-size:14px}.miniboard{width:44px;height:44px}}
 
+
+/* message box */
+.iconbtn.small{width:38px;height:38px}
+.iconbtn.small svg{width:19px;height:19px}
+.iconbtn .nbadge{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--bad);color:#fff;border:2px solid #fff;font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1}
+.inbox-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--soft);border-radius:16px;padding:5px;margin:0 0 16px}
+.inbox-tabs button{border-radius:12px;padding:10px 4px;font-family:var(--disp);font-weight:700;font-size:12px;letter-spacing:.04em;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;position:relative}
+.inbox-tabs button svg{width:16px;height:16px}
+.inbox-tabs button.sel{background:#fff;color:var(--navy);box-shadow:var(--shadow-sm)}
+.inbox-tabs .cnt{background:var(--bad);color:#fff;border-radius:999px;min-width:17px;height:17px;padding:0 4px;font-size:10px;font-weight:800;display:grid;place-items:center}
+.giftrow{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.giftrow .gic{width:48px;height:48px;flex:none;border-radius:16px;background:linear-gradient(145deg,var(--cobalt2),var(--cobalt-deep));color:#fff;display:grid;place-items:center}
+.giftrow .gic svg{width:25px;height:25px}
+.giftrow.claimed{opacity:.62}
+.giftrow b{color:var(--navy);font-size:14px;display:block}
+.giftrow span{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+.giftrow .amt{font-family:var(--disp);font-weight:700;color:var(--cobalt);font-size:13px;margin-top:4px}
+.notifrow{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.notifrow.unread{border:2px solid var(--cobalt2)}
+.notifrow .nic{width:42px;height:42px;flex:none;border-radius:14px;background:var(--soft);color:var(--cobalt);display:grid;place-items:center}
+.notifrow .nic svg{width:21px;height:21px}
+.notifrow b{color:var(--navy);font-size:14px;display:block}
+.notifrow span{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+.notifrow .when{margin-left:auto;flex:none;font-size:11px;color:var(--muted)}
+.notifrow .udot{width:9px;height:9px;border-radius:50%;background:var(--bad);flex:none;margin-top:5px}
+.field select{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none}
 </style>
 </head>
 <body>
@@ -1061,6 +1087,9 @@ const ICONS={
  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
  coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 8.5v7M9.8 10h3.4M9.8 14h3.4" stroke-linecap="round"/></svg>',
  chest:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 5 0 0 1 16 0v2H4z"/><path d="M4 12h16v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><rect x="10" y="11" width="4" height="5" rx="1"/></svg>',
+ mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+ gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5S12 3 12 8zm0 0s4 0 4-2.5S12 3 12 8z"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9zM10 20a2.2 2.2 0 0 0 4 0"/></svg>',
  peak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20L9 8l4 6 3-4 5 10z"/></svg>'};
 function demoAvatarSVG(id){
  const piece={knight:'n',king:'k',queen:'q',rook:'r',bishop:'b',pawn:'p'}[id];
@@ -1085,7 +1114,7 @@ async function api(path,opts={}){
  if(!res.ok)throw new Error(data.error||'Something went wrong. Try again.');
  return data;
 }
-function setSession(token,user){store.set('nordChessSession',token);me=user;friendsCache=null;$('#auth').classList.remove('open');render();toast('Welcome, '+user.displayName)}
+function setSession(token,user){store.set('nordChessSession',token);me=user;friendsCache=null;inboxCache=null;loadInbox();$('#auth').classList.remove('open');render();toast('Welcome, '+user.displayName)}
 function beep(f=660,d=.08,type='sine',g=.05){try{const C=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)());const o=C.createOscillator(),gn=C.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(g*Math.max(0,Math.min(100,settings.volume??70))/100,C.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,C.currentTime+d);o.connect(gn).connect(C.destination);o.start();o.stop(C.currentTime+d)}catch(_){}}
 function snd(kind){if(!settings.sound)return;if(kind==='move')beep(520,.07,'triangle',.06);else if(kind==='capture'){beep(240,.1,'square',.05);setTimeout(()=>beep(180,.12,'square',.04),60)}else if(kind==='check')beep(880,.14,'sine',.07);else if(kind==='win')[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.07),i*130));else if(kind==='lose')[392,330,262].forEach((f,i)=>setTimeout(()=>beep(f,.2,'triangle',.06),i*150));else beep(700,.05,'sine',.04)}
 /* ---------- Auth ---------- */
@@ -1867,6 +1896,7 @@ function headerHTML(){
   <nav class="topnav">${['home','puzzles','friends','store','profile'].map(v=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${v==='home'?'Play':v}</button>`).join('')}</nav>
   <button class="iconbtn" onclick="openRanks()" aria-label="Leaderboard">${ICONS.trophy}</button>
   <button class="iconbtn friends-btn" onclick="go('friends')" aria-label="Friends">${ICONS.chat}${friendsCache&&friendsCache.incoming&&friendsCache.incoming.length?'<span class="dot"></span>':''}</button>
+  <button class="iconbtn small" onclick="openInbox()" aria-label="Messages">${ICONS.mail}${inboxBadge()?`<span class="nbadge">${inboxBadge()}</span>`:''}</button>
   <button class="iconbtn" onclick="openSettings()" aria-label="Settings">${ICONS.gear}</button>
  </div>`;
 }
@@ -2908,6 +2938,125 @@ function confetti(){if(!settings.animation)return;
   p.style.borderRadius='3px';box.appendChild(p)}
  document.body.appendChild(box);setTimeout(()=>box.remove(),3800);
 }
+/* ---------- Message box: Gifts / Notifications / Report ---------- */
+let inboxCache=null,inboxTab='gifts',inboxLoading=false,reportPrefill='';
+function inboxBadge(){
+ if(!me||!inboxCache)return 0;
+ return Math.min(99,(inboxCache.unread||0)+(inboxCache.unclaimedGifts||0));
+}
+async function loadInbox(){
+ if(!me||inboxLoading)return;inboxLoading=true;
+ try{inboxCache=await api('/api/inbox');if(view!=='arena')render()}
+ catch(_){inboxCache=null}
+ inboxLoading=false;
+}
+function openInbox(tab,prefill){
+ snd('tap');
+ if(tab)inboxTab=tab;
+ if(prefill!==undefined)reportPrefill=prefill||'';
+ if(!me){
+  showSheet(`<h2>Messages</h2><p class="sub">Gifts, notifications and reports live here.</p>
+   <div class="card" style="text-align:center;padding:30px 20px">
+    <div style="width:60px;height:60px;margin:0 auto 12px;border-radius:20px;background:var(--soft);color:var(--cobalt);display:grid;place-items:center">${ICONS.mail}</div>
+    <h3 style="font-size:16px;margin-bottom:8px">Log in to open your message box</h3>
+    <p style="color:var(--muted);font-size:14px;margin:0 0 18px">Claim gifts, see friend requests and challenges, and report players.</p>
+    <button class="btn btn-cobalt" onclick="closeSheet();showAuth('login')">Log In</button></div>`);
+  return;
+ }
+ showSheet(inboxHTML());
+ bindReportForm();
+ if(!inboxCache)loadInbox().then(()=>{const el=$('#inboxBody');if(el){el.innerHTML=inboxBodyHTML();bindReportForm()}});
+}
+function bindReportForm(){const f=$('#reportForm');if(f)f.onsubmit=submitReport}
+function inboxHTML(){
+ const unread=inboxCache?inboxCache.unread||0:0;
+ const gifts=inboxCache?inboxCache.unclaimedGifts||0:0;
+ const tab=(id,label,ic,cnt)=>`<button class="${inboxTab===id?'sel':''}" onclick="inboxTab='${id}';openInbox()">${ic}${label}${cnt?`<span class="cnt">${cnt>99?'99+':cnt}</span>`:''}</button>`;
+ return `<h2>Messages</h2><p class="sub">Gifts, notifications and player reports.</p>
+  <div class="inbox-tabs">${tab('gifts','Gifts',ICONS.gift,gifts)}${tab('notifications','Notifications',ICONS.bell,unread)}${tab('report','Report',ICONS.flag,0)}</div>
+  <div id="inboxBody">${inboxBodyHTML()}</div>`;
+}
+function inboxBodyHTML(){
+ if(!inboxCache)return '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+ if(inboxCache.migrationRequired)return '<div class="empty">Message box is being set up on the server. Please try again soon.</div>';
+ if(inboxTab==='gifts'){
+  const list=inboxCache.gifts||[];
+  if(!list.length)return '<div class="empty">No gifts yet. Daily and milestone gifts will appear here.</div>';
+  return list.map(g=>`<div class="giftrow ${g.claimed?'claimed':''}">
+    <span class="gic">${ICONS.gift}</span>
+    <span style="flex:1;min-width:0"><b>${esc(g.title)}</b><span>${esc(g.body||'')}</span>
+    <span class="amt">+${g.coins} coins${g.xp?' · +'+g.xp+' XP':''}</span></span>
+    ${g.claimed?'<span class="result-pill rd">Claimed</span>':`<button class="mini" onclick="claimGift('${esc(g.id)}',this)">Claim</button>`}
+   </div>`).join('');
+ }
+ if(inboxTab==='notifications'){
+  const list=inboxCache.notifications||[];
+  if(!list.length)return '<div class="empty">No notifications yet. Friend requests, challenges and likes will appear here.</div>';
+  const ic=t=>t==='gift'?ICONS.gift:t==='profile_like'?ICONS.thumb:t==='challenge'?ICONS.swords:t&&t.startsWith('friend')?ICONS.friends:t==='tower_milestone'?ICONS.trophy:ICONS.bell;
+  return (inboxCache.unread?`<button class="btn btn-ghost btn-block" style="margin-bottom:12px" onclick="markAllNotifsRead()">Mark all read</button>`:'')
+   +list.map(n=>`<button class="notifrow ${n.read?'':'unread'}" onclick="tapNotification('${esc(n.id)}')">
+    <span class="nic">${ic(n.type)}</span>
+    <span style="flex:1;min-width:0"><b>${esc(n.title)}</b><span>${esc(n.body||'')}</span></span>
+    ${n.read?'':'<span class="udot"></span>'}<span class="when">${n.createdAt?new Date(n.createdAt).toLocaleDateString():''}</span>
+   </button>`).join('');
+ }
+ return `<form id="reportForm">
+   <div class="field"><label>Player username</label><input name="username" required placeholder="@username" value="${esc(reportPrefill)}"></div>
+   <div class="field"><label>Reason</label><select name="reason" required>
+     <option value="cheating">Cheating</option><option value="abuse">Abuse / harassment</option>
+     <option value="spam">Spam</option><option value="other">Other</option></select></div>
+   <div class="field"><label>Details (optional)</label><textarea name="details" rows="4" maxlength="500" placeholder="What happened?"></textarea></div>
+   <div class="err" id="reportErr"></div>
+   <button class="btn btn-cobalt btn-block" type="submit">Send Report</button>
+   <p style="color:var(--muted);font-size:12px;text-align:center;margin-top:10px">Reports are private. The reported player is not notified.</p>
+  </form>`;
+}
+async function claimGift(id,btn){
+ if(btn)btn.disabled=true;
+ try{
+  const d=await api('/api/inbox/gifts/'+encodeURIComponent(id)+'/claim',{method:'POST',body:{}});
+  if(d.user)me=d.user;
+  snd('coin');confetti();
+  toast('+'+d.reward.coins+' coins'+(d.reward.xp?' · +'+d.reward.xp+' XP':'')+' claimed');
+  inboxCache=null;await loadInbox();openInbox('gifts');
+ }catch(e){toast(e.message);if(btn)btn.disabled=false}
+}
+async function markAllNotifsRead(){
+ try{await api('/api/inbox/notifications/read',{method:'POST',body:{all:true}});
+  if(inboxCache){inboxCache.unread=0;(inboxCache.notifications||[]).forEach(n=>n.read=true)}
+  openInbox('notifications');render();
+ }catch(e){toast(e.message)}
+}
+async function tapNotification(id){
+ const n=inboxCache&&(inboxCache.notifications||[]).find(x=>x.id===id);
+ if(n&&!n.read){
+  n.read=true;inboxCache.unread=Math.max(0,(inboxCache.unread||1)-1);
+  api('/api/inbox/notifications/read',{method:'POST',body:{id}}).catch(()=>{});
+ }
+ const a=n?n.action||'':'';
+ if(a==='friends'){closeSheet();go('friends')}
+ else if(a==='gifts'){openInbox('gifts');render()}
+ else if(a==='puzzles'){closeSheet();go('puzzles')}
+ else if(a.startsWith('profile:')){openPublicProfile(a.slice(8));render()}
+ else if(a.startsWith('room:')){closeSheet();toast('Joining room '+a.slice(5)+'...');joinOnlineRoom(a.slice(5));render()}
+ else{openInbox('notifications');render()}
+}
+async function submitReport(e){
+ e.preventDefault();
+ const f=new FormData(e.target);
+ const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
+ try{
+  const d=await api('/api/report',{method:'POST',body:{
+   username:String(f.get('username')||'').replace(/^@/,''),
+   reason:f.get('reason'),details:f.get('details')||''}});
+  reportPrefill='';snd('win');toast(d.message||'Report sent. Thank you.');
+  closeSheet();
+ }catch(err){
+  const box=$('#reportErr');if(box){box.textContent=err.message;box.classList.add('show')}
+  btn.disabled=false;
+ }
+}
+
 /* ---------- Friends / ranks / profiles ---------- */
 async function loadFriends(){
  try{friendsCache=await api('/api/friends')}catch(e){friendsCache={friends:[],incoming:[],outgoing:[],error:e.message}}
@@ -2973,6 +3122,7 @@ function challengeFriend(username){
  createOnlineRoom(code=>{
    const link=location.origin+location.pathname+'?room='+code;
    if(navigator.clipboard)navigator.clipboard.writeText(link).catch(()=>{});
+   if(me)api('/api/inbox/challenge-notify',{method:'POST',body:{username,roomCode:code}}).catch(()=>{});
    toast('Invite link copied. Send it to @'+username);
  });
 }
@@ -3056,6 +3206,7 @@ async function openPublicProfile(username){
      likes:p.likes||0,liked:!!p.likedByMe,own:!!(me&&me.username===p.username),bio:p.bio||''})}
    <div style="display:flex;gap:10px">
     <button class="btn btn-cobalt" style="flex:1" onclick="closeSheet();challengeFriend('${esc(p.username)}')">Challenge</button>
+    ${me&&me.username!==p.username?`<button class="btn btn-ghost" style="flex:none" onclick="openInbox('report','${esc(p.username)}')" aria-label="Report player">${ICONS.flag}</button>`:''}
     ${me&&me.username!==p.username?(rel==='friend'?'<button class="btn btn-ghost" style="flex:1" disabled>Friends</button>'
       :rel==='requested'?'<button class="btn btn-ghost" style="flex:1" disabled>Requested</button>'
       :`<button class="btn btn-ghost" style="flex:1" onclick="addFriend('${esc(p.username)}');closeSheet()">Add Friend</button>`):''}
@@ -3825,7 +3976,7 @@ function cancelQuickPlay(){
  const room=new URLSearchParams(location.search).get('room');
  const token=store.get('nordChessSession',null);
  if(token){
-  try{const d=await api('/api/me');me=d.user;render();loadFriends()}
+  try{const d=await api('/api/me');me=d.user;render();loadFriends();loadInbox()}
   catch(_){store.set('nordChessSession',null);if(!store.get('nordGuestSeen',false))showAuth('login')}
  }else if(!store.get('nordGuestSeen',false)&&!room){
   showAuth('login');

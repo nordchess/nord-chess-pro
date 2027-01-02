@@ -111,3 +111,34 @@ simulation against the real fetch handler with a fake D1) and
 double-claim reject, puzzle daily streak/reward-once, shop
 insufficient/owned/success, avatar frame, leaderboard xp/level,
 pre-migration tolerance — same fake-D1 style).
+
+## Message box (migrations-inbox.sql)
+
+Apply `migrations-inbox.sql` before deploying a Worker with these routes.
+Pre-migration: `GET /api/inbox` returns empty lists with
+`migrationRequired:true`; claim/read/report return 503. Notification
+creation (friend request/accept, profile like, challenge, tower
+milestone) silently no-ops pre-migration so those flows never break.
+
+- `GET /api/inbox` (auth) → `{gifts, notifications, unread,
+  unclaimedGifts, user}`. Seeds once per account: Welcome Gift
+  (+100 coins/+50 XP) + welcome notification; Daily Gift per UTC day
+  (+25/+10); Puzzle Tower milestone bonus gifts at 10/20/30 cleared
+  (+50/+25) and 38 (+250/+100).
+- `POST /api/inbox/gifts/:id/claim` (auth) → atomically flips
+  `claimed_at` then pays coins/XP once; already claimed → 409,
+  unknown → 404. Returns `{gift, reward, user}`.
+- `POST /api/inbox/notifications/read` (auth) `{id}` or `{all:true}`
+  → `{ok, unread}`.
+- `POST /api/inbox/challenge-notify` (auth) `{username, roomCode}` →
+  creates a challenge notification for that player with
+  `action:"room:<code>"`.
+- `POST /api/report` (auth) `{username, reason, details}` with reason
+  `cheating|abuse|spam|other` → 201; self → 400, unknown player →
+  404, same reporter/target/reason within 24h → 409. Stored in
+  `player_reports` with `status:'open'`; reported player is not notified.
+
+Notification types: `system`, `gift`, `friend_request`,
+`friend_accepted`, `profile_like`, `challenge`, `tower_milestone`.
+Actions: `gifts`, `friends`, `puzzles`, `profile:<username>`,
+`room:<code>`.
