@@ -513,12 +513,14 @@ body[data-board="neon-night"] .sq .coord{color:#7dd3fc}
 .storecard.pop{animation:cardpop .38s cubic-bezier(.34,1.8,.64,1)}
 @keyframes cardin{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes cardpop{0%{transform:scale(1)}35%{transform:scale(.9) rotate(-1.5deg)}70%{transform:scale(1.06) rotate(1deg)}100%{transform:scale(1)}}
+.unlockprog{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden;margin:4px 0}.unlockprog i{display:block;height:100%;background:#fff;border-radius:99px}
+.achrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ach{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 4px;border-radius:16px;background:var(--soft);color:var(--muted);text-align:center}.ach.got{color:var(--cobalt);background:#e3edff}.ach b{font-size:11px;color:var(--navy)}.ach small{font-size:10px}
 .storecard.using{border-color:#22c55e;box-shadow:0 0 0 2px #22c55e,0 14px 30px rgba(22,163,74,.45)}
-.rcard-standard{background:linear-gradient(165deg,#8fa3bf,#5b6f8f 55%,#3d4f6e)}
-.rcard-rare{background:linear-gradient(165deg,#4d8bff,#1d55d6 55%,#123a96)}
+.rcard-standard{background:linear-gradient(165deg,#fb923c,#ea580c 55%,#9a3412)}
+.rcard-rare{background:linear-gradient(165deg,#2dd4bf,#0d9488 55%,#115e59)}
 .rcard-epic{background:linear-gradient(165deg,#a05cff,#6d28d9 55%,#451a8f)}
-.rcard-legendary{background:linear-gradient(165deg,#3b6cff,#4c1d95 60%,#2a1060)}
-.rcard-mythic{background:linear-gradient(165deg,#e11d74,#7c1d8f 55%,#3b0a54)}
+.rcard-legendary{background:linear-gradient(165deg,#60a5fa,#2563eb 55%,#1e3a8a)}
+.rcard-mythic{background:linear-gradient(165deg,#7c3aed,#4c1d95 55%,#2e1065)}
 .cardtop{position:relative;z-index:2;text-align:center;padding:9px 6px 2px}
 .cardtop b{display:block;font-family:var(--disp);font-size:12.5px;letter-spacing:.03em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 .cardtop .raritylabel{display:inline-block;margin-top:4px;font-family:var(--label);font-size:8px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:3px 8px;border-radius:999px}
@@ -666,7 +668,7 @@ body[data-board="neon-night"] .sq .coord{color:#7dd3fc}
 .coin-token{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7db4ff 55%,var(--cobalt));border:2px solid #fff;color:var(--cobalt-deep);display:grid;place-items:center;font-family:var(--disp);font-size:13px;font-weight:800;box-shadow:0 8px 18px rgba(0,71,255,.4);pointer-events:none;animation:coinFly .95s cubic-bezier(.22,1,.36,1) both}
 @keyframes coinFly{0%{opacity:0;transform:translate(0,10px) scale(.4) rotateY(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--fx),var(--fy)) scale(1) rotateY(540deg)}}
 @keyframes rewardPop{0%{opacity:0;transform:scale(.5) translateY(14px)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
-.milestone-track{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 4px}
+.milestone-track{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0 4px}
 .milestone{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 6px 10px;text-align:center;box-shadow:var(--shadow-sm);color:var(--navy)}
 .milestone .chest-ic{width:44px;height:44px;margin:0 auto 6px;border-radius:14px;background:var(--soft);color:var(--cobalt);display:grid;place-items:center}
 .milestone .chest-ic svg{width:26px;height:26px}
@@ -920,6 +922,8 @@ const SHOP_ITEMS=[
  {id:'cobalt-frame',kind:'frame',label:'Cobalt Frame',rarity:'Rare',price:150,level:2,color:'#0047ff',info:'Avatar frame'},
  {id:'platinum-frame',kind:'frame',label:'Platinum Frame',rarity:'Epic',price:200,level:3,color:'#aebdd6',info:'Avatar frame'},
  {id:'diamond-frame',kind:'frame',label:'Diamond Frame',rarity:'Legendary',price:400,level:6,color:'#38bdf8',info:'Avatar frame'},
+ {id:'violet-frame',kind:'frame',label:'Violet Frame',rarity:'Epic',price:250,level:4,color:'#7c3aed',info:'Avatar frame'},
+ {id:'mythic-frame',kind:'frame',label:'Mythic Frame',rarity:'Mythic',price:600,level:8,color:'#4c1d95',info:'Avatar frame'},
  {id:'cobalt',kind:'board',label:'Cobalt Sport',rarity:'Standard',price:0,level:1,l:'#ffffff',d:'#2f6bff',info:'Board theme · Blue and white'},
  {id:'slate',kind:'board',label:'Glacial Slate',rarity:'Standard',price:0,level:1,l:'#e9eff7',d:'#5b7fa6',info:'Board theme · Cool slate blue'},
  {id:'platinum-ice',kind:'board',label:'Platinum Ice',rarity:'Rare',price:150,level:2,l:'#f4f8ff',d:'#8fb3e8',info:'Board theme · Pale platinum ice'},
@@ -928,11 +932,15 @@ const SHOP_ITEMS=[
  {id:'marble-palace',kind:'board',label:'Marble Palace',rarity:'Epic',price:250,level:4,l:'#faf7f2',d:'#b8a88f',info:'Board theme · Palace marble'},
  {id:'neon-night',kind:'board',label:'Neon Night',rarity:'Legendary',price:300,level:5,l:'#1e2a4a',d:'#0b1226',info:'Board theme · Midnight neon'},
  {id:'royal-amethyst',kind:'board',label:'Royal Amethyst',rarity:'Mythic',price:350,level:6,l:'#f3eafd',d:'#7c3aed',info:'Board theme · Royal violet'},
+ {id:'crimson-steel',kind:'board',label:'Crimson Steel',rarity:'Epic',price:250,level:4,l:'#fdecec',d:'#b91c1c',info:'Board theme · Crimson steel'},
+ {id:'aurora-frost',kind:'board',label:'Aurora Frost',rarity:'Epic',price:280,level:5,l:'#e6fff7',d:'#0d9488',info:'Board theme · Aurora teal'},
+ {id:'obsidian-mist',kind:'board',label:'Obsidian Mist',rarity:'Legendary',price:320,level:6,l:'#e5e7eb',d:'#111827',info:'Board theme · Obsidian dark'},
+ {id:'violet-arena',kind:'board',label:'Violet Arena',rarity:'Mythic',price:400,level:7,l:'#f3eafd',d:'#5b21b6',info:'Board theme · Deep violet'},
  {id:'classic',kind:'piece',label:'Classic',rarity:'Standard',price:0,level:1,info:'Piece style · Clean classic'},
  {id:'cobalt',kind:'piece',label:'Cobalt',rarity:'Rare',price:120,level:2,info:'Piece style · Cobalt glow'},
  {id:'outline',kind:'piece',label:'Outline',rarity:'Rare',price:180,level:3,info:'Piece style · Sharp outline'},
  {id:'neon',kind:'piece',label:'Neon Glow',rarity:'Epic',price:220,level:4,info:'Piece style · Neon light'},
- {id:'silver-frost',kind:'piece',label:'Silver Frost',rarity:'Legendary',price:300,level:5,info:'Piece style · Silver frost'}];
+ {id:'silver-frost',kind:'piece',storeHidden:true,label:'Silver Frost',rarity:'Legendary',price:300,level:5,info:'Piece style · Silver frost'}];
 const RARITY_RANK={Standard:0,Rare:1,Epic:2,Legendary:3,Mythic:4};
 function bossCleared(botId){
  const cleared=store.get('nordBossCleared',[]);
@@ -1019,7 +1027,7 @@ function storeCard(it,i){
   ${using?'<span class="usingbadge">USING</span>':''}
   <div class="cardtop"><b>${esc(it.label)}</b><span class="raritylabel">${esc(it.rarity||'Standard')}</span></div>
   <div class="storeart">${storeArtInner(it)}</div>
-  <div class="cardfoot"><span class="unlock">${esc(foot)}</span>${btn}</div></article>`;
+  <div class="cardfoot"><span class="unlock">${esc(foot)}</span>${!owned&&it.level>1?`<span class="unlockprog"><i style="width:${Math.min(100,Math.round(myLevel()/it.level*100))}%"></i></span>`:''}${btn}</div></article>`;
 }
 function openStoreDetail(kind,id,el){
  const it=shopItem(kind,id);if(!it)return;
@@ -1055,7 +1063,7 @@ async function storeAction(kind,id,fromDetail){
 }
 function storeHTML(){
  const kinds={characters:['character'],boards:['board'],pieces:['piece'],frames:['frame'],avatars:['demo']}[storeTab]||['character'];
- const items=SHOP_ITEMS.filter(i=>kinds.includes(i.kind))
+ const items=SHOP_ITEMS.filter(i=>kinds.includes(i.kind)&&!i.storeHidden)
   .sort((a,b)=>((RARITY_RANK[a.rarity]??0)-(RARITY_RANK[b.rarity]??0))*(storeSortDesc?-1:1)||a.price-b.price);
  return `<section class="storehead rise"><div class="eyebrow" style="color:#bcd2ff">Nord Chess Pro</div><h1>Store</h1>
   <p>Collect characters, boards, pieces, frames and avatars — each in its own tab.</p>
@@ -2029,7 +2037,7 @@ function homeHTML(){
    <button class="btn btn-ghost onhero" onclick="openSheet('bot')">All Bosses</button></div>`;
  return `
  <div class="home-grid"><div>
-  <div class="welcome rise"><small>Welcome back,</small><h1>${esc(myName())}</h1></div>
+  <div class="welcome rise"><small>Welcome</small><h1>${esc(myName())}</h1></div>
   <div class="statstrip rise" style="animation-delay:.06s">
    <div class="stat"><div class="v">${myRating()}</div><div class="k">Rating</div></div>
    <div class="stat"><div class="v">Lv ${myLevel()}</div><div class="k">${myXP()} XP</div></div>
@@ -2045,6 +2053,7 @@ function homeHTML(){
    <button class="mode rise" style="animation-delay:.26s" onclick="openSheet('online')"><span class="tile">${ICONS.globe}</span><span><h4>Online Arena</h4><p>Create a room, invite a friend</p></span><span class="chev">›</span></button>
    <button class="mode rise" style="animation-delay:.32s" onclick="openSheet('dual')"><span class="tile">${ICONS.friends}</span><span><h4>Local Duel</h4><p>Two players, one device</p></span><span class="chev">›</span></button>
   </div>
+  <button class="slim rise" style="animation-delay:.34s" onclick="go('puzzles')"><span class="ic">${ICONS.puzzle}</span><span><b>Puzzle Tower</b><span>Level ${towerCurrentLevel()} of 50 · Floor ${towerFloor(towerCurrentLevel())} ${towerZoneFor(towerCurrentLevel())} · ${towerDoneCount()}/50 cleared</span></span><span class="badge">${towerTotalStars()} stars</span></button>
   <button class="slim rise" style="animation-delay:.36s" onclick="openStore()"><span class="ic">${ICONS.bag}</span><span><b>Store</b><span>Characters, boards, pieces, frames, avatars</span></span><span class="badge">${myCoins()} coins</span></button>
   <button class="slim rise" style="animation-delay:.38s" onclick="openDailyQuest()"><span class="ic">${ICONS.target}</span><span><b>Daily Quest</b><span>Solve today's puzzle${(me?me.dailyStreak:guest.dailyStreak)?' · '+(me?me.dailyStreak:guest.dailyStreak)+'-day streak':', keep your streak'}</span></span><span class="badge">+40 XP</span></button>
   <button class="slim rise" style="animation-delay:.4s" onclick="startQuickPlay()"><span class="ic">${ICONS.bolt}</span><span><b>Quick Play</b><span>One tap matchmaking vs a real player</span></span><span class="badge">Online</span></button>
@@ -2589,17 +2598,32 @@ const PUZZLES=[
  {id:'p35',title:'Pawn Fork',type:'Tactics',rating:1300,fen:'6k1/2q1r3/8/3P4/4N3/8/8/6K1 w - - 0 1',sol:['d5d6', 'c7d6', 'e4d6'],hint:'Push the pawn to fork queen and rook; the knight guards it.'},
  {id:'p36',title:'Pinned Rook',type:'Tactics',rating:1400,fen:'6k1/3p2pp/4r3/8/5P2/1B6/8/6K1 w - - 0 1',sol:['f4f5', 'h7h6', 'f5e6'],hint:'The rook is pinned to the king by the bishop; attack it with a pawn.'},
  {id:'p37',title:'Remove the Defender',type:'Tactics',rating:1500,fen:'4k3/3q2pp/5n2/6B1/Q7/8/8/3R2K1 w - - 0 1',sol:['g5f6', 'g7f6', 'd1d7'],hint:'Capture the knight that defends the queen.'},
- {id:'p38',title:'Promotion Deflection',type:'Tactics',rating:1600,fen:'1r4k1/P4ppp/2B5/8/8/8/8/6K1 w - - 0 1',sol:['a7a8q', 'b8a8', 'c6a8'],hint:'Promote to deflect the rook; the bishop recaptures it.'}];
+ {id:'p38',title:'Promotion Deflection',type:'Tactics',rating:1600,fen:'1r4k1/P4ppp/2B5/8/8/8/8/6K1 w - - 0 1',sol:['a7a8q', 'b8a8', 'c6a8'],hint:'Promote to deflect the rook; the bishop recaptures it.'},
+ {id:'p39',title:"Knight Sacrifice on c7",type:'Mate in 2',rating:1700,fen:'Nkr5/ppp5/BN1P1B2/3N1p2/8/8/8/1K5Q w - - 0 1',sol:['d5c7', 'c8c7', 'd6c7'],hint:"Knight takes c7. If the rook recaptures, the pawn mates."},
+ {id:'p40',title:"Queen Takes the Rook II",type:'Mate in 2',rating:1750,fen:'1kr5/ppp5/8/1B6/8/7Q/8/1K2R3 w - - 0 1',sol:['h3c8', 'b8c8', 'e1e8'],hint:"Remove the back-rank defender with check."},
+ {id:'p41',title:"Rook Check, Queen Mate II",type:'Mate in 2',rating:1800,fen:'3k4/8/1P1PpP2/2P5/3N4/4Q3/8/1K5R w - - 0 1',sol:['h1h8', 'd8d7', 'e3e6'],hint:"Rook check drives the king to d7; the queen mates on e6."},
+ {id:'p42',title:"Queen on the Long Diagonal II",type:'Mate in 2',rating:1850,fen:'krr5/p1P5/3P4/2N5/8/8/8/1Q3K2 w - - 0 1',sol:['b1e4', 'b8b7', 'e4b7'],hint:"Queen check on the long diagonal forces the rook to block."},
+ {id:'p43',title:"Knight Check, Two Mates II",type:'Mate in 2',rating:1900,fen:'1k5r/p4N2/B7/1BNPP3/8/8/8/1K5R w - - 0 1',sol:['c5d7', 'b8a8', 'h1h8'],hint:"Knight check; both king squares are mate."},
+ {id:'p44',title:"Rook Removes the Defender II",type:'Mate in 2',rating:1950,fen:'1kq4R/ppp5/8/8/8/8/8/1K2Q3 w - - 0 1',sol:['h8c8', 'b8c8', 'e1e8'],hint:"Capture the queen that guards the back rank, with check."},
+ {id:'p45',title:"Smothered Mate in Two II",type:'Mate in 2',rating:2000,fen:'k6r/pp4b1/8/3NQ3/5B2/8/8/1K6 w - - 0 1',sol:['e5b8', 'h8b8', 'd5c7'],hint:"Sacrifice the queen on b8 to smother the king."},
+ {id:'p46',title:"Boden's Mate in Two II",type:'Mate in 2',rating:2050,fen:'4rk2/6p1/2NN1p2/6B1/2BQ4/8/8/1K6 w - - 0 1',sol:['d4f6', 'g7f6', 'g5h6'],hint:"Queen sacrifice opens the h6 diagonal for the bishop."},
+ {id:'p47',title:"Legal's Mate II",type:'Mate in 2',rating:2100,fen:'r1bkq2r/ppp2ppp/4pn2/3N4/3P1B2/5N2/PPP2PPP/R2KbB1R w - - 0 1',sol:['f4c7', 'd8d7', 'f3e5'],hint:"Bishop takes c7 check, then the knight mates in the centre."},
+ {id:'p48',title:"Remove the Defender II",type:'Tactics',rating:2150,fen:'3k4/pp2q3/2n5/1B6/7Q/8/8/1K2R3 w - - 0 1',sol:['b5c6', 'b7c6', 'e1e7'],hint:"Capture the knight that defends the queen."},
+ {id:'p49',title:"Promotion Deflection II",type:'Tactics',rating:2200,fen:'1k4r1/ppp4P/5B2/8/8/8/8/1K6 w - - 0 1',sol:['h7h8q', 'g8h8', 'f6h8'],hint:"Promote to deflect the rook; the bishop recaptures it."},
+ {id:'p50',title:"Pawn Fork II",type:'Tactics',rating:2250,fen:'1k6/3r1q2/8/4P3/3N4/8/8/1K6 w - - 0 1',sol:['e5e6', 'f7e6', 'd4e6'],hint:"Push the pawn to fork queen and rook; the knight guards it."}];
 let puzzle=null,puzzleFilter='Daily',puzzleMode='map';
-/* Puzzle Tower: the 38 puzzles sorted easy -> hard, one level each. */
-const TOWER=[...PUZZLES].sort((a,b)=>a.rating-b.rating||(+a.id.slice(1))-(+b.id.slice(1)));
+/* Puzzle Tower: 50 levels, 5 floors, puzzles sorted easy -> hard.
+   Existing levels 1-38 keep the same puzzles, so saved progress carries over. */
+const TOWER=[...PUZZLES.filter(p=>+p.id.slice(1)<=38).sort((a,b)=>a.rating-b.rating||(+a.id.slice(1))-(+b.id.slice(1))),...PUZZLES.filter(p=>+p.id.slice(1)>38).sort((a,b)=>a.rating-b.rating)];
 let towerProgress=store.get('nordPuzzleTower',{stars:{},milestonesClaimed:[]});
 if(!towerProgress||typeof towerProgress!=='object'||!towerProgress.stars)towerProgress={stars:{},milestonesClaimed:[]};
 if(!Array.isArray(towerProgress.milestonesClaimed))towerProgress.milestonesClaimed=[];
-/* Rewards: first clear pays by stars; replay pays only the star-improvement
-   difference (no farming). Milestone chests pay once. Coins spend in Store. */
-const TOWER_STAR_REWARDS=[{coins:0,xp:0},{coins:10,xp:15},{coins:20,xp:25},{coins:30,xp:35}];
-const TOWER_MILESTONES=[{milestone:10,coins:200,xp:100,title:'Level 10 Chest'},{milestone:20,coins:300,xp:150,title:'Level 20 Chest'},{milestone:30,coins:500,xp:250,title:'Level 30 Chest'},{milestone:38,coins:1000,xp:500,title:'Crown Chest'}];
+/* Rewards (Muse canonical): first clear only, coins = 8 + floor*4 + stars*3
+   (Floor 1: 15-21, Floor 5: 31-37); replays pay 0. Chests every 10 levels. */
+function towerFloor(l){return Math.min(5,Math.ceil(l/10))}
+function towerRewardFor(l,stars){const f=towerFloor(l);return{coins:8+f*4+stars*3,xp:15+(f-1)*5+(stars-1)*10}}
+function towerRating(l){return 600+Math.round((l-1)*850/49)} /* 600 -> 1450 */
+const TOWER_MILESTONES=[{milestone:10,coins:150,xp:100,title:'Level 10 Chest'},{milestone:20,coins:200,xp:150,title:'Level 20 Chest'},{milestone:30,coins:250,xp:200,title:'Level 30 Chest'},{milestone:40,coins:300,xp:250,title:'Level 40 Chest'},{milestone:50,coins:500,xp:400,title:'Crown Chest'}];
 let towerServerClaimed=null; /* server claims are authoritative when logged in; local list is the guest record */
 function towerMilestoneClaimed(m){return me&&towerServerClaimed?towerServerClaimed.includes(m):towerProgress.milestonesClaimed.includes(m)}
 function mergeTowerMilestones(list){if(!list)return false;const next=list.filter(x=>x&&x.claimed).map(x=>x.milestone);const changed=JSON.stringify(next)!==JSON.stringify(towerServerClaimed);towerServerClaimed=next;return changed}
@@ -2649,7 +2673,7 @@ function dailyStreak(){return me?(me.dailyStreak??guest.dailyStreak):guest.daily
 function loadPuzzle(pz,isDaily,opts={}){
  puzzle={...pz,state:parseFEN(pz.fen),step:0,done:false,msg:'',daily:!!isDaily,
   tower:!!opts.tower,level:opts.level||0,failed:false,hinted:false,mistakes:0,
-  solutionUsed:false,earnedStars:0,reported:false,enterAnim:true,enterPlayed:false,reward:null,milestoneRewards:[],rewardPending:false};
+  solutionUsed:false,earnedStars:0,startedAt:Date.now(),reported:false,enterAnim:true,enterPlayed:false,reward:null,milestoneRewards:[],rewardPending:false};
  puzzleSel=null;
 }
 function openTowerLevel(l){
@@ -2662,12 +2686,12 @@ function openDailyQuest(){
  render();window.scrollTo(0,0);
 }
 function backToTower(){snd('tap');puzzleMode='map';towerScrollPending=true;render()}
-function towerPieceFor(l){return l<=8?'p':l<=16?'n':l<=24?'b':l<=31?'r':l<=36?'q':'k'}
-function towerZoneFor(l){return l>=31?'Royal Crown':l>=21?'Bishop Heights':l>=11?'Knight Climb':'Pawn Steps'}
+function towerPieceFor(l){return['p','n','b','r','q'][towerFloor(l)-1]}
+function towerZoneFor(l){return['Pawn Steps','Knight Climb','Bishop Heights','Rook Ramparts',"Queen's Summit"][towerFloor(l)-1]}
 let towerSelected=0;
-function towerDiff(r){return r<950?'Easy':r<1250?'Medium':r<1550?'Hard':'Expert'}
+function towerDiff(r){return r<800?'Easy':r<1000?'Medium':r<1250?'Hard':'Expert'}
 function towerMiniBoardHTML(fen){fen=fen||'8/8/8/8/8/8/8/8';const glyph={k:'\u265A',q:'\u265B',r:'\u265C',b:'\u265D',n:'\u265E',p:'\u265F'};let out='';fen.split(' ')[0].split('/').forEach((row,r)=>{let c=0;for(const ch of row){if(/\d/.test(ch)){for(let i=0;i<+ch;i++){out+=`<i class="${(r+c)%2?'d':'l'}"></i>`;c++}}else{out+=`<i class="${(r+c)%2?'d':'l'} ${ch===ch.toUpperCase()?'wp':'bp'}">${glyph[ch.toLowerCase()]}</i>`;c++}}});return `<span class="miniboard">${out}</span>`}
-function towerHUDHTML(l){const pz=TOWER[l-1],unlocked=towerIsUnlocked(l),st=towerStars(l);return `${towerMiniBoardHTML(pz.fen)}<span class="hud-info"><small>Level ${l} · ${towerZoneFor(l)}</small><b>${esc(pz.title)}</b><span class="sub">${esc(pz.type)} · ${towerDiff(pz.rating)} · Rating ${pz.rating}${st?' · '+st+' star'+(st>1?'s':'')+' cleared':unlocked?'':' · Locked'}</span></span><button class="hud-play ${unlocked?'':'locked'}" onclick="openTowerLevel(${l})">${unlocked?'PLAY \u25B6':'LOCKED'}</button>`}
+function towerHUDHTML(l){const pz=TOWER[l-1],unlocked=towerIsUnlocked(l),st=towerStars(l),r=towerRating(l),done=towerDoneCount(),chest=Math.min(10,done%10||(done&&done%10===0?10:0));return `${towerMiniBoardHTML(pz.fen)}<span class="hud-info"><small>Level ${l} · Floor ${towerFloor(l)} · ${towerZoneFor(l)}</small><b>${esc(pz.title)}</b><span class="sub">${esc(pz.type)} · ${towerDiff(r)} · Rating ${r} · ${st?st+'/3 stars':'+'+towerRewardFor(l,3).coins+' coins'} · Chest ${chest}/10</span></span><button class="hud-play ${unlocked?'':'locked'}" onclick="openTowerLevel(${l})">${unlocked?'PLAY \u25B6':'LOCKED'}</button>`}
 function selectTowerLevel(l){towerSelected=l;snd('tap');document.querySelectorAll('.tlevel').forEach(el=>el.classList.toggle('selected',+el.dataset.level===l));const hud=document.getElementById('towerHud');if(hud)hud.innerHTML=towerHUDHTML(l)}
 function starsHTML(n){return `<span class="tstars">${[1,2,3].map(i=>ICONS.star.replace('<svg',`<svg class="${i<=n?'on':''}"`)).join('')}</span>`}
 function towerHTML(){
@@ -2678,8 +2702,8 @@ function towerHTML(){
  for(let l=TOWER.length;l>=1;l--){
   const pz=TOWER[l-1],st=towerStars(l),unlocked=towerIsUnlocked(l);
   const isCur=l===cur&&done<TOWER.length;
-  if(l===TOWER.length||l===30||l===20||l===10)
-   rows+=`<div class="tzone"><span>${towerZoneFor(l)} · ${l>=31?'31–38':l>=21?'21–30':l>=11?'11–20':'1–10'}</span></div>`;
+  if(l%10===0)
+   rows+=`<div class="tzone"><span>Floor ${towerFloor(l)} · ${towerZoneFor(l)} · ${l-9}–${l}</span></div>`;
   rows+=`<div class="tlevel ${l%2?'left':'right'} ${st?'done':''} ${isCur?'current':''} ${unlocked?'':'locked'} ${towerJustCompleted===l?'just-done':''} ${towerJustCompleted&&l===towerJustCompleted+1?'just-unlocked':''} ${l===sel?'selected':''}" data-level="${l}">
    <button class="tplat" onclick="selectTowerLevel(${l})" aria-label="Level ${l}${unlocked?'':' locked'}">
     ${starsHTML(st)}
@@ -2689,7 +2713,7 @@ function towerHTML(){
     ${unlocked?'':`<span class="tlock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>`}
    </button>
    <div class="tinfo"><b>Level ${l} · ${esc(pz.title)}</b>
-    <span>${esc(pz.type)} · Rating ${pz.rating}${st?' · Cleared':isCur?' · Your move':unlocked?' · Unlocked':' · Locked'}</span>
+    <span>${esc(pz.type)} · Rating ${towerRating(l)}${st?' · Cleared':isCur?' · Your move':unlocked?' · Unlocked':' · Locked'}</span>
     ${starsHTML(st)}</div>
   </div>`;
  }
@@ -2705,7 +2729,7 @@ function towerHTML(){
    <div class="tower-body"></div>
    <div class="tower-crown"><div class="crownring">${ICONS.crown}</div>
     <b>${done>=TOWER.length?'Tower Conquered':'The Crown Awaits'}</b>
-    <span>${done>=TOWER.length?'Every level cleared. Replay any level for 3 stars.':'Clear Level 38 to take the crown'}</span></div>
+    <span>${done>=TOWER.length?'Every level cleared. Replay any level for 3 stars.':'Clear Level 50 to take the crown'}</span></div>
    ${rows}
    <div class="tower-base">Tower Base · Level 1</div>
   </div>
@@ -2725,7 +2749,7 @@ function puzzlesHTML(){
  const head=puzzle.tower?`Level ${puzzle.level} of ${TOWER.length}`:puzzle.daily?'Daily Quest':'Practice Puzzle';
  const nextLabel=puzzle.tower?(puzzle.level>=TOWER.length?'Back to Tower':'Next Level'):'Next Puzzle';
  return `<button class="chip" style="margin-bottom:12px" onclick="backToTower()">‹ Puzzle Tower</button>
- <div class="welcome puz-title-in"><small>${head}${puzzle.tower?' · Rating '+puzzle.rating:''}</small><h1>${esc(puzzle.title)}</h1></div>
+ <div class="welcome puz-title-in"><small>${head}${puzzle.tower?' · Rating '+towerRating(puzzle.level):''}</small><h1>${esc(puzzle.title)}</h1></div>
  <div class="statstrip rise" style="animation-delay:.05s">
   <div class="stat"><div class="v">${puzzleRating()}</div><div class="k">Puzzle Rating</div></div>
   <div class="stat"><div class="v">${dailyStreak()}</div><div class="k">Day Streak</div></div>
@@ -2734,7 +2758,7 @@ function puzzlesHTML(){
  <p style="color:var(--muted);margin:2px 2px 14px">${puzzle.state.turn==='w'?'White':'Black'} to move.${puzzle.tower?' Clean solve = 3 stars.':''}${puzzle.hinted&&puzzle.hint?' <b>Hint:</b> '+esc(puzzle.hint):''}</p>
  <div class="boardwrap"><div class="board" id="puzzleBoard"></div></div>
  ${puzzle.done&&puzzle.tower&&puzzle.earnedStars?`<div class="solve-stars">${[1,2,3].map(i=>ICONS.star.replace('<svg',`<svg class="${i<=puzzle.earnedStars?'on':''}"`)).join('')}</div>`:''}
- ${puzzle.done&&puzzle.tower&&puzzle.reward?`<div class="reward-burst">${puzzle.reward.coins?Array.from({length:9},(_,i)=>`<span class="coin-token" style="--fx:${(i-4)*34}px;--fy:${-34-Math.abs(i-4)*-8-Math.random()*22}px;animation-delay:${i*55}ms">C</span>`).join(''):''}${puzzle.reward.coins?`<span class="reward-pill">${ICONS.coin.replace('<svg','<svg width="20" height="20"')} +${puzzle.reward.coins} coins</span>`:''}${puzzle.reward.xp?`<span class="reward-pill xp">+${puzzle.reward.xp} XP</span>`:''}<span class="reward-note">${puzzle.reward.coins?'Balance: '+myCoins()+' coins · spend them in the Store on boards, pieces and more':puzzle.rewardPending?'Reward pending server setup — progress saved':'Replay cleared — improve your stars to earn more coins'}</span></div>`:''}
+ ${puzzle.done&&puzzle.tower&&puzzle.reward?`<div class="reward-burst">${puzzle.reward.coins?Array.from({length:9},(_,i)=>`<span class="coin-token" style="--fx:${(i-4)*34}px;--fy:${-34-Math.abs(i-4)*-8-Math.random()*22}px;animation-delay:${i*55}ms">C</span>`).join(''):''}${puzzle.reward.coins?`<span class="reward-pill">${ICONS.coin.replace('<svg','<svg width="20" height="20"')} +${puzzle.reward.coins} coins</span>`:''}${puzzle.reward.xp?`<span class="reward-pill xp">+${puzzle.reward.xp} XP</span>`:''}<span class="reward-note">${puzzle.reward.coins?'Balance: '+myCoins()+' coins · spend them in the Store on boards, pieces and more':puzzle.rewardPending?'Reward pending server setup — progress saved':'Replay cleared — first-clear coins already earned'}</span></div>`:''}
  <div id="puzzleMsg" style="min-height:24px;margin:14px 2px;font-weight:700;color:var(--navy)">${esc(puzzle.msg)}</div>
  <div style="display:flex;gap:10px;flex-wrap:wrap">
   <button class="btn btn-ghost" onclick="puzzleHint()">Hint</button>
@@ -2810,7 +2834,8 @@ async function claimTowerMilestone(milestone){
 }
 async function completeTowerLevel(){
  if(!puzzle.tower||puzzle.solutionUsed)return;
- const penalties=(puzzle.hinted?1:0)+puzzle.mistakes;
+ const slow=(Date.now()-(puzzle.startedAt||Date.now()))>180000;
+ const penalties=(puzzle.hinted?1:0)+puzzle.mistakes+(slow?1:0);
  const stars=penalties===0?3:penalties===1?2:1;
  puzzle.earnedStars=stars;
  const prev=towerStars(puzzle.level);
@@ -2827,8 +2852,7 @@ async function completeTowerLevel(){
   }catch(_){/* local progress kept; server syncs (and pays) on a later solve */
    puzzle.reward={coins:0,xp:0};puzzle.rewardPending=true}
  }else{
-  const reward=stars>prev?{coins:TOWER_STAR_REWARDS[stars].coins-TOWER_STAR_REWARDS[prev].coins,
-   xp:TOWER_STAR_REWARDS[stars].xp-TOWER_STAR_REWARDS[prev].xp}:{coins:0,xp:0};
+  const reward=!prev?towerRewardFor(puzzle.level,stars):{coins:0,xp:0};
   guest.coins+=reward.coins;guest.xp+=reward.xp;
   puzzle.reward=reward;puzzle.milestoneRewards=[];
   for(const m of TOWER_MILESTONES){
@@ -2860,10 +2884,14 @@ async function reportPuzzle(solved){
   }catch(_){/* local fallback below */}
  }else{
   guest.puzzleRating=Math.max(100,guest.puzzleRating+(solved?12:-8));
+  if(solved&&!puzzle.daily&&!puzzle.tower){const k='nordPuzzleCoins_'+todayStr();const seen=store.get(k,[]);
+   if(!seen.includes(puzzle.id)){seen.push(puzzle.id);store.set(k,seen);
+    const c=10+((parseInt(String(puzzle.id).replace(/\D/g,''),10)||0)%9);guest.coins+=c;guest.xp+=10;
+    setTimeout(()=>toast('Puzzle solved · +'+c+' coins'),300)}}
   if(solved&&puzzle.daily&&guest.lastDaily!==todayStr()){
    const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
    guest.dailyStreak=guest.lastDaily===y?guest.dailyStreak+1:1;
-   guest.lastDaily=todayStr();guest.xp+=40;guest.coins+=15;
+   guest.lastDaily=todayStr();guest.xp+=40;guest.coins+=25;
    toast('Daily Quest complete · +40 XP · streak '+guest.dailyStreak);
   }
   saveGuest();
@@ -3010,7 +3038,11 @@ function openInbox(tab,prefill){
 }
 function setInboxTab(tab){inboxTab=tab;snd('tap');render()}
 function inboxBack(){go(inboxReturnView&&inboxReturnView!=='messages'?inboxReturnView:'home')}
-function bindReportForm(){const f=$('#reportForm');if(f)f.onsubmit=submitReport}
+function bindReportForm(){const f=$('#reportForm');if(f)f.onsubmit=submitReport;const g=$('#sendGiftForm');if(g)g.onsubmit=sendGiftCoins}
+async function sendGiftCoins(e){e.preventDefault();const f=new FormData(e.target);const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
+ try{const d=await api('/api/inbox/gifts/send',{method:'POST',body:{username:String(f.get('username')||'').replace(/^@/,''),coins:+f.get('coins')}});
+  if(d.user)me=d.user;snd('coin');toast(d.message||'Gift sent');inboxCache=null;await loadInbox();render();
+ }catch(err){const box=$('#sendGiftErr');if(box){box.textContent=err.message;box.classList.add('show')}btn.disabled=false}}
 function messagesHTML(){
  const unread=inboxCache?inboxCache.unread||0:0;
  const gifts=inboxCache?inboxCache.unclaimedGifts||0:0;
@@ -3018,7 +3050,7 @@ function messagesHTML(){
  const head=`<div class="msghead rise">
    <button class="msgback" onclick="inboxBack()" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
    <div><div class="eyebrow">Nord Chess Pro</div><h1>Messages</h1>
-   <p>Gifts, notifications and player reports.</p></div></div>`;
+   <p>Gifts, notifications and player reports.</p></div><span class="badge" style="margin-left:auto">${ICONS.coin} ${myCoins()} coins</span></div>`;
  if(!me)return `<section class="msgpage">${head}
    <div class="card rise" style="text-align:center;padding:38px 22px">
     <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:20px;background:var(--soft);color:var(--cobalt);display:grid;place-items:center">${ICONS.mail}</div>
@@ -3034,8 +3066,13 @@ function inboxBodyHTML(){
  if(inboxCache.migrationRequired)return '<div class="empty">Message box is being set up on the server. Please try again soon.</div>';
  if(inboxTab==='gifts'){
   const list=inboxCache.gifts||[];
-  if(!list.length)return '<div class="empty">No gifts yet. Daily and milestone gifts will appear here.</div>';
-  return list.map(g=>`<div class="giftrow ${g.claimed?'claimed':''}">
+  const send=`<form id="sendGiftForm" class="reportcard" style="margin-bottom:14px"><h3 style="font-size:14px;margin-bottom:10px">Send coins to a friend</h3>
+   <div class="field"><label>Friend username</label><input name="username" required placeholder="@username"></div>
+   <div class="field"><label>Coins</label><input name="coins" type="number" min="1" max="10000" required placeholder="50"></div>
+   <div class="err" id="sendGiftErr"></div>
+   <button class="btn btn-cobalt btn-block" type="submit">Send Gift</button></form>`;
+  if(!list.length)return send+'<div class="empty">No gifts yet. Daily and milestone gifts will appear here.</div>';
+  return send+list.map(g=>`<div class="giftrow ${g.claimed?'claimed':''}">
     <span class="gic">${ICONS.gift}</span>
     <span style="flex:1;min-width:0"><b>${esc(g.title)}</b><span>${esc(g.body||'')}</span>
     <span class="amt">+${g.coins} coins${g.xp?' · +'+g.xp+' XP':''}</span></span>
@@ -3062,7 +3099,9 @@ function inboxBodyHTML(){
    <div class="err" id="reportErr"></div>
    <button class="btn btn-cobalt btn-block" type="submit">Send Report</button>
    <p style="color:var(--muted);font-size:12px;text-align:center;margin-top:10px">Reports are private. The reported player is not notified.</p>
-  </form>`;
+  </form>
+  <div class="section-t"><h3>Your Reports</h3></div>
+  ${(inboxCache.reports||[]).length?inboxCache.reports.map(r=>`<div class="giftrow"><span class="gic">${ICONS.flag}</span><span style="flex:1;min-width:0"><b>@${esc(r.username)}</b><span>${esc(r.reason)} · ${r.createdAt?new Date(r.createdAt).toLocaleDateString():''}</span></span><span class="result-pill ${r.status==='open'?'rd':'rw'}">${esc(r.status)}</span></div>`).join(''):'<div class="empty">No reports sent yet.</div>'}`;
 }
 async function claimGift(id,btn){
  if(btn)btn.disabled=true;
@@ -3103,7 +3142,7 @@ async function submitReport(e){
    username:String(f.get('username')||'').replace(/^@/,''),
    reason:f.get('reason'),details:f.get('details')||''}});
   reportPrefill='';snd('win');toast(d.message||'Report sent. Thank you.');
-  inboxBack();
+  inboxCache=null;await loadInbox();render();
  }catch(err){
   const box=$('#reportErr');if(box){box.textContent=err.message;box.classList.add('show')}
   btn.disabled=false;
@@ -3294,6 +3333,13 @@ function profileHTML(){
   <div class="stat"><div class="v">${dailyStreak()}</div><div class="k">Daily Streak</div></div>
   <div class="stat"><div class="v">Lv ${myLevel()}</div><div class="k">${myCoins()} Coins</div></div>
  </div>
+ <div class="card rise"><div class="prow"><span style="flex:1"><b>Level ${lvl}</b><span>${xp} XP · ${300-(xp%300)} XP to Level ${lvl+1}</span></span><span class="badge">Lv ${lvl}</span></div>
+  <div class="xpbar" style="margin-top:10px"><i style="--xp:${pct}%"></i></div></div>
+ <div class="section-t"><h3>Achievements</h3></div>
+ <div class="card"><div class="achrow">${[['First Win',w>0],['10 Games',w+l+dr>=10],['Tower Climber',towerDoneCount()>=10],['Daily Streak',dailyStreak()>=3],['Boss Slayer',bossCleared('beginner')],['Champion',tournamentStateSafe().champion]].map(([n,got])=>`<span class="ach ${got?'got':''}">${ICONS.trophy}<b>${n}</b><small>${got?'Unlocked':'Locked'}</small></span>`).join('')}</div></div>
+ <div class="section-t"><h3>Board Theme</h3></div>
+ <div class="card"><div class="prow"><span style="flex:1"><b>${esc((BOARD_THEMES.find(b=>b[0]===settings.board)||[])[1]||'Cobalt Sport')}</b><span>Board theme and piece style</span></span>
+  <button class="mini" onclick="openStore('boards')">Change</button></div></div>
  <div class="section-t"><h3>Recent Games</h3></div>
  <div class="card">${recent.length?recent.slice(0,8).map(g=>`<div class="prow"><span style="flex:1"><b>vs ${esc(g.opponent)}</b><span>${esc(g.opening||'')} · ${esc(g.date||'')}</span></span>
    <span class="result-pill ${g.result==='win'?'rw':g.result==='loss'?'rl':'rd'}">${esc(g.result.toUpperCase())}</span></div>`).join('')

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /*
- * verify-puzzles.js — standalone verifier for puzzles38.json (no dependencies).
+ * verify-puzzles.js — standalone verifier for puzzles50.json (no dependencies).
  *
  * Usage:  node verify-puzzles.js [path-to-puzzles.json]
  * Exit code 0 iff every puzzle passes. Also usable as a module:
  *   const { parseFEN, legalMoves, applyUCI, isCheckmate } = require('./verify-puzzles.js');
  *
  * Checks per puzzle:
- *  - structure: id p1..p38 unique, title/hint present, rating 600..1800,
+ *  - structure: id p1..p50 unique, title/hint present, rating 600..2250,
  *    type in {'Mate in 1','Mate in 2','Tactics'}, solution odd length
  *    (starts and ends with the player to move), sol alias matches solution.
  *  - position legality basics: exactly one king per side, kings not adjacent,
@@ -331,14 +331,14 @@ function verifyPuzzle(pz) {
   const errors = [];
   const notes = [];
   if (!pz || typeof pz !== 'object') return { errors: ['not an object'], notes };
-  if (!/^p\d+$/.test(pz.id || '')) errors.push('id must look like p1..p38');
+  if (!/^p\d+$/.test(pz.id || '')) errors.push('id must look like p1..p50');
   if (!pz.title) errors.push('missing title');
   if (!pz.hint) errors.push('missing hint');
   if (!['Mate in 1', 'Mate in 2', 'Tactics'].includes(pz.type)) {
     errors.push('type must be Mate in 1 | Mate in 2 | Tactics, got ' + pz.type);
   }
-  if (!Number.isInteger(pz.rating) || pz.rating < 600 || pz.rating > 1800) {
-    errors.push('rating must be an integer in 600..1800, got ' + pz.rating);
+  if (!Number.isInteger(pz.rating) || pz.rating < 600 || pz.rating > 2250) {
+    errors.push('rating must be an integer in 600..2250, got ' + pz.rating);
   }
   const sol = pz.solution;
   if (!Array.isArray(sol) || sol.length === 0 || sol.length % 2 === 0) {
@@ -408,7 +408,7 @@ function verifyPuzzle(pz) {
 }
 
 function main() {
-  const file = process.argv[2] || path.join(__dirname, 'puzzles38.json');
+  const file = process.argv[2] || path.join(__dirname, 'puzzles50.json');
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   const puzzles = Array.isArray(data) ? data : data.puzzles;
   if (!Array.isArray(puzzles)) {
@@ -419,8 +419,8 @@ function main() {
   const counts = {};
   const ids = new Set();
   const fens = new Set();
-  if (puzzles.length !== 38) {
-    console.error(`FAIL: expected 38 puzzles, found ${puzzles.length}`);
+  if (puzzles.length !== 50) {
+    console.error(`FAIL: expected 50 puzzles, found ${puzzles.length}`);
     failures++;
   }
   puzzles.forEach((pz, i) => {
@@ -452,7 +452,7 @@ function main() {
     console.error(`RESULT: FAIL (${failures} problem${failures === 1 ? '' : 's'})`);
     process.exit(1);
   }
-  console.log('RESULT: PASS — all 38 puzzles verified');
+  console.log('RESULT: PASS — all 50 puzzles verified');
 }
 
 if (require.main === module) main();

@@ -45,9 +45,9 @@ plus localhost dev origins.
 | GET | `/api/missions` | yes | `{day,missions,user}`. Today's (UTC) missions with server-computed progress: `play1` Play 1 Game +20XP, `winbot` Win vs a Bot +30XP/+20 coins, `play3` Play 3 Games +40XP, `puzzle` Solve Daily Quest +40XP. Each: `{id,title,description,xp,coins,reward,progress,target,completed,claimed,claimable}`. Progress from today's `games` (local/dual excluded) and `puzzle_results`. |
 | POST | `/api/missions/claim` | yes | `{missionId}` (`play1`/`winbot`/`play3`/`puzzle`; `play_3`-style aliases accepted). Progress re-verified server-side: incomplete → 400, already claimed today → 409. Awards XP/coins with the claim row in one batch. → `{ok,missionId,rewards,day,missions,user}`. |
 | POST | `/api/puzzles/result` | yes | `{puzzleId,solved,daily}`. Puzzle rating +12 solved / −8 failed (clamped 100–3000). Daily solve: streak +1 if yesterday was the last daily, else reset to 1, +40XP/+15 coins once per day (repeat same-day daily solves earn 0). → `{ok,rewards,puzzleRating,puzzleRatingChange,dailyStreak,user}`. |
-| GET | `/api/puzzles/tower` | yes | Puzzle Tower progress + rewards → `{levels:[{level,puzzleId,stars}],unlockedLevel,totalStars,totalLevels,levelsCleared,milestones:[{milestone,coins,xp,title,claimed,claimable}],starRewards}`. Needs `migrations-puzzle-tower.sql` + `migrations-puzzle-tower-rewards.sql`; pre-migration reads empty/unclaimed with `migrationRequired:true`. |
-| POST | `/api/puzzles/tower/complete` | yes | `{level,puzzleId,stars}` level 1–38, stars 1–3. Sequential: previous level must be cleared (409 otherwise). Best stars kept. Rewards (atomic with progress, claim-row guarded): first clear 1★ +10 coins/+15 XP, 2★ +20/+25, 3★ +30/+35; replay pays only the star-improvement difference, otherwise 0 (no farming). Milestone chests auto-claim once when reached: 10 cleared +200/+100, 20 +300/+150, 30 +500/+250, 38 Crown +1000/+500. → `{ok,level,stars,previousStars,bestStars,firstClear,reward,milestoneRewards,totalReward,user,levels,unlockedLevel,totalStars,totalLevels,levelsCleared,milestones}`. Pre-rewards-migration saves progress with zero reward + `migrationRequired:true`; pre-tower-migration returns 503. Coins spend in the Store. |
-| POST | `/api/puzzles/tower/milestone/claim` | yes | `{milestone}` one of 10/20/30/38. Claims a reached-but-unclaimed chest once (e.g. progress from before rewards existed). Unknown → 404, not reached → 400, already claimed → 409, pre-migration → 503. → `{ok,milestone,reward:{coins,xp,title},user,...tower}`. |
+| GET | `/api/puzzles/tower` | yes | Puzzle Tower progress + rewards → `{levels:[{level,puzzleId,stars}],unlockedLevel,totalStars,totalLevels,levelsCleared,milestones:[{milestone,coins,xp,title,claimed,claimable}]}`. Needs `migrations-puzzle-tower.sql` + `migrations-puzzle-tower-rewards.sql`; pre-migration reads empty/unclaimed with `migrationRequired:true`. |
+| POST | `/api/puzzles/tower/complete` | yes | `{level,puzzleId,stars}` level 1–50 (5 floors), stars 1–3. Sequential: previous level must be cleared (409 otherwise). Best stars kept. Rewards (atomic with progress, claim-row guarded): first clear only: coins = 8 + floor×4 + stars×3 (Floor 1: 15/18/21, Floor 5: 31/34/37), XP 15+(floor−1)×5+(stars−1)×10; replays pay 0. Chests every 10 auto-claim once: 10 +150/+100, 20 +200/+150, 30 +250/+200, 40 +300/+250, 50 Crown +500/+400. Levels 1–38 keep their puzzles, so old progress carries over; an old 38-crown claim never re-pays. → `{ok,level,stars,previousStars,bestStars,firstClear,reward,milestoneRewards,totalReward,user,levels,unlockedLevel,totalStars,totalLevels,levelsCleared,milestones}`. Pre-rewards-migration saves progress with zero reward + `migrationRequired:true`; pre-tower-migration returns 503. Coins spend in the Store. |
+| POST | `/api/puzzles/tower/milestone/claim` | yes | `{milestone}` one of 10/20/30/40/50. Claims a reached-but-unclaimed chest once (e.g. progress from before rewards existed). Unknown → 404, not reached → 400, already claimed → 409, pre-migration → 503. → `{ok,milestone,reward:{coins,xp,title},user,...tower}`. |
 | GET | `/api/shop` | yes | `{shop,user}` catalog with `price`/`coins` and per-user `owned` flags. |
 | POST | `/api/shop/buy` | yes | `{itemId}` server-side catalog (below). Unknown → 404, already owned → 409, insufficient coins → 400. Deducts coins, adds to `ownedItems`. → `{ok,item,shop,user}`. |
 | POST | `/api/profile/frame` | yes | `{frame}` equip an owned avatar frame, or `null`/`""` to clear. Unknown/non-frame → 404, not owned → 403. → `{ok,user}`. |
@@ -120,14 +120,15 @@ Pre-migration: `GET /api/inbox` returns empty lists with
 creation (friend request/accept, profile like, challenge, tower
 milestone) silently no-ops pre-migration so those flows never break.
 
-- `GET /api/inbox` (auth) → `{gifts, notifications, unread,
+- `GET /api/inbox` (auth) → `{gifts, notifications, reports:[{username,reason,status,createdAt}], unread,
   unclaimedGifts, user}`. Seeds once per account: Welcome Gift
   (+100 coins/+50 XP) + welcome notification; Daily Gift per UTC day
-  (+25/+10); Puzzle Tower milestone bonus gifts at 10/20/30 cleared
-  (+50/+25) and 38 (+250/+100).
+  (+25/+10); Puzzle Tower milestone bonus gifts every 10 cleared
+  (+50/+25) and 50 (+250/+100).
 - `POST /api/inbox/gifts/:id/claim` (auth) → atomically flips
   `claimed_at` then pays coins/XP once; already claimed → 409,
   unknown → 404. Returns `{gift, reward, user}`.
+- `POST /api/inbox/gifts/send` (auth) `{username, coins}` 1–10000 → deducts sender (balance-guarded), creates an unclaimed gift + notification for the friend. Self → 400, unknown → 404, insufficient → 400.
 - `POST /api/inbox/notifications/read` (auth) `{id}` or `{all:true}`
   → `{ok, unread}`.
 - `POST /api/inbox/challenge-notify` (auth) `{username, roomCode}` →

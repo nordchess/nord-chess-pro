@@ -28,7 +28,7 @@ const GAME_REWARDS = { // bot + online games (not local/dual); no daily cap
   draw: { xp: 15, coins: 10 },
   loss: { xp: 10, coins: 5 },
 };
-const DAILY_PUZZLE_REWARD = { xp: 40, coins: 15 };
+const DAILY_PUZZLE_REWARD = { xp: 40, coins: 25 }; // first daily solve
 const MISSIONS = [
   { id: "play1", title: "Play 1 Game", description: "Play 1 game today",
     target: 1, xp: 20, coins: 0 },
@@ -54,6 +54,10 @@ const SHOP_CATALOG = [
   { id: "emerald-pro", name: "Emerald Pro", type: "board", price: 200 },
   { id: "walnut-wood", name: "Walnut Wood", type: "board", price: 200 },
   { id: "royal-amethyst", name: "Royal Amethyst", type: "board", price: 350 },
+  { id: "crimson-steel", name: "Crimson Steel", type: "board", price: 250 },
+  { id: "aurora-frost", name: "Aurora Frost", type: "board", price: 280 },
+  { id: "obsidian-mist", name: "Obsidian Mist", type: "board", price: 320 },
+  { id: "violet-arena", name: "Violet Arena", type: "board", price: 400 },
   // piece styles
   { id: "cobalt", name: "Cobalt", type: "pieces", price: 120 },
   { id: "neon", name: "Neon", type: "pieces", price: 220 },
@@ -69,6 +73,8 @@ const SHOP_CATALOG = [
   { id: "platinum-frame", name: "Platinum Frame", type: "frame", price: 200 },
   { id: "cobalt-frame", name: "Cobalt Frame", type: "frame", price: 150 },
   { id: "diamond-frame", name: "Diamond Frame", type: "frame", price: 400 },
+  { id: "violet-frame", name: "Violet Frame", type: "frame", price: 250 },
+  { id: "mythic-frame", name: "Mythic Frame", type: "frame", price: 600 },
 ];
 const SHOP_BY_ID = Object.fromEntries(SHOP_CATALOG.map((i) => [i.id, i]));
 
@@ -855,6 +861,17 @@ async function handlePuzzleResult(request, db, me) {
   let dailyStreak = Number.isFinite(me.daily_streak) ? me.daily_streak : 0;
   let lastDaily = me.last_daily || null;
   let rewards = { xp: 0, coins: 0 };
+  if (solved && !daily) {
+    // Arena/practice puzzle: 10-18 coins by puzzle number, once per
+    // puzzle per day (checked against today's puzzle_results below).
+    const num = parseInt(String(puzzleId).replace(/\D/g, ""), 10) || 0;
+    try {
+      const seen = await db.prepare(
+        "SELECT id FROM puzzle_results WHERE user_id = ? AND puzzle_id = ? AND solved = 1 AND day = ?"
+      ).bind(me.id, puzzleId, day).first();
+      if (!seen) rewards = { xp: 10, coins: 10 + (num % 9) };
+    } catch { /* table check happens in the batch below */ }
+  }
   if (daily && solved && lastDaily !== day) {
     // Once per day: a repeat daily solve today earns nothing extra.
     dailyStreak = lastDaily === yesterdayStr() ? dailyStreak + 1 : 1;
@@ -891,26 +908,25 @@ async function handlePuzzleResult(request, db, me) {
 }
 
 
-// Puzzle Tower progress + rewards (puzzle_tower_progress table,
-// migrations-puzzle-tower.sql; reward claim tables,
-// migrations-puzzle-tower-rewards.sql). 38 levels, sequential unlock,
-// best stars kept. First clear pays by stars; a replay pays only the
-// difference when stars improve, so levels cannot be farmed. Milestone
-// chests at 10/20/30 cleared levels and the Level 38 crown pay once.
-// Pre-migration: GET reads empty / unclaimed, complete keeps progress
-// with zero rewards, and milestone claim returns 503.
-const TOWER_LEVELS = 38;
-const TOWER_STAR_REWARDS = [ // cumulative reward for best stars on a level
-  { coins: 0, xp: 0 },
-  { coins: 10, xp: 15 },
-  { coins: 20, xp: 25 },
-  { coins: 30, xp: 35 },
-];
+// Puzzle Tower progress + rewards. 50 levels / 5 floors, sequential
+// unlock, best stars kept. First clear only pays
+// coins = 8 + floor*4 + stars*3 (F1 15-21 ... F5 31-37); replays pay 0.
+// Chests every 10 levels pay once. Old 38-level progress/claims carry
+// over: levels 1-38 keep their puzzles; an old Level-38 crown claim row
+// is simply not in the new milestone list and never re-pays.
+// Pre-migration: GET reads empty, complete keeps progress, claim 503.
+const TOWER_LEVELS = 50;
+function towerRewardFor(level, stars) {
+  const floor = Math.min(5, Math.ceil(level / 10));
+  return { coins: 8 + floor * 4 + stars * 3,
+    xp: 15 + (floor - 1) * 5 + (stars - 1) * 10 };
+}
 const TOWER_MILESTONES = [
-  { milestone: 10, coins: 200, xp: 100, title: "Level 10 Chest" },
-  { milestone: 20, coins: 300, xp: 150, title: "Level 20 Chest" },
-  { milestone: 30, coins: 500, xp: 250, title: "Level 30 Chest" },
-  { milestone: 38, coins: 1000, xp: 500, title: "Crown Chest" },
+  { milestone: 10, coins: 150, xp: 100, title: "Level 10 Chest" },
+  { milestone: 20, coins: 200, xp: 150, title: "Level 20 Chest" },
+  { milestone: 30, coins: 250, xp: 200, title: "Level 30 Chest" },
+  { milestone: 40, coins: 300, xp: 250, title: "Level 40 Chest" },
+  { milestone: 50, coins: 500, xp: 400, title: "Crown Chest" },
 ];
 function towerDoneCount(rows) {
   return (rows || []).filter((r) => r.stars > 0).length;
@@ -938,7 +954,7 @@ function towerPayload(rows, claimedRows) {
     totalLevels: TOWER_LEVELS,
     levelsCleared: done.size,
     milestones: towerMilestoneState(rows, claimedRows),
-    starRewards: TOWER_STAR_REWARDS,
+    milestonesList: TOWER_MILESTONES,
   };
 }
 async function towerRows(db, userId) {
@@ -1013,11 +1029,9 @@ async function handleTowerComplete(request, db, me) {
   const bestStars = Math.max(previousStars, stars);
   const firstClear = previousStars === 0;
   const starImproved = stars > previousStars;
-  const reward = starImproved ? {
-    coins: TOWER_STAR_REWARDS[stars].coins - TOWER_STAR_REWARDS[previousStars].coins,
-    xp: TOWER_STAR_REWARDS[stars].xp - TOWER_STAR_REWARDS[previousStars].xp,
-    kind: firstClear ? "first-clear" : "star-improvement",
-  } : { coins: 0, xp: 0, kind: "replay" };
+  const reward = firstClear
+    ? { ...towerRewardFor(level, stars), kind: "first-clear" }
+    : { coins: 0, xp: 0, kind: "replay" };
   const doneAfter = towerDoneCount(rows) + (firstClear ? 1 : 0);
   let claims = [], rewardsReady = parityReady(me);
   if (rewardsReady) {
@@ -1049,7 +1063,7 @@ async function handleTowerComplete(request, db, me) {
   const stmts = [towerProgressStmt(db, me, level, puzzleId, stars)];
   let rewardClaimId = null;
   const milestoneClaimIds = {};
-  if (starImproved) {
+  if (firstClear) {
     const claimId = uid(); rewardClaimId = claimId;
     stmts.push(db.prepare(
       `INSERT INTO puzzle_tower_reward_claims
@@ -1236,15 +1250,15 @@ async function seedInbox(db, me) {
       "Come back every day for a fresh gift.", 25, 10))
     await notify(db, me.id, "gift", "Daily gift arrived",
       "Open the Gifts tab to claim today's coins.", null, "gifts");
-  // Puzzle Tower milestone bonus gifts (10/20/30/38 cleared).
+  // Puzzle Tower milestone bonus gifts (every 10 cleared).
   try {
     const rows = await towerRows(db, me.id);
     const done = towerDoneCount(rows);
-    for (const m of [10, 20, 30, 38]) {
+    for (const m of [10, 20, 30, 40, 50]) {
       if (done >= m)
         await seedGift(db, me, "tower-" + m, "Puzzle Tower " + m + " Gift",
           "You cleared " + m + " Puzzle Tower levels. Bonus reward inside.",
-          m === 38 ? 250 : 50, m === 38 ? 100 : 25);
+          m === 50 ? 250 : 50, m === 50 ? 100 : 25);
     }
   } catch { /* tower table may not exist yet */ }
 }
@@ -1261,25 +1275,31 @@ function notifPayload(r) {
 async function handleInboxGet(request, db, me) {
   try {
     await seedInbox(db, me);
-    const [gifts, notifs] = await Promise.all([
+    const [gifts, notifs, reports] = await Promise.all([
       db.prepare(
         "SELECT * FROM inbox_gifts WHERE user_id = ? ORDER BY claimed_at IS NOT NULL, created_at DESC LIMIT 50"
       ).bind(me.id).all(),
       db.prepare(
         "SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 50"
       ).bind(me.id).all(),
+      db.prepare(
+        "SELECT reported_username, reason, status, created_at FROM player_reports WHERE reporter_id = ? ORDER BY created_at DESC LIMIT 50"
+      ).bind(me.id).all().catch(() => ({ results: [] })),
     ]);
     const notifications = (notifs.results || []).map(notifPayload);
     const giftList = (gifts.results || []).map(giftPayload);
     return json(request, {
       gifts: giftList, notifications,
+      reports: (reports.results || []).map((r) => ({
+        username: r.reported_username, reason: r.reason,
+        status: r.status, createdAt: r.created_at })),
       unread: notifications.filter((n) => !n.read).length,
       unclaimedGifts: giftList.filter((g) => !g.claimed).length,
       user: privateUser(me),
     });
   } catch (e) {
     if (e && /no such table/i.test(String(e.message || e)))
-      return json(request, { gifts: [], notifications: [], unread: 0,
+      return json(request, { gifts: [], notifications: [], reports: [], unread: 0,
         unclaimedGifts: 0, migrationRequired: true, user: privateUser(me) });
     throw e;
   }
@@ -1313,6 +1333,47 @@ async function handleGiftClaim(request, db, me, giftId) {
     gift: { ...giftPayload(gift), claimed: true, claimedAt: claimStamp },
     reward: { coins: gift.coins, xp: gift.xp },
     user: privateUser(user) });
+}
+async function handleGiftSend(request, db, me) {
+  if (!parityReady(me)) return migrationRequired(request);
+  const b = await readBody(request);
+  const username = cleanStr(b.username, 20).replace(/^@/, "");
+  const coins = Math.round(Number(b.coins));
+  if (!username) return err(request, "Friend username is required");
+  if (!Number.isFinite(coins) || coins < 1 || coins > 10000)
+    return err(request, "Coins must be between 1 and 10000");
+  const target = await db.prepare(
+    "SELECT id, username FROM users WHERE username = ? COLLATE NOCASE"
+  ).bind(username).first();
+  if (!target) return err(request, "Player not found", 404);
+  if (target.id === me.id) return err(request, "You cannot gift yourself");
+  const giftId = uid();
+  try {
+    // Deduct first with a balance guard; only then create the gift row.
+    const res = await db.prepare(
+      "UPDATE users SET coins = coins - ?, updated_at = ? WHERE id = ? AND coins >= ?"
+    ).bind(coins, nowIso(), me.id, coins).run();
+    if (res && res.meta && res.meta.changes === 0)
+      return err(request, "Not enough coins", 400);
+    await db.prepare(
+      `INSERT INTO inbox_gifts
+         (id, user_id, gift_key, title, body, coins, xp, claimed_at, created_at)
+       VALUES (?,?,?,?,?,?,0,NULL,?)`
+    ).bind(giftId, target.id, "friend-" + giftId,
+      "Gift from @" + me.username,
+      "@" + me.username + " sent you " + coins + " coins.",
+      coins, nowIso()).run();
+  } catch (e) {
+    if (e && /no such table/i.test(String(e.message || e)))
+      return err(request, INBOX_MIGRATION_MSG, 503);
+    throw e;
+  }
+  await notify(db, target.id, "gift", "Gift from @" + me.username,
+    coins + " coins are waiting in your Gifts tab.", me.username, "gifts");
+  const user = await getUserById(db, me.id);
+  return json(request, { ok: true,
+    message: "Sent " + coins + " coins to @" + target.username + ".",
+    user: privateUser(user) }, 201);
 }
 async function handleNotifRead(request, db, me) {
   const b = await readBody(request);
@@ -1865,6 +1926,8 @@ export default {
         return handleTowerMilestoneClaim(request, db, me);
       if (path === "/api/inbox" && method === "GET")
         return handleInboxGet(request, db, me);
+      if (path === "/api/inbox/gifts/send" && method === "POST")
+        return handleGiftSend(request, db, me);
       const giftClaimMatch = path.match(/^\/api\/inbox\/gifts\/([^/]+)\/claim$/);
       if (giftClaimMatch && method === "POST")
         return handleGiftClaim(request, db, me, decodeURIComponent(giftClaimMatch[1]));

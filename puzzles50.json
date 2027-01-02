@@ -1,0 +1,846 @@
+[
+ {
+  "id": "p1",
+  "title": "Back Rank Mate",
+  "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+  "solution": [
+   "e1e8"
+  ],
+  "sol": [
+   "e1e8"
+  ],
+  "rating": 600,
+  "type": "Mate in 1",
+  "hint": "The king is trapped behind its own pawns."
+ },
+ {
+  "id": "p2",
+  "title": "Fool's Mate",
+  "fen": "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2",
+  "solution": [
+   "d8h4"
+  ],
+  "sol": [
+   "d8h4"
+  ],
+  "rating": 650,
+  "type": "Mate in 1",
+  "hint": "Black to move. The diagonal to the king is wide open."
+ },
+ {
+  "id": "p3",
+  "title": "Scholar's Mate",
+  "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1",
+  "solution": [
+   "h5f7"
+  ],
+  "sol": [
+   "h5f7"
+  ],
+  "rating": 700,
+  "type": "Mate in 1",
+  "hint": "Queen and bishop both aim at f7."
+ },
+ {
+  "id": "p4",
+  "title": "Ladder Mate",
+  "fen": "4k3/R7/8/8/8/8/8/1R4K1 w - - 0 1",
+  "solution": [
+   "b1b8"
+  ],
+  "sol": [
+   "b1b8"
+  ],
+  "rating": 750,
+  "type": "Mate in 1",
+  "hint": "One rook cuts off the seventh rank; the other delivers mate."
+ },
+ {
+  "id": "p5",
+  "title": "Supported Queen Mate",
+  "fen": "5rk1/5ppp/8/4QN2/8/8/8/6K1 w - - 0 1",
+  "solution": [
+   "e5g7"
+  ],
+  "sol": [
+   "e5g7"
+  ],
+  "rating": 800,
+  "type": "Mate in 1",
+  "hint": "The knight guards the queen's landing square."
+ },
+ {
+  "id": "p6",
+  "title": "Queen and King Mate",
+  "fen": "k7/8/2K5/8/8/8/8/1Q6 w - - 0 1",
+  "solution": [
+   "b1b7"
+  ],
+  "sol": [
+   "b1b7"
+  ],
+  "rating": 900,
+  "type": "Mate in 1",
+  "hint": "Bring the queen next to the cornered king, protected by your king."
+ },
+ {
+  "id": "p7",
+  "title": "Queen Takes h7",
+  "fen": "5rk1/5ppp/8/8/4Q3/3B4/8/6K1 w - - 0 1",
+  "solution": [
+   "e4h7"
+  ],
+  "sol": [
+   "e4h7"
+  ],
+  "rating": 950,
+  "type": "Mate in 1",
+  "hint": "The bishop on d3 protects h7 once the queen moves."
+ },
+ {
+  "id": "p8",
+  "title": "Arabian Mate",
+  "fen": "7k/7p/5N2/8/8/8/8/6RK w - - 0 1",
+  "solution": [
+   "g1g8"
+  ],
+  "sol": [
+   "g1g8"
+  ],
+  "rating": 1000,
+  "type": "Mate in 1",
+  "hint": "Rook and knight combine in the corner."
+ },
+ {
+  "id": "p9",
+  "title": "Bishop Mate",
+  "fen": "5r1k/5Ppp/8/4BN2/8/8/8/6K1 w - - 0 1",
+  "solution": [
+   "e5g7"
+  ],
+  "sol": [
+   "e5g7"
+  ],
+  "rating": 1050,
+  "type": "Mate in 1",
+  "hint": "Bishop takes g7, protected by the knight; the pawn on f7 covers g8."
+ },
+ {
+  "id": "p10",
+  "title": "Smothered Mate",
+  "fen": "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
+  "solution": [
+   "g5f7"
+  ],
+  "sol": [
+   "g5f7"
+  ],
+  "rating": 1100,
+  "type": "Mate in 1",
+  "hint": "The king is smothered by its own pieces."
+ },
+ {
+  "id": "p11",
+  "title": "Anastasia's Mate",
+  "fen": "8/4N1pk/8/8/8/8/6K1/R7 w - - 0 1",
+  "solution": [
+   "a1h1"
+  ],
+  "sol": [
+   "a1h1"
+  ],
+  "rating": 1150,
+  "type": "Mate in 1",
+  "hint": "The knight covers g8 and g6; the rook mates on the h-file."
+ },
+ {
+  "id": "p12",
+  "title": "Boden's Mate",
+  "fen": "2kr4/3p4/8/1B6/5B2/8/8/6K1 w - - 0 1",
+  "solution": [
+   "b5a6"
+  ],
+  "sol": [
+   "b5a6"
+  ],
+  "rating": 1200,
+  "type": "Mate in 1",
+  "hint": "Two bishops criss-cross around the king."
+ },
+ {
+  "id": "p13",
+  "title": "Epaulette Mate",
+  "fen": "3rkr2/8/6N1/8/8/Q7/8/6K1 w - - 0 1",
+  "solution": [
+   "a3e7"
+  ],
+  "sol": [
+   "a3e7"
+  ],
+  "rating": 1250,
+  "type": "Mate in 1",
+  "hint": "The king is flanked by its own rooks."
+ },
+ {
+  "id": "p14",
+  "title": "Promotion Mate",
+  "fen": "7k/5P1p/8/8/8/8/8/6K1 w - - 0 1",
+  "solution": [
+   "f7f8q"
+  ],
+  "sol": [
+   "f7f8q"
+  ],
+  "rating": 1300,
+  "type": "Mate in 1",
+  "hint": "Promote with check; only a queen covers every escape."
+ },
+ {
+  "id": "p15",
+  "title": "Knight Sacrifice on f7",
+  "fen": "5rkN/5ppp/2B1P1NB/2p1N3/8/8/8/Q5K1 w - - 0 1",
+  "solution": [
+   "e5f7",
+   "f8f7",
+   "e6f7"
+  ],
+  "sol": [
+   "e5f7",
+   "f8f7",
+   "e6f7"
+  ],
+  "rating": 1150,
+  "type": "Mate in 2",
+  "hint": "Knight takes f7. If the rook recaptures, the pawn mates; otherwise the queen mates on g7."
+ },
+ {
+  "id": "p16",
+  "title": "Queen Fork Mate",
+  "fen": "r5k1/6pp/8/4N1B1/8/8/8/3Q2K1 w - - 0 1",
+  "solution": [
+   "d1d5",
+   "g8h8",
+   "d5a8"
+  ],
+  "sol": [
+   "d1d5",
+   "g8h8",
+   "d5a8"
+  ],
+  "rating": 1200,
+  "type": "Mate in 2",
+  "hint": "Queen check forks the king and the rook."
+ },
+ {
+  "id": "p17",
+  "title": "Queen Takes the Rook",
+  "fen": "5rk1/5ppp/8/6B1/8/Q7/8/3R2K1 w - - 0 1",
+  "solution": [
+   "a3f8",
+   "g8f8",
+   "d1d8"
+  ],
+  "sol": [
+   "a3f8",
+   "g8f8",
+   "d1d8"
+  ],
+  "rating": 1250,
+  "type": "Mate in 2",
+  "hint": "Remove the back-rank defender with check."
+ },
+ {
+  "id": "p18",
+  "title": "Rook Check, Queen Mate",
+  "fen": "4k3/8/2PpP1P1/5P2/4N3/3Q4/8/R5K1 w - - 0 1",
+  "solution": [
+   "a1a8",
+   "e8e7",
+   "d3d6"
+  ],
+  "sol": [
+   "a1a8",
+   "e8e7",
+   "d3d6"
+  ],
+  "rating": 1400,
+  "type": "Mate in 2",
+  "hint": "Rook check drives the king to e7; the queen mates on d6."
+ },
+ {
+  "id": "p19",
+  "title": "Queen Takes f7",
+  "fen": "r3k3/3p1p2/1P6/4p2Q/2B1P3/8/8/6K1 w - - 0 1",
+  "solution": [
+   "h5f7",
+   "e8d8",
+   "f7f8"
+  ],
+  "sol": [
+   "h5f7",
+   "e8d8",
+   "f7f8"
+  ],
+  "rating": 1350,
+  "type": "Mate in 2",
+  "hint": "Check on f7 forces the king to d8; then finish on the back rank."
+ },
+ {
+  "id": "p20",
+  "title": "Queen on the Long Diagonal",
+  "fen": "5rrk/5P1p/4P3/5N2/8/8/8/2K3Q1 w - - 0 1",
+  "solution": [
+   "g1d4",
+   "g8g7",
+   "d4g7"
+  ],
+  "sol": [
+   "g1d4",
+   "g8g7",
+   "d4g7"
+  ],
+  "rating": 1400,
+  "type": "Mate in 2",
+  "hint": "Queen check on the long diagonal forces the rook to block on g7."
+ },
+ {
+  "id": "p21",
+  "title": "Knight Check, Two Mates",
+  "fen": "r5k1/2N4p/7B/3PPNB1/8/8/8/R5K1 w - - 0 1",
+  "solution": [
+   "f5e7",
+   "g8h8",
+   "a1a8"
+  ],
+  "sol": [
+   "f5e7",
+   "g8h8",
+   "a1a8"
+  ],
+  "rating": 1450,
+  "type": "Mate in 2",
+  "hint": "Knight check; the king has two squares and both are mate."
+ },
+ {
+  "id": "p22",
+  "title": "Rook Removes the Defender",
+  "fen": "R4qk1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1",
+  "solution": [
+   "a8f8",
+   "g8f8",
+   "d1d8"
+  ],
+  "sol": [
+   "a8f8",
+   "g8f8",
+   "d1d8"
+  ],
+  "rating": 1500,
+  "type": "Mate in 2",
+  "hint": "Capture the queen that guards the back rank, with check."
+ },
+ {
+  "id": "p23",
+  "title": "Knight Sacrifice on f2",
+  "fen": "q5k1/8/8/8/2P1n3/2b1p1nb/5PPP/5RKn b - - 0 1",
+  "solution": [
+   "e4f2",
+   "f1f2",
+   "e3f2"
+  ],
+  "sol": [
+   "e4f2",
+   "f1f2",
+   "e3f2"
+  ],
+  "rating": 1550,
+  "type": "Mate in 2",
+  "hint": "Black to move. Knight takes f2. If the rook recaptures, the pawn mates; otherwise the queen mates on g2."
+ },
+ {
+  "id": "p24",
+  "title": "Smothered Mate in Two",
+  "fen": "r6k/1b4pp/8/3QN3/2B5/8/8/6K1 w - - 0 1",
+  "solution": [
+   "d5g8",
+   "a8g8",
+   "e5f7"
+  ],
+  "sol": [
+   "d5g8",
+   "a8g8",
+   "e5f7"
+  ],
+  "rating": 1600,
+  "type": "Mate in 2",
+  "hint": "Sacrifice the queen on g8 to smother the king."
+ },
+ {
+  "id": "p25",
+  "title": "Boden's Mate in Two",
+  "fen": "2kr4/1p6/2p1NN2/1B6/4QB2/8/8/6K1 w - - 0 1",
+  "solution": [
+   "e4c6",
+   "b7c6",
+   "b5a6"
+  ],
+  "sol": [
+   "e4c6",
+   "b7c6",
+   "b5a6"
+  ],
+  "rating": 1650,
+  "type": "Mate in 2",
+  "hint": "Queen sacrifice opens the a6 diagonal for the bishop."
+ },
+ {
+  "id": "p26",
+  "title": "Smothered Mate for Black",
+  "fen": "6k1/8/8/2b5/3qn3/8/1B4PP/R6K b - - 0 1",
+  "solution": [
+   "d4g1",
+   "a1g1",
+   "e4f2"
+  ],
+  "sol": [
+   "d4g1",
+   "a1g1",
+   "e4f2"
+  ],
+  "rating": 1600,
+  "type": "Mate in 2",
+  "hint": "Black to move. Sacrifice the queen on g1."
+ },
+ {
+  "id": "p27",
+  "title": "Legal's Mate",
+  "fen": "r2qkb1r/ppp2ppp/2np4/4N3/2B1P3/2N5/PPP2PPP/R1BbK2R w KQkq - 0 1",
+  "solution": [
+   "c4f7",
+   "e8e7",
+   "c3d5"
+  ],
+  "sol": [
+   "c4f7",
+   "e8e7",
+   "c3d5"
+  ],
+  "rating": 1800,
+  "type": "Mate in 2",
+  "hint": "Bishop takes f7 check, then the knight mates in the centre."
+ },
+ {
+  "id": "p28",
+  "title": "Knight Check for Black",
+  "fen": "r5k1/8/8/8/3ppnb1/7b/2n4P/R5K1 b - - 0 1",
+  "solution": [
+   "f4e2",
+   "g1h1",
+   "a8a1"
+  ],
+  "sol": [
+   "f4e2",
+   "g1h1",
+   "a8a1"
+  ],
+  "rating": 1450,
+  "type": "Mate in 2",
+  "hint": "Black to move. Knight check; both king moves are mate."
+ },
+ {
+  "id": "p29",
+  "title": "Knight Fork",
+  "fen": "3q3k/6pp/8/4N3/8/8/8/6K1 w - - 0 1",
+  "solution": [
+   "e5f7",
+   "h8g8",
+   "f7d8"
+  ],
+  "sol": [
+   "e5f7",
+   "h8g8",
+   "f7d8"
+  ],
+  "rating": 800,
+  "type": "Tactics",
+  "hint": "Check with the knight and attack the queen at the same time."
+ },
+ {
+  "id": "p30",
+  "title": "Queen Fork",
+  "fen": "r5k1/6pp/8/8/8/8/8/3Q2K1 w - - 0 1",
+  "solution": [
+   "d1d5",
+   "g8h8",
+   "d5a8"
+  ],
+  "sol": [
+   "d1d5",
+   "g8h8",
+   "d5a8"
+  ],
+  "rating": 900,
+  "type": "Tactics",
+  "hint": "A queen check that also attacks the rook."
+ },
+ {
+  "id": "p31",
+  "title": "Bishop Skewer",
+  "fen": "7q/6k1/8/8/8/8/3B4/6K1 w - - 0 1",
+  "solution": [
+   "d2c3",
+   "g7h6",
+   "c3h8"
+  ],
+  "sol": [
+   "d2c3",
+   "g7h6",
+   "c3h8"
+  ],
+  "rating": 1000,
+  "type": "Tactics",
+  "hint": "Check the king; the queen behind it falls next."
+ },
+ {
+  "id": "p32",
+  "title": "Knight Double Attack",
+  "fen": "3r2k1/q7/8/4N3/8/8/8/2K5 w - - 0 1",
+  "solution": [
+   "e5c6",
+   "a7d7",
+   "c6d8"
+  ],
+  "sol": [
+   "e5c6",
+   "a7d7",
+   "c6d8"
+  ],
+  "rating": 1050,
+  "type": "Tactics",
+  "hint": "One knight move attacks queen and rook together."
+ },
+ {
+  "id": "p33",
+  "title": "Discovered Attack",
+  "fen": "4k3/q7/8/4N3/8/8/8/2K1R3 w - - 0 1",
+  "solution": [
+   "e5c6",
+   "e8d7",
+   "c6a7"
+  ],
+  "sol": [
+   "e5c6",
+   "e8d7",
+   "c6a7"
+  ],
+  "rating": 1150,
+  "type": "Tactics",
+  "hint": "Move the knight with discovered check and attack the queen."
+ },
+ {
+  "id": "p34",
+  "title": "Pin and Pawn Attack",
+  "fen": "3qk3/6pp/5n2/6B1/4P3/8/8/6K1 w - - 0 1",
+  "solution": [
+   "e4e5",
+   "h7h6",
+   "e5f6"
+  ],
+  "sol": [
+   "e4e5",
+   "h7h6",
+   "e5f6"
+  ],
+  "rating": 1200,
+  "type": "Tactics",
+  "hint": "The knight is pinned to the queen; attack it with a pawn."
+ },
+ {
+  "id": "p35",
+  "title": "Pawn Fork",
+  "fen": "6k1/2q1r3/8/3P4/4N3/8/8/6K1 w - - 0 1",
+  "solution": [
+   "d5d6",
+   "c7d6",
+   "e4d6"
+  ],
+  "sol": [
+   "d5d6",
+   "c7d6",
+   "e4d6"
+  ],
+  "rating": 1300,
+  "type": "Tactics",
+  "hint": "Push the pawn to fork queen and rook; the knight guards it."
+ },
+ {
+  "id": "p36",
+  "title": "Pinned Rook",
+  "fen": "6k1/3p2pp/4r3/8/5P2/1B6/8/6K1 w - - 0 1",
+  "solution": [
+   "f4f5",
+   "h7h6",
+   "f5e6"
+  ],
+  "sol": [
+   "f4f5",
+   "h7h6",
+   "f5e6"
+  ],
+  "rating": 1400,
+  "type": "Tactics",
+  "hint": "The rook is pinned to the king by the bishop; attack it with a pawn."
+ },
+ {
+  "id": "p37",
+  "title": "Remove the Defender",
+  "fen": "4k3/3q2pp/5n2/6B1/Q7/8/8/3R2K1 w - - 0 1",
+  "solution": [
+   "g5f6",
+   "g7f6",
+   "d1d7"
+  ],
+  "sol": [
+   "g5f6",
+   "g7f6",
+   "d1d7"
+  ],
+  "rating": 1500,
+  "type": "Tactics",
+  "hint": "Capture the knight that defends the queen."
+ },
+ {
+  "id": "p38",
+  "title": "Promotion Deflection",
+  "fen": "1r4k1/P4ppp/2B5/8/8/8/8/6K1 w - - 0 1",
+  "solution": [
+   "a7a8q",
+   "b8a8",
+   "c6a8"
+  ],
+  "sol": [
+   "a7a8q",
+   "b8a8",
+   "c6a8"
+  ],
+  "rating": 1600,
+  "type": "Tactics",
+  "hint": "Promote to deflect the rook; the bishop recaptures it."
+ },
+ {
+  "id": "p39",
+  "title": "Knight Sacrifice on c7",
+  "type": "Mate in 2",
+  "rating": 1700,
+  "fen": "Nkr5/ppp5/BN1P1B2/3N1p2/8/8/8/1K5Q w - - 0 1",
+  "solution": [
+   "d5c7",
+   "c8c7",
+   "d6c7"
+  ],
+  "sol": [
+   "d5c7",
+   "c8c7",
+   "d6c7"
+  ],
+  "hint": "Knight takes c7. If the rook recaptures, the pawn mates."
+ },
+ {
+  "id": "p40",
+  "title": "Queen Takes the Rook II",
+  "type": "Mate in 2",
+  "rating": 1750,
+  "fen": "1kr5/ppp5/8/1B6/8/7Q/8/1K2R3 w - - 0 1",
+  "solution": [
+   "h3c8",
+   "b8c8",
+   "e1e8"
+  ],
+  "sol": [
+   "h3c8",
+   "b8c8",
+   "e1e8"
+  ],
+  "hint": "Remove the back-rank defender with check."
+ },
+ {
+  "id": "p41",
+  "title": "Rook Check, Queen Mate II",
+  "type": "Mate in 2",
+  "rating": 1800,
+  "fen": "3k4/8/1P1PpP2/2P5/3N4/4Q3/8/1K5R w - - 0 1",
+  "solution": [
+   "h1h8",
+   "d8d7",
+   "e3e6"
+  ],
+  "sol": [
+   "h1h8",
+   "d8d7",
+   "e3e6"
+  ],
+  "hint": "Rook check drives the king to d7; the queen mates on e6."
+ },
+ {
+  "id": "p42",
+  "title": "Queen on the Long Diagonal II",
+  "type": "Mate in 2",
+  "rating": 1850,
+  "fen": "krr5/p1P5/3P4/2N5/8/8/8/1Q3K2 w - - 0 1",
+  "solution": [
+   "b1e4",
+   "b8b7",
+   "e4b7"
+  ],
+  "sol": [
+   "b1e4",
+   "b8b7",
+   "e4b7"
+  ],
+  "hint": "Queen check on the long diagonal forces the rook to block."
+ },
+ {
+  "id": "p43",
+  "title": "Knight Check, Two Mates II",
+  "type": "Mate in 2",
+  "rating": 1900,
+  "fen": "1k5r/p4N2/B7/1BNPP3/8/8/8/1K5R w - - 0 1",
+  "solution": [
+   "c5d7",
+   "b8a8",
+   "h1h8"
+  ],
+  "sol": [
+   "c5d7",
+   "b8a8",
+   "h1h8"
+  ],
+  "hint": "Knight check; both king squares are mate."
+ },
+ {
+  "id": "p44",
+  "title": "Rook Removes the Defender II",
+  "type": "Mate in 2",
+  "rating": 1950,
+  "fen": "1kq4R/ppp5/8/8/8/8/8/1K2Q3 w - - 0 1",
+  "solution": [
+   "h8c8",
+   "b8c8",
+   "e1e8"
+  ],
+  "sol": [
+   "h8c8",
+   "b8c8",
+   "e1e8"
+  ],
+  "hint": "Capture the queen that guards the back rank, with check."
+ },
+ {
+  "id": "p45",
+  "title": "Smothered Mate in Two II",
+  "type": "Mate in 2",
+  "rating": 2000,
+  "fen": "k6r/pp4b1/8/3NQ3/5B2/8/8/1K6 w - - 0 1",
+  "solution": [
+   "e5b8",
+   "h8b8",
+   "d5c7"
+  ],
+  "sol": [
+   "e5b8",
+   "h8b8",
+   "d5c7"
+  ],
+  "hint": "Sacrifice the queen on b8 to smother the king."
+ },
+ {
+  "id": "p46",
+  "title": "Boden's Mate in Two II",
+  "type": "Mate in 2",
+  "rating": 2050,
+  "fen": "4rk2/6p1/2NN1p2/6B1/2BQ4/8/8/1K6 w - - 0 1",
+  "solution": [
+   "d4f6",
+   "g7f6",
+   "g5h6"
+  ],
+  "sol": [
+   "d4f6",
+   "g7f6",
+   "g5h6"
+  ],
+  "hint": "Queen sacrifice opens the h6 diagonal for the bishop."
+ },
+ {
+  "id": "p47",
+  "title": "Legal's Mate II",
+  "type": "Mate in 2",
+  "rating": 2100,
+  "fen": "r1bkq2r/ppp2ppp/4pn2/3N4/3P1B2/5N2/PPP2PPP/R2KbB1R w - - 0 1",
+  "solution": [
+   "f4c7",
+   "d8d7",
+   "f3e5"
+  ],
+  "sol": [
+   "f4c7",
+   "d8d7",
+   "f3e5"
+  ],
+  "hint": "Bishop takes c7 check, then the knight mates in the centre."
+ },
+ {
+  "id": "p48",
+  "title": "Remove the Defender II",
+  "type": "Tactics",
+  "rating": 2150,
+  "fen": "3k4/pp2q3/2n5/1B6/7Q/8/8/1K2R3 w - - 0 1",
+  "solution": [
+   "b5c6",
+   "b7c6",
+   "e1e7"
+  ],
+  "sol": [
+   "b5c6",
+   "b7c6",
+   "e1e7"
+  ],
+  "hint": "Capture the knight that defends the queen."
+ },
+ {
+  "id": "p49",
+  "title": "Promotion Deflection II",
+  "type": "Tactics",
+  "rating": 2200,
+  "fen": "1k4r1/ppp4P/5B2/8/8/8/8/1K6 w - - 0 1",
+  "solution": [
+   "h7h8q",
+   "g8h8",
+   "f6h8"
+  ],
+  "sol": [
+   "h7h8q",
+   "g8h8",
+   "f6h8"
+  ],
+  "hint": "Promote to deflect the rook; the bishop recaptures it."
+ },
+ {
+  "id": "p50",
+  "title": "Pawn Fork II",
+  "type": "Tactics",
+  "rating": 2250,
+  "fen": "1k6/3r1q2/8/4P3/3N4/8/8/1K6 w - - 0 1",
+  "solution": [
+   "e5e6",
+   "f7e6",
+   "d4e6"
+  ],
+  "sol": [
+   "e5e6",
+   "f7e6",
+   "d4e6"
+  ],
+  "hint": "Push the pawn to fork queen and rook; the knight guards it."
+ }
+]
