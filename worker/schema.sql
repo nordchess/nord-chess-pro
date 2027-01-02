@@ -158,3 +158,27 @@ CREATE TABLE IF NOT EXISTS puzzle_tower_progress (
   PRIMARY KEY (user_id, level)
 );
 CREATE INDEX IF NOT EXISTS idx_puzzle_tower_user ON puzzle_tower_progress (user_id);
+
+CREATE TABLE IF NOT EXISTS puzzle_tower_reward_claims (
+  user_id TEXT NOT NULL REFERENCES users (id),
+  level INTEGER NOT NULL,
+  stars_rewarded INTEGER NOT NULL DEFAULT 0,
+  claim_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, level)
+);
+CREATE INDEX IF NOT EXISTS idx_puzzle_tower_reward_user
+  ON puzzle_tower_reward_claims (user_id);
+
+CREATE TABLE IF NOT EXISTS puzzle_tower_milestone_claims (
+  user_id TEXT NOT NULL REFERENCES users (id),
+  milestone INTEGER NOT NULL,
+  coins INTEGER NOT NULL,
+  xp INTEGER NOT NULL,
+  claim_id TEXT NOT NULL,
+  claimed_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, milestone)
+);
+CREATE INDEX IF NOT EXISTS idx_puzzle_tower_milestone_user
+  ON puzzle_tower_milestone_claims (user_id);

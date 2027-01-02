@@ -891,12 +891,40 @@ async function handlePuzzleResult(request, db, me) {
 }
 
 
-// Puzzle Tower progress (puzzle_tower_progress table,
-// migrations-puzzle-tower.sql). 38 levels, sequential unlock, best
-// stars kept. Pre-migration: GET reads empty, POST returns 503 and the
-// client keeps its local progress.
+// Puzzle Tower progress + rewards (puzzle_tower_progress table,
+// migrations-puzzle-tower.sql; reward claim tables,
+// migrations-puzzle-tower-rewards.sql). 38 levels, sequential unlock,
+// best stars kept. First clear pays by stars; a replay pays only the
+// difference when stars improve, so levels cannot be farmed. Milestone
+// chests at 10/20/30 cleared levels and the Level 38 crown pay once.
+// Pre-migration: GET reads empty / unclaimed, complete keeps progress
+// with zero rewards, and milestone claim returns 503.
 const TOWER_LEVELS = 38;
-function towerPayload(rows) {
+const TOWER_STAR_REWARDS = [ // cumulative reward for best stars on a level
+  { coins: 0, xp: 0 },
+  { coins: 10, xp: 15 },
+  { coins: 20, xp: 25 },
+  { coins: 30, xp: 35 },
+];
+const TOWER_MILESTONES = [
+  { milestone: 10, coins: 200, xp: 100, title: "Level 10 Chest" },
+  { milestone: 20, coins: 300, xp: 150, title: "Level 20 Chest" },
+  { milestone: 30, coins: 500, xp: 250, title: "Level 30 Chest" },
+  { milestone: 38, coins: 1000, xp: 500, title: "Crown Chest" },
+];
+function towerDoneCount(rows) {
+  return (rows || []).filter((r) => r.stars > 0).length;
+}
+function towerMilestoneState(rows, claimedRows) {
+  const done = towerDoneCount(rows);
+  const claimed = new Set((claimedRows || []).map((r) => r.milestone));
+  return TOWER_MILESTONES.map((m) => ({
+    ...m,
+    claimed: claimed.has(m.milestone),
+    claimable: done >= m.milestone && !claimed.has(m.milestone),
+  }));
+}
+function towerPayload(rows, claimedRows) {
   const levels = (rows || []).map((r) => ({
     level: r.level, puzzleId: r.puzzle_id, stars: r.stars,
   })).sort((a, b) => a.level - b.level);
@@ -908,6 +936,9 @@ function towerPayload(rows) {
     unlockedLevel: Math.min(unlocked, TOWER_LEVELS),
     totalStars: levels.reduce((a, l) => a + l.stars, 0),
     totalLevels: TOWER_LEVELS,
+    levelsCleared: done.size,
+    milestones: towerMilestoneState(rows, claimedRows),
+    starRewards: TOWER_STAR_REWARDS,
   };
 }
 async function towerRows(db, userId) {
@@ -916,9 +947,39 @@ async function towerRows(db, userId) {
   ).bind(userId).all();
   return res.results || [];
 }
+async function towerMilestoneClaimRows(db, userId) {
+  const res = await db.prepare(
+    "SELECT milestone, coins, xp, claimed_at FROM puzzle_tower_milestone_claims WHERE user_id = ?"
+  ).bind(userId).all();
+  return res.results || [];
+}
+async function towerState(db, userId) {
+  const rows = await towerRows(db, userId);
+  try {
+    return { rows, claims: await towerMilestoneClaimRows(db, userId),
+      rewardsReady: true };
+  } catch {
+    return { rows, claims: [], rewardsReady: false };
+  }
+}
+function towerProgressStmt(db, me, level, puzzleId, stars) {
+  return db.prepare(
+    `INSERT INTO puzzle_tower_progress
+       (user_id, level, puzzle_id, stars, completed_at, updated_at)
+     VALUES (?,?,?,?,?,?)
+     ON CONFLICT(user_id, level) DO UPDATE SET
+       puzzle_id = excluded.puzzle_id,
+       stars = MAX(puzzle_tower_progress.stars, excluded.stars),
+       updated_at = excluded.updated_at`
+  ).bind(me.id, level, puzzleId, stars, nowIso(), nowIso());
+}
 async function handleTowerGet(request, db, me) {
   try {
-    return json(request, towerPayload(await towerRows(db, me.id)));
+    const state = await towerState(db, me.id);
+    return json(request, {
+      ...towerPayload(state.rows, state.claims),
+      ...(state.rewardsReady ? {} : { migrationRequired: true }),
+    });
   } catch {
     return json(request, { ...towerPayload([]), migrationRequired: true });
   }
@@ -933,23 +994,9 @@ async function handleTowerComplete(request, db, me) {
   if (!Number.isFinite(stars) || stars < 1 || stars > 3)
     return err(request, "stars must be between 1 and 3");
   if (!puzzleId) return err(request, "puzzleId is required");
+  let rows;
   try {
-    if (level > 1) {
-      const prev = await db.prepare(
-        "SELECT stars FROM puzzle_tower_progress WHERE user_id = ? AND level = ?"
-      ).bind(me.id, level - 1).first();
-      if (!prev || prev.stars < 1)
-        return err(request, "Complete Level " + (level - 1) + " first", 409);
-    }
-    await db.prepare(
-      `INSERT INTO puzzle_tower_progress
-         (user_id, level, puzzle_id, stars, completed_at, updated_at)
-       VALUES (?,?,?,?,?,?)
-       ON CONFLICT(user_id, level) DO UPDATE SET
-         puzzle_id = excluded.puzzle_id,
-         stars = MAX(puzzle_tower_progress.stars, excluded.stars),
-         updated_at = excluded.updated_at`
-    ).bind(me.id, level, puzzleId, stars, nowIso(), nowIso()).run();
+    rows = await towerRows(db, me.id);
   } catch (e) {
     if (e && /no such table/i.test(String(e.message || e)))
       return err(request,
@@ -957,7 +1004,191 @@ async function handleTowerComplete(request, db, me) {
         503);
     throw e;
   }
-  return json(request, { ok: true, level, stars, ...towerPayload(await towerRows(db, me.id)) });
+  if (level > 1) {
+    const prevLevel = rows.find((r) => r.level === level - 1);
+    if (!prevLevel || prevLevel.stars < 1)
+      return err(request, "Complete Level " + (level - 1) + " first", 409);
+  }
+  const previousStars = (rows.find((r) => r.level === level) || {}).stars || 0;
+  const bestStars = Math.max(previousStars, stars);
+  const firstClear = previousStars === 0;
+  const starImproved = stars > previousStars;
+  const reward = starImproved ? {
+    coins: TOWER_STAR_REWARDS[stars].coins - TOWER_STAR_REWARDS[previousStars].coins,
+    xp: TOWER_STAR_REWARDS[stars].xp - TOWER_STAR_REWARDS[previousStars].xp,
+    kind: firstClear ? "first-clear" : "star-improvement",
+  } : { coins: 0, xp: 0, kind: "replay" };
+  const doneAfter = towerDoneCount(rows) + (firstClear ? 1 : 0);
+  let claims = [], rewardsReady = parityReady(me);
+  if (rewardsReady) {
+    try { claims = await towerMilestoneClaimRows(db, me.id); }
+    catch { rewardsReady = false; }
+  }
+  const claimedSet = new Set(claims.map((r) => r.milestone));
+  const milestoneRewards = rewardsReady
+    ? TOWER_MILESTONES.filter((m) =>
+        doneAfter >= m.milestone && !claimedSet.has(m.milestone))
+    : [];
+  if (!rewardsReady) {
+    // Progress still saves before the rewards migration; coins/XP are
+    // not faked and the client can tell the player they are pending.
+    await towerProgressStmt(db, me, level, puzzleId, stars).run();
+    const state = await towerState(db, me.id);
+    return json(request, {
+      ok: true, level, stars, previousStars, bestStars, firstClear,
+      reward: { coins: 0, xp: 0, kind: "pending-migration" },
+      milestoneRewards: [], totalReward: { coins: 0, xp: 0 },
+      migrationRequired: true,
+      user: privateUser(me),
+      ...towerPayload(state.rows, state.claims),
+    });
+  }
+  // One atomic batch: progress + reward claim rows + balance updates.
+  // Each balance update only fires when its claim row carries this
+  // attempt's claim_id, so concurrent duplicate solves cannot double-pay.
+  const stmts = [towerProgressStmt(db, me, level, puzzleId, stars)];
+  let rewardClaimId = null;
+  const milestoneClaimIds = {};
+  if (starImproved) {
+    const claimId = uid(); rewardClaimId = claimId;
+    stmts.push(db.prepare(
+      `INSERT INTO puzzle_tower_reward_claims
+         (user_id, level, stars_rewarded, claim_id, created_at, updated_at)
+       VALUES (?,?,?,?,?,?)
+       ON CONFLICT(user_id, level) DO UPDATE SET
+         stars_rewarded = excluded.stars_rewarded,
+         claim_id = excluded.claim_id,
+         updated_at = excluded.updated_at
+       WHERE excluded.stars_rewarded > puzzle_tower_reward_claims.stars_rewarded`
+    ).bind(me.id, level, stars, claimId, nowIso(), nowIso()));
+    stmts.push(db.prepare(
+      `UPDATE users SET xp = xp + ?, coins = coins + ?, updated_at = ?
+       WHERE id = ? AND EXISTS (
+         SELECT 1 FROM puzzle_tower_reward_claims
+         WHERE user_id = ? AND level = ? AND claim_id = ?)`
+    ).bind(reward.xp, reward.coins, nowIso(), me.id, me.id, level, claimId));
+  }
+  for (const m of milestoneRewards) {
+    const claimId = uid(); milestoneClaimIds[m.milestone] = claimId;
+    stmts.push(db.prepare(
+      `INSERT OR IGNORE INTO puzzle_tower_milestone_claims
+         (user_id, milestone, coins, xp, claim_id, claimed_at)
+       VALUES (?,?,?,?,?,?)`
+    ).bind(me.id, m.milestone, m.coins, m.xp, claimId, nowIso()));
+    stmts.push(db.prepare(
+      `UPDATE users SET xp = xp + ?, coins = coins + ?, updated_at = ?
+       WHERE id = ? AND EXISTS (
+         SELECT 1 FROM puzzle_tower_milestone_claims
+         WHERE user_id = ? AND milestone = ? AND claim_id = ?)`
+    ).bind(m.xp, m.coins, nowIso(), me.id, me.id, m.milestone, claimId));
+  }
+  try {
+    await db.batch(stmts);
+  } catch (e) {
+    if (e && /no such table|no such column/i.test(String(e.message || e))) {
+      await towerProgressStmt(db, me, level, puzzleId, stars).run();
+      const state = await towerState(db, me.id);
+      return json(request, {
+        ok: true, level, stars, previousStars, bestStars, firstClear,
+        reward: { coins: 0, xp: 0, kind: "pending-migration" },
+        milestoneRewards: [], totalReward: { coins: 0, xp: 0 },
+        migrationRequired: true, user: privateUser(me),
+        ...towerPayload(state.rows, state.claims),
+      });
+    }
+    throw e;
+  }
+  const state = await towerState(db, me.id);
+  const user = await getUserById(db, me.id);
+  // A concurrent duplicate may have won a claim row first; only report
+  // rewards whose claim row still carries this attempt's claim_id.
+  let paidReward = reward;
+  if (rewardClaimId) {
+    const row = await db.prepare(
+      "SELECT claim_id FROM puzzle_tower_reward_claims WHERE user_id = ? AND level = ?"
+    ).bind(me.id, level).first().catch(() => null);
+    if (!row || row.claim_id !== rewardClaimId)
+      paidReward = { coins: 0, xp: 0, kind: "already-rewarded" };
+  }
+  const paidMilestones = milestoneRewards.filter((m) =>
+    state.claims.some((r) => r.milestone === m.milestone));
+  // claim_id is not in the milestone state payload; re-check ownership
+  // directly so a lost race is not reported as paid twice.
+  const actuallyPaidMilestones = [];
+  for (const m of paidMilestones) {
+    const row = await db.prepare(
+      "SELECT claim_id FROM puzzle_tower_milestone_claims WHERE user_id = ? AND milestone = ?"
+    ).bind(me.id, m.milestone).first().catch(() => null);
+    if (row && row.claim_id === milestoneClaimIds[m.milestone])
+      actuallyPaidMilestones.push(m);
+  }
+  const totalReward = {
+    coins: paidReward.coins + actuallyPaidMilestones.reduce((a, m) => a + m.coins, 0),
+    xp: paidReward.xp + actuallyPaidMilestones.reduce((a, m) => a + m.xp, 0),
+  };
+  return json(request, {
+    ok: true, level, stars, previousStars, bestStars, firstClear,
+    reward: paidReward, milestoneRewards: actuallyPaidMilestones, totalReward,
+    user: privateUser(user),
+    ...towerPayload(state.rows, state.claims),
+  });
+}
+async function handleTowerMilestoneClaim(request, db, me) {
+  if (!parityReady(me)) return migrationRequired(request);
+  const b = await readBody(request);
+  const milestone = Math.round(Number(b.milestone));
+  const def = TOWER_MILESTONES.find((m) => m.milestone === milestone);
+  if (!def) return err(request, "Unknown milestone", 404);
+  let state;
+  try {
+    state = await towerState(db, me.id);
+    if (!state.rewardsReady) throw new Error("no such table: puzzle_tower_milestone_claims");
+  } catch (e) {
+    if (e && /no such table/i.test(String(e.message || e)))
+      return err(request,
+        "Puzzle Tower rewards are not set up on the server yet (migrations-puzzle-tower-rewards.sql not applied)",
+        503);
+    throw e;
+  }
+  if (state.claims.some((r) => r.milestone === milestone))
+    return err(request, "Milestone chest already claimed", 409);
+  if (towerDoneCount(state.rows) < milestone)
+    return err(request, "Clear " + milestone + " Puzzle Tower levels first", 400);
+  const claimId = uid();
+  try {
+    await db.batch([
+      db.prepare(
+        `INSERT OR IGNORE INTO puzzle_tower_milestone_claims
+           (user_id, milestone, coins, xp, claim_id, claimed_at)
+         VALUES (?,?,?,?,?,?)`
+      ).bind(me.id, def.milestone, def.coins, def.xp, claimId, nowIso()),
+      db.prepare(
+        `UPDATE users SET xp = xp + ?, coins = coins + ?, updated_at = ?
+         WHERE id = ? AND EXISTS (
+           SELECT 1 FROM puzzle_tower_milestone_claims
+           WHERE user_id = ? AND milestone = ? AND claim_id = ?)`
+      ).bind(def.xp, def.coins, nowIso(), me.id, me.id, def.milestone, claimId),
+    ]);
+  } catch (e) {
+    if (e && /no such table|no such column/i.test(String(e.message || e)))
+      return err(request,
+        "Puzzle Tower rewards are not set up on the server yet (migrations-puzzle-tower-rewards.sql not applied)",
+        503);
+    throw e;
+  }
+  const own = await db.prepare(
+    "SELECT claim_id FROM puzzle_tower_milestone_claims WHERE user_id = ? AND milestone = ?"
+  ).bind(me.id, def.milestone).first().catch(() => null);
+  if (!own || own.claim_id !== claimId)
+    return err(request, "Milestone chest already claimed", 409);
+  const after = await towerState(db, me.id);
+  const user = await getUserById(db, me.id);
+  return json(request, {
+    ok: true, milestone: def.milestone,
+    reward: { coins: def.coins, xp: def.xp, title: def.title },
+    user: privateUser(user),
+    ...towerPayload(after.rows, after.claims),
+  });
 }
 
 function shopPayload(me) {
@@ -1423,6 +1654,8 @@ export default {
         return handleTowerGet(request, db, me);
       if (path === "/api/puzzles/tower/complete" && method === "POST")
         return handleTowerComplete(request, db, me);
+      if (path === "/api/puzzles/tower/milestone/claim" && method === "POST")
+        return handleTowerMilestoneClaim(request, db, me);
       if (path === "/api/shop" && method === "GET")
         return json(request, { shop: shopPayload(me), user: privateUser(me) });
       if (path === "/api/shop/buy" && method === "POST")

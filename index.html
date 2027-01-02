@@ -658,6 +658,35 @@ body[data-board="neon-night"] .sq .coord{color:#7dd3fc}
 .solve-stars svg.on{color:#0a9d58}
 .solve-stars svg:nth-child(2){animation-delay:.16s}.solve-stars svg:nth-child(3){animation-delay:.32s}
 @keyframes starPop{0%{opacity:0;transform:scale(0) rotate(-40deg)}70%{opacity:1;transform:scale(1.35) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+/* Puzzle Tower rewards: coin burst, milestone chests (cobalt, no gold) */
+.reward-burst{position:relative;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px;min-height:54px}
+.reward-pill{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(150deg,var(--cobalt2),var(--cobalt-deep));color:#fff;border-radius:999px;padding:10px 18px;font-family:var(--disp);font-weight:700;font-size:17px;box-shadow:0 14px 30px rgba(0,71,255,.38);animation:rewardPop .6s cubic-bezier(.34,1.8,.64,1) both}
+.reward-pill.xp{background:#fff;color:var(--cobalt-deep);border:2px solid #bcd6ff;animation-delay:.12s}
+.reward-note{width:100%;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.coin-token{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7db4ff 55%,var(--cobalt));border:2px solid #fff;color:var(--cobalt-deep);display:grid;place-items:center;font-family:var(--disp);font-size:13px;font-weight:800;box-shadow:0 8px 18px rgba(0,71,255,.4);pointer-events:none;animation:coinFly .95s cubic-bezier(.22,1,.36,1) both}
+@keyframes coinFly{0%{opacity:0;transform:translate(0,10px) scale(.4) rotateY(0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--fx),var(--fy)) scale(1) rotateY(540deg)}}
+@keyframes rewardPop{0%{opacity:0;transform:scale(.5) translateY(14px)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+.milestone-track{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 4px}
+.milestone{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 6px 10px;text-align:center;box-shadow:var(--shadow-sm);color:var(--navy)}
+.milestone .chest-ic{width:44px;height:44px;margin:0 auto 6px;border-radius:14px;background:var(--soft);color:var(--cobalt);display:grid;place-items:center}
+.milestone .chest-ic svg{width:26px;height:26px}
+.milestone b{display:block;font-family:var(--disp);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.milestone span{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.35}
+.milestone.claimable{border-color:var(--cobalt);background:linear-gradient(160deg,#eaf2ff,#fff);animation:towerPulse 1.6s ease-in-out infinite;cursor:pointer}
+.milestone.claimed{opacity:.72}.milestone.claimed .chest-ic{background:#dcf5e8;color:#067a43}
+.milestone.locked{opacity:.62}
+.chest-celebrate{text-align:center;padding:10px 4px 4px;position:relative;overflow:hidden}
+.chest-art{position:relative;width:150px;height:120px;margin:8px auto 4px}
+.chest-lid{position:absolute;left:8px;right:8px;top:18px;height:44px;border-radius:22px 22px 8px 8px;background:linear-gradient(150deg,var(--cobalt2),var(--cobalt-deep));border:3px solid #bcd6ff;transform-origin:12% 100%;animation:chestLid .8s cubic-bezier(.34,1.56,.64,1) .25s both;z-index:2}
+.chest-body{position:absolute;left:8px;right:8px;bottom:4px;height:66px;border-radius:10px 10px 18px 18px;background:linear-gradient(160deg,#0a1f4d,var(--cobalt-deep));border:3px solid #bcd6ff;display:grid;place-items:center;color:#fff}
+.chest-body svg{width:34px;height:34px}
+.chest-glow{position:absolute;left:50%;top:42px;width:110px;height:110px;margin:-55px;border-radius:50%;background:radial-gradient(circle,rgba(125,180,255,.85),rgba(125,180,255,0) 68%);animation:chestGlow 1.1s ease-out .2s both}
+@keyframes chestLid{0%{transform:rotate(0)}100%{transform:rotate(-38deg) translateY(-10px)}}
+@keyframes chestGlow{0%{opacity:0;transform:scale(.4)}55%{opacity:1}100%{opacity:.75;transform:scale(1.25)}}
+.chest-celebrate h2{font-size:28px;margin:6px 0 2px}
+.chest-celebrate .big-coins{font-family:var(--disp);font-size:34px;font-weight:800;color:var(--cobalt);animation:rewardPop .65s cubic-bezier(.34,1.8,.64,1) .45s both}
+@media(max-width:430px){.milestone-track{gap:7px}.milestone b{font-size:10.5px}.milestone span{font-size:10px}}
+
 @media(min-width:900px){.tlevel{min-height:108px;padding:6px 46px}.tplat{width:88px;height:88px}.tinfo{max-width:44%}}
 @media(max-width:370px){.tplat{width:68px;height:68px}.tinfo{max-width:50%;padding:8px 10px}.tinfo b{font-size:12px}}
 </style>
@@ -919,6 +948,8 @@ const ICONS={
  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6z"/><path d="M8.5 11V6.5a3.5 3.5 0 0 1 7 0V11"/></svg>',
  thumb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm0 0l4.2-7.2c1.6 0 2.8 1.2 2.8 2.8L13.4 10H20a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 18.8 20H7"/></svg>',
  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+ coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 8.5v7M9.8 10h3.4M9.8 14h3.4" stroke-linecap="round"/></svg>',
+ chest:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 5 0 0 1 16 0v2H4z"/><path d="M4 12h16v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><rect x="10" y="11" width="4" height="5" rx="1"/></svg>',
  peak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 20L9 8l4 6 3-4 5 10z"/></svg>'};
 function demoAvatarSVG(id){
  const piece={knight:'n',king:'k',queen:'q',rook:'r',bishop:'b',pawn:'p'}[id];
@@ -2379,8 +2410,16 @@ const PUZZLES=[
 let puzzle=null,puzzleFilter='Daily',puzzleMode='map';
 /* Puzzle Tower: the 38 puzzles sorted easy -> hard, one level each. */
 const TOWER=[...PUZZLES].sort((a,b)=>a.rating-b.rating||(+a.id.slice(1))-(+b.id.slice(1)));
-let towerProgress=store.get('nordPuzzleTower',{stars:{}});
-if(!towerProgress||typeof towerProgress!=='object'||!towerProgress.stars)towerProgress={stars:{}};
+let towerProgress=store.get('nordPuzzleTower',{stars:{},milestonesClaimed:[]});
+if(!towerProgress||typeof towerProgress!=='object'||!towerProgress.stars)towerProgress={stars:{},milestonesClaimed:[]};
+if(!Array.isArray(towerProgress.milestonesClaimed))towerProgress.milestonesClaimed=[];
+/* Rewards: first clear pays by stars; replay pays only the star-improvement
+   difference (no farming). Milestone chests pay once. Coins spend in Store. */
+const TOWER_STAR_REWARDS=[{coins:0,xp:0},{coins:10,xp:15},{coins:20,xp:25},{coins:30,xp:35}];
+const TOWER_MILESTONES=[{milestone:10,coins:200,xp:100,title:'Level 10 Chest'},{milestone:20,coins:300,xp:150,title:'Level 20 Chest'},{milestone:30,coins:500,xp:250,title:'Level 30 Chest'},{milestone:38,coins:1000,xp:500,title:'Crown Chest'}];
+let towerServerClaimed=null; /* server claims are authoritative when logged in; local list is the guest record */
+function towerMilestoneClaimed(m){return me&&towerServerClaimed?towerServerClaimed.includes(m):towerProgress.milestonesClaimed.includes(m)}
+function mergeTowerMilestones(list){if(!list)return false;const next=list.filter(x=>x&&x.claimed).map(x=>x.milestone);const changed=JSON.stringify(next)!==JSON.stringify(towerServerClaimed);towerServerClaimed=next;return changed}
 let towerServerLoadedFor=null,towerJustCompleted=0,towerScrollPending=true;
 function towerStars(l){return towerProgress.stars[l]||0}
 function towerIsUnlocked(l){return l===1||towerStars(l-1)>0}
@@ -2400,13 +2439,14 @@ async function loadTowerProgress(){
  towerServerLoadedFor=me.username;
  try{const d=await api('/api/puzzles/tower');
   const serverStars={};(d.levels||[]).forEach(x=>serverStars[x.level]=x.stars);
-  const changed=mergeTowerLevels(d.levels);
+  const changed=mergeTowerLevels(d.levels)||mergeTowerMilestones(d.milestones);
   // Upload any local (guest) progress the server does not have yet,
   // in level order so sequential unlock checks pass.
   for(let l=1;l<=TOWER.length;l++){
    if(towerStars(l)>(serverStars[l]||0)){
-    try{await api('/api/puzzles/tower/complete',{method:'POST',
-      body:{level:l,puzzleId:TOWER[l-1].id,stars:towerStars(l)}})}catch(_){break}
+    try{const up=await api('/api/puzzles/tower/complete',{method:'POST',
+      body:{level:l,puzzleId:TOWER[l-1].id,stars:towerStars(l)}});
+      if(up.user)me=up.user;mergeTowerMilestones(up.milestones)}catch(_){break}
    }
   }
   if(changed&&view==='puzzles'&&puzzleMode==='map')render();
@@ -2426,7 +2466,7 @@ function dailyStreak(){return me?(me.dailyStreak??guest.dailyStreak):guest.daily
 function loadPuzzle(pz,isDaily,opts={}){
  puzzle={...pz,state:parseFEN(pz.fen),step:0,done:false,msg:'',daily:!!isDaily,
   tower:!!opts.tower,level:opts.level||0,failed:false,hinted:false,mistakes:0,
-  solutionUsed:false,earnedStars:0,reported:false,enterAnim:true,enterPlayed:false};
+  solutionUsed:false,earnedStars:0,reported:false,enterAnim:true,enterPlayed:false,reward:null,milestoneRewards:[],rewardPending:false};
  puzzleSel=null;
 }
 function openTowerLevel(l){
@@ -2464,13 +2504,14 @@ function towerHTML(){
   </div>`;
  }
  return `<div class="towerhead rise"><small>Climb the rook tower</small><h1>Puzzle Tower</h1>
-  <p>38 levels, easy to hard. Solve a level to climb to the next — clean solves earn 3 stars.</p>
+  <p>38 levels, easy to hard. First clear earns 10–30 coins by stars for the Store. Big chests at Levels 10, 20, 30 and the Crown.</p>
   <div class="towerprog"><i style="width:${Math.round(done/TOWER.length*100)}%"></i></div></div>
  <div class="statstrip rise" style="animation-delay:.05s">
   <div class="stat"><div class="v">${done}/${TOWER.length}</div><div class="k">Levels Cleared</div></div>
   <div class="stat"><div class="v">${total}/${TOWER.length*3}</div><div class="k">Stars</div></div>
-  <div class="stat"><div class="v">${puzzleRating()}</div><div class="k">Puzzle Rating</div></div>
+  <div class="stat"><div class="v">${myCoins()}</div><div class="k">Coins</div></div>
  </div>
+ <div class="milestone-track rise" style="animation-delay:.08s">${TOWER_MILESTONES.map(m=>{const claimed=towerMilestoneClaimed(m.milestone),claimable=!claimed&&done>=m.milestone;return `<button class="milestone ${claimed?'claimed':claimable?'claimable':'locked'}" onclick="claimTowerMilestone(${m.milestone})" aria-label="${m.title}"><span class="chest-ic">${ICONS.chest}</span><b>${m.milestone===38?'Crown':'Level '+m.milestone}</b><span>${claimed?'Claimed':claimable?'Tap to open':'+'+m.coins+' coins<br>+'+m.xp+' XP'}</span></button>`}).join('')}</div>
  <button class="dailycard rise" style="animation-delay:.1s" onclick="openDailyQuest()">
   <span class="ic">${ICONS.target}</span>
   <span><b>Daily Quest</b><span class="sub">Solve today's puzzle${dailyStreak()?' · '+dailyStreak()+'-day streak':', keep your streak'}</span></span>
@@ -2500,6 +2541,7 @@ function puzzlesHTML(){
  <p style="color:var(--muted);margin:2px 2px 14px">${puzzle.state.turn==='w'?'White':'Black'} to move.${puzzle.tower?' Clean solve = 3 stars.':''}${puzzle.hinted&&puzzle.hint?' <b>Hint:</b> '+esc(puzzle.hint):''}</p>
  <div class="boardwrap"><div class="board" id="puzzleBoard"></div></div>
  ${puzzle.done&&puzzle.tower&&puzzle.earnedStars?`<div class="solve-stars">${[1,2,3].map(i=>ICONS.star.replace('<svg',`<svg class="${i<=puzzle.earnedStars?'on':''}"`)).join('')}</div>`:''}
+ ${puzzle.done&&puzzle.tower&&puzzle.reward?`<div class="reward-burst">${puzzle.reward.coins?Array.from({length:9},(_,i)=>`<span class="coin-token" style="--fx:${(i-4)*34}px;--fy:${-34-Math.abs(i-4)*-8-Math.random()*22}px;animation-delay:${i*55}ms">C</span>`).join(''):''}${puzzle.reward.coins?`<span class="reward-pill">${ICONS.coin.replace('<svg','<svg width="20" height="20"')} +${puzzle.reward.coins} coins</span>`:''}${puzzle.reward.xp?`<span class="reward-pill xp">+${puzzle.reward.xp} XP</span>`:''}<span class="reward-note">${puzzle.reward.coins?'Balance: '+myCoins()+' coins · spend them in the Store on boards, pieces and more':puzzle.rewardPending?'Reward pending server setup — progress saved':'Replay cleared — improve your stars to earn more coins'}</span></div>`:''}
  <div id="puzzleMsg" style="min-height:24px;margin:14px 2px;font-weight:700;color:var(--navy)">${esc(puzzle.msg)}</div>
  <div style="display:flex;gap:10px;flex-wrap:wrap">
   <button class="btn btn-ghost" onclick="puzzleHint()">Hint</button>
@@ -2549,6 +2591,30 @@ function puzzleSolution(){
  };
  step();
 }
+function showMilestoneChest(rewards){
+ if(!rewards||!rewards.length)return;
+ const coins=rewards.reduce((a,m)=>a+m.coins,0),xp=rewards.reduce((a,m)=>a+m.xp,0);
+ const title=rewards.length===1?rewards[0].title:rewards.length+' Milestone Chests';
+ snd('win');confetti();buzz([30,60,30]);
+ showSheet(`<div class="chest-celebrate"><div class="chest-art"><div class="chest-glow"></div><div class="chest-lid"></div><div class="chest-body">${ICONS.crown}</div>${Array.from({length:8},(_,i)=>`<span class="coin-token" style="--fx:${(i-3.5)*30}px;--fy:${-46-Math.random()*26}px;animation-delay:${.35+i*.06}s">C</span>`).join('')}</div>
+ <small style="font-family:var(--label);letter-spacing:.22em;text-transform:uppercase;color:var(--cobalt);font-weight:800">Big Reward</small>
+ <h2>${esc(title)}</h2><div class="big-coins">+${coins} coins</div>
+ <p style="color:var(--muted);font-weight:700;margin:4px 0 14px">+${xp} XP · Balance: ${myCoins()} coins<br>Spend coins in the Store on boards, pieces, characters and frames.</p>
+ <button class="btn btn-cobalt btn-block" onclick="closeSheet()">Collect</button></div>`);
+}
+async function claimTowerMilestone(milestone){
+ const def=TOWER_MILESTONES.find(m=>m.milestone===milestone);if(!def)return;
+ if(!me&&towerMilestoneClaimed(milestone)){toast(def.title+' already claimed');return}
+ if(towerDoneCount()<milestone){toast('Clear '+milestone+' levels to open this chest · +'+def.coins+' coins');snd('tap');return}
+ if(me){
+  try{const d=await api('/api/puzzles/tower/milestone/claim',{method:'POST',body:{milestone}});
+   if(d.user)me=d.user;mergeTowerLevels(d.levels);mergeTowerMilestones(d.milestones);
+   render();showMilestoneChest([def]);return;
+  }catch(e){toast(e.message||'Could not claim chest');return}
+ }
+ towerProgress.milestonesClaimed.push(milestone);saveTowerLocal();
+ guest.coins+=def.coins;guest.xp+=def.xp;saveGuest();render();showMilestoneChest([def]);
+}
 async function completeTowerLevel(){
  if(!puzzle.tower||puzzle.solutionUsed)return;
  const penalties=(puzzle.hinted?1:0)+puzzle.mistakes;
@@ -2560,9 +2626,29 @@ async function completeTowerLevel(){
  if(me){
   try{const d=await api('/api/puzzles/tower/complete',{method:'POST',
     body:{level:puzzle.level,puzzleId:puzzle.id,stars}});
-   mergeTowerLevels(d.levels);
-  }catch(_){/* local progress kept; server syncs on a later solve */}
+   mergeTowerLevels(d.levels);mergeTowerMilestones(d.milestones);
+   if(d.user)me=d.user;
+   puzzle.reward=d.reward||{coins:0,xp:0};
+   puzzle.milestoneRewards=d.milestoneRewards||[];
+   puzzle.rewardPending=!!d.migrationRequired;
+  }catch(_){/* local progress kept; server syncs (and pays) on a later solve */
+   puzzle.reward={coins:0,xp:0};puzzle.rewardPending=true}
+ }else{
+  const reward=stars>prev?{coins:TOWER_STAR_REWARDS[stars].coins-TOWER_STAR_REWARDS[prev].coins,
+   xp:TOWER_STAR_REWARDS[stars].xp-TOWER_STAR_REWARDS[prev].xp}:{coins:0,xp:0};
+  guest.coins+=reward.coins;guest.xp+=reward.xp;
+  puzzle.reward=reward;puzzle.milestoneRewards=[];
+  for(const m of TOWER_MILESTONES){
+   if(towerDoneCount()>=m.milestone&&!towerMilestoneClaimed(m.milestone)){
+    towerProgress.milestonesClaimed.push(m.milestone);
+    guest.coins+=m.coins;guest.xp+=m.xp;puzzle.milestoneRewards.push(m);
+   }
+  }
+  saveTowerLocal();saveGuest();
  }
+ if(view==='puzzles'&&puzzleMode==='play')render();
+ if(puzzle.milestoneRewards&&puzzle.milestoneRewards.length)
+  setTimeout(()=>showMilestoneChest(puzzle.milestoneRewards),650);
 }
 function onPuzzleSolved(){
  puzzle.done=true;
