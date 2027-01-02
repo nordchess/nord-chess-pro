@@ -147,3 +147,14 @@ CREATE TABLE IF NOT EXISTS profile_likes (
   PRIMARY KEY (from_user_id, to_user_id)
 );
 CREATE INDEX IF NOT EXISTS idx_profile_likes_to ON profile_likes (to_user_id);
+
+CREATE TABLE IF NOT EXISTS puzzle_tower_progress (
+  user_id TEXT NOT NULL REFERENCES users (id),
+  level INTEGER NOT NULL,
+  puzzle_id TEXT NOT NULL,
+  stars INTEGER NOT NULL DEFAULT 0,
+  completed_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, level)
+);
+CREATE INDEX IF NOT EXISTS idx_puzzle_tower_user ON puzzle_tower_progress (user_id);

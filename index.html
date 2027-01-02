@@ -586,6 +586,80 @@ body[data-board="neon-night"] .sq .coord{color:#7dd3fc}
 .storedetail.kind-character .dart{height:auto;aspect-ratio:4/5;max-height:60vh;display:block}
 .storedetail .dart img.charimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 @media(min-width:900px){.cardtop b{font-size:13px}}
+
+/* ---------- Puzzle Tower ---------- */
+.towerhead{border-radius:26px;padding:20px;color:#fff;background:linear-gradient(150deg,var(--cobalt2),var(--cobalt) 55%,var(--cobalt-deep));box-shadow:0 18px 40px rgba(0,71,255,.32);overflow:hidden;position:relative}
+.towerhead::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(rgba(255,255,255,.07) 0% 25%,transparent 0% 50%) 0 0/52px 52px;pointer-events:none}
+.towerhead>*{position:relative}.towerhead small{font-family:var(--label);letter-spacing:.22em;text-transform:uppercase;font-size:11px;font-weight:700;color:#cfe2ff}
+.towerhead h1{color:#fff;font-size:32px;margin-top:2px}.towerhead p{margin:6px 0 0;color:#dbe7ff;font-size:13px}
+.towerprog{height:10px;border-radius:99px;background:rgba(255,255,255,.25);margin-top:14px;overflow:hidden}
+.towerprog i{display:block;height:100%;border-radius:99px;background:#fff;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.dailycard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border-radius:18px;box-shadow:var(--shadow-sm);padding:14px 16px;margin:14px 0 4px}
+.dailycard .ic{width:42px;height:42px;border-radius:13px;background:var(--soft);color:var(--cobalt);display:grid;place-items:center;flex:none}
+.dailycard .ic svg{width:22px;height:22px}.dailycard b{color:var(--navy);display:block;font-size:15px}
+.dailycard span.sub{font-size:12px;color:var(--muted);display:block;margin-top:1px}
+.dailycard .badge{margin-left:auto;flex:none;background:var(--soft);color:var(--cobalt-deep);font-family:var(--label);font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px}
+.practice-label{font-family:var(--label);font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:14px 2px 2px}
+.towerwrap{position:relative;border-radius:28px;margin-top:10px;padding:22px 12px 30px;overflow:hidden;background:linear-gradient(180deg,#cfe4ff 0%,#e8f1ff 34%,#f4f8ff 70%,#ffffff 100%);box-shadow:var(--shadow)}
+.towerwrap::before{content:"";position:absolute;left:50%;top:120px;bottom:26px;width:104px;transform:translateX(-50%);border-radius:18px;background:linear-gradient(180deg,rgba(0,71,255,.20),rgba(0,71,255,.10)),repeating-conic-gradient(rgba(0,71,255,.14) 0% 25%,rgba(255,255,255,.35) 0% 50%) 0 0/26px 26px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.towerwrap::after{content:"";position:absolute;left:50%;top:120px;bottom:26px;width:0;border-left:3px dashed rgba(0,71,255,.35);transform:translateX(-50%)}
+.tower-crown{position:relative;z-index:2;text-align:center;margin-bottom:8px}
+.tower-crown .crownring{width:78px;height:78px;margin:0 auto;border-radius:50%;background:linear-gradient(150deg,var(--cobalt2),var(--cobalt-deep));color:#fff;display:grid;place-items:center;box-shadow:0 16px 36px rgba(0,71,255,.45);border:4px solid #fff;animation:towerFloat 2.6s ease-in-out infinite}
+.tower-crown .crownring svg{width:42px;height:42px}
+.tower-crown b{display:block;font-family:var(--disp);text-transform:uppercase;letter-spacing:.08em;color:var(--navy);margin-top:8px;font-size:15px}
+.tower-crown span{font-size:12px;color:var(--muted);font-weight:600}
+@keyframes towerFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.tzone{position:relative;z-index:2;display:flex;justify-content:center;margin:16px 0 4px}
+.tzone span{font-family:var(--label);font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#fff;background:var(--navy);padding:7px 14px;border-radius:999px;box-shadow:var(--shadow-sm)}
+.tlevel{position:relative;z-index:2;display:flex;align-items:center;gap:14px;min-height:98px;padding:6px 4px}
+.tlevel.right{flex-direction:row-reverse;text-align:right}
+.tplat{position:relative;flex:none;width:78px;height:78px;border-radius:24px;display:grid;place-items:center;background:repeating-conic-gradient(#ffffff 0% 25%,#dbe9ff 0% 50%) 0 0/26px 26px;border:3px solid #fff;box-shadow:0 12px 26px rgba(10,31,77,.22);transition:transform .18s}
+.tplat:active{transform:scale(.93)}
+.tplat .tpiece{width:46px;height:46px;display:grid;place-items:center;pointer-events:none}
+.tplat .tpiece svg{width:100%;height:100%}
+.tplat .tnum{position:absolute;top:-9px;right:-9px;min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:var(--navy);color:#fff;font-family:var(--disp);font-weight:700;font-size:13px;display:grid;place-items:center;border:2px solid #fff;box-shadow:var(--shadow-sm)}
+.tlevel.done .tplat{background:linear-gradient(150deg,var(--cobalt2),var(--cobalt-deep));border-color:#bcd6ff}
+.tlevel.done .tnum{background:var(--good)}
+.tlevel.current .tplat{background:linear-gradient(150deg,#12b76a,#0a9d58);border-color:#d3f8e3;animation:towerPulse 1.6s ease-in-out infinite}
+.tlevel.current .tnum{background:var(--cobalt)}
+.tlevel.locked .tplat{background:linear-gradient(150deg,#e6ecf7,#c9d6ee);border-color:#eef3fd;box-shadow:0 8px 18px rgba(10,31,77,.12)}
+.tlevel.locked .tpiece{opacity:.45;filter:grayscale(.6)}
+.tlevel.locked .tnum{background:#8ea3c7}
+.tlevel .tlock{position:absolute;bottom:-8px;left:-8px;width:28px;height:28px;border-radius:50%;background:#fff;color:#8ea3c7;display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+.tlevel .tlock svg{width:15px;height:15px}
+@keyframes towerPulse{0%,100%{box-shadow:0 0 0 0 rgba(10,157,88,.45),0 14px 30px rgba(10,31,77,.25)}50%{box-shadow:0 0 0 14px rgba(10,157,88,0),0 14px 30px rgba(10,31,77,.25)}}
+.tlevel.just-unlocked .tplat{animation:towerPulse 1.6s ease-in-out infinite,towerUnlock 1s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes towerUnlock{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.18) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+.tinfo{background:rgba(255,255,255,.88);backdrop-filter:blur(4px);border-radius:16px;box-shadow:var(--shadow-sm);padding:10px 13px;max-width:52%}
+.tinfo b{color:var(--navy);font-size:13.5px;display:block;line-height:1.25}
+.tinfo span{font-size:11px;color:var(--muted);font-weight:600;display:block;margin-top:2px}
+.tlevel.locked .tinfo{opacity:.65}
+.tstars{display:flex;gap:2px;margin-top:5px}
+.tlevel.right .tstars{justify-content:flex-end}
+.tstars svg{width:17px;height:17px;color:#c9d6ee}
+.tstars svg.on{color:var(--cobalt)}
+.tlevel.done .tstars svg.on{color:#0a9d58}
+.tlevel.just-done .tstars svg.on{animation:starPop .6s cubic-bezier(.34,1.8,.64,1) both}
+.tlevel.just-done .tstars svg.on:nth-child(2){animation-delay:.14s}
+.tlevel.just-done .tstars svg.on:nth-child(3){animation-delay:.28s}
+.tower-pawn{position:absolute;top:-34px;left:50%;width:42px;height:42px;transform:translateX(-50%);z-index:3;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(10,31,77,.4));animation:towerBob 1.4s ease-in-out infinite}
+.tower-pawn svg{width:100%;height:100%}
+@keyframes towerBob{0%,100%{margin-top:0}50%{margin-top:-8px}}
+.tower-base{position:relative;z-index:2;text-align:center;margin-top:14px;font-family:var(--label);font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+/* puzzle board entrance */
+.puz-title-in{animation:puzTitle .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes puzTitle{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+.board.enter .sq{animation:sqIn .5s cubic-bezier(.34,1.4,.64,1) both;animation-delay:var(--d,0ms)}
+@keyframes sqIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.board.enter .sq .pc{animation:pieceDrop .55s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--d,0ms) + 160ms)}
+@keyframes pieceDrop{from{opacity:0;transform:translateY(-26px) scale(.6)}60%{opacity:1;transform:translateY(3px) scale(1.06)}to{opacity:1;transform:none}}
+.solve-stars{display:flex;justify-content:center;gap:8px;margin:6px 0 2px}
+.solve-stars svg{width:40px;height:40px;color:#c9d6ee;animation:starPop .65s cubic-bezier(.34,1.8,.64,1) both}
+.solve-stars svg.on{color:#0a9d58}
+.solve-stars svg:nth-child(2){animation-delay:.16s}.solve-stars svg:nth-child(3){animation-delay:.32s}
+@keyframes starPop{0%{opacity:0;transform:scale(0) rotate(-40deg)}70%{opacity:1;transform:scale(1.35) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@media(min-width:900px){.tlevel{min-height:108px;padding:6px 46px}.tplat{width:88px;height:88px}.tinfo{max-width:44%}}
+@media(max-width:370px){.tplat{width:68px;height:68px}.tinfo{max-width:50%;padding:8px 10px}.tinfo b{font-size:12px}}
 </style>
 </head>
 <body>
@@ -1660,7 +1734,7 @@ function tabbarHTML(){
  return `<nav class="tabbar"><span class="glide" style="left:calc(8px + ${idx}*(100% - 16px)/5)"></span>
   ${tabs.map(([v,l,ic])=>`<button class="tab ${view===v?'active':''}" onclick="go('${v}')">${ic}${l}</button>`).join('')}</nav>`;
 }
-function go(v){view=v;snd('tap');render();window.scrollTo(0,0);
+function go(v){view=v;if(v==='puzzles'){puzzleMode='map';towerScrollPending=true}snd('tap');render();window.scrollTo(0,0);
  if(v==='friends'&&me&&!friendsCache)loadFriends();
 }
 function render(){
@@ -1758,7 +1832,7 @@ function homeHTML(){
    <button class="mode rise" style="animation-delay:.32s" onclick="openSheet('dual')"><span class="tile">${ICONS.friends}</span><span><h4>Local Duel</h4><p>Two players, one device</p></span><span class="chev">›</span></button>
   </div>
   <button class="slim rise" style="animation-delay:.36s" onclick="openStore()"><span class="ic">${ICONS.bag}</span><span><b>Store</b><span>Characters, boards, pieces, frames, avatars</span></span><span class="badge">${myCoins()} coins</span></button>
-  <button class="slim rise" style="animation-delay:.38s" onclick="go('puzzles')"><span class="ic">${ICONS.target}</span><span><b>Daily Quest</b><span>Solve today's puzzle${(me?me.dailyStreak:guest.dailyStreak)?' · '+(me?me.dailyStreak:guest.dailyStreak)+'-day streak':', keep your streak'}</span></span><span class="badge">+40 XP</span></button>
+  <button class="slim rise" style="animation-delay:.38s" onclick="openDailyQuest()"><span class="ic">${ICONS.target}</span><span><b>Daily Quest</b><span>Solve today's puzzle${(me?me.dailyStreak:guest.dailyStreak)?' · '+(me?me.dailyStreak:guest.dailyStreak)+'-day streak':', keep your streak'}</span></span><span class="badge">+40 XP</span></button>
   <button class="slim rise" style="animation-delay:.4s" onclick="startQuickPlay()"><span class="ic">${ICONS.bolt}</span><span><b>Quick Play</b><span>One tap matchmaking vs a real player</span></span><span class="badge">Online</span></button>
   <button class="slim rise" style="animation-delay:.44s" onclick="document.getElementById('missions').classList.toggle('open')"><span class="ic">${ICONS.star}</span><span><b>Today's Missions</b><span>${ready?ready+' reward ready to claim':'Play, win and solve to earn XP'}</span></span>${ready?`<span class="badge">${ready} ready</span>`:''}</button>
   <div class="missions" id="missions">
@@ -2302,7 +2376,42 @@ const PUZZLES=[
  {id:'p36',title:'Pinned Rook',type:'Tactics',rating:1400,fen:'6k1/3p2pp/4r3/8/5P2/1B6/8/6K1 w - - 0 1',sol:['f4f5', 'h7h6', 'f5e6'],hint:'The rook is pinned to the king by the bishop; attack it with a pawn.'},
  {id:'p37',title:'Remove the Defender',type:'Tactics',rating:1500,fen:'4k3/3q2pp/5n2/6B1/Q7/8/8/3R2K1 w - - 0 1',sol:['g5f6', 'g7f6', 'd1d7'],hint:'Capture the knight that defends the queen.'},
  {id:'p38',title:'Promotion Deflection',type:'Tactics',rating:1600,fen:'1r4k1/P4ppp/2B5/8/8/8/8/6K1 w - - 0 1',sol:['a7a8q', 'b8a8', 'c6a8'],hint:'Promote to deflect the rook; the bishop recaptures it.'}];
-let puzzle=null,puzzleFilter='Daily';
+let puzzle=null,puzzleFilter='Daily',puzzleMode='map';
+/* Puzzle Tower: the 38 puzzles sorted easy -> hard, one level each. */
+const TOWER=[...PUZZLES].sort((a,b)=>a.rating-b.rating||(+a.id.slice(1))-(+b.id.slice(1)));
+let towerProgress=store.get('nordPuzzleTower',{stars:{}});
+if(!towerProgress||typeof towerProgress!=='object'||!towerProgress.stars)towerProgress={stars:{}};
+let towerServerLoadedFor=null,towerJustCompleted=0,towerScrollPending=true;
+function towerStars(l){return towerProgress.stars[l]||0}
+function towerIsUnlocked(l){return l===1||towerStars(l-1)>0}
+function towerCurrentLevel(){for(let l=1;l<=TOWER.length;l++)if(!towerStars(l))return l;return TOWER.length}
+function towerTotalStars(){return Object.values(towerProgress.stars).reduce((a,b)=>a+(+b||0),0)}
+function towerDoneCount(){return TOWER.filter((_,i)=>towerStars(i+1)>0).length}
+function saveTowerLocal(){store.set('nordPuzzleTower',towerProgress)}
+function mergeTowerLevels(levels){
+ let changed=false;
+ (levels||[]).forEach(x=>{const l=+x.level,st=Math.max(0,Math.min(3,+x.stars||0));
+  if(l>=1&&l<=TOWER.length&&st>towerStars(l)){towerProgress.stars[l]=st;changed=true}});
+ if(changed)saveTowerLocal();
+ return changed;
+}
+async function loadTowerProgress(){
+ if(!me||towerServerLoadedFor===me.username)return;
+ towerServerLoadedFor=me.username;
+ try{const d=await api('/api/puzzles/tower');
+  const serverStars={};(d.levels||[]).forEach(x=>serverStars[x.level]=x.stars);
+  const changed=mergeTowerLevels(d.levels);
+  // Upload any local (guest) progress the server does not have yet,
+  // in level order so sequential unlock checks pass.
+  for(let l=1;l<=TOWER.length;l++){
+   if(towerStars(l)>(serverStars[l]||0)){
+    try{await api('/api/puzzles/tower/complete',{method:'POST',
+      body:{level:l,puzzleId:TOWER[l-1].id,stars:towerStars(l)}})}catch(_){break}
+   }
+  }
+  if(changed&&view==='puzzles'&&puzzleMode==='map')render();
+ }catch(_){/* offline / pre-migration: local progress still works */}
+}
 function parseFEN(fen){
  const[rows,turn,castling,ep]=fen.split(' ');
  const board=Array.from({length:8},()=>Array(8).fill(null));
@@ -2314,44 +2423,112 @@ function parseFEN(fen){
 function dailyPuzzle(){const d=new Date();const idx=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%PUZZLES.length;return PUZZLES[idx]}
 function puzzleRating(){return me?(me.puzzleRating??guest.puzzleRating):guest.puzzleRating}
 function dailyStreak(){return me?(me.dailyStreak??guest.dailyStreak):guest.dailyStreak}
-function loadPuzzle(pz,isDaily){
- puzzle={...pz,state:parseFEN(pz.fen),step:0,done:false,msg:'',daily:!!isDaily,failed:false,hinted:false,reported:false};
+function loadPuzzle(pz,isDaily,opts={}){
+ puzzle={...pz,state:parseFEN(pz.fen),step:0,done:false,msg:'',daily:!!isDaily,
+  tower:!!opts.tower,level:opts.level||0,failed:false,hinted:false,mistakes:0,
+  solutionUsed:false,earnedStars:0,reported:false,enterAnim:true,enterPlayed:false};
  puzzleSel=null;
 }
+function openTowerLevel(l){
+ if(!towerIsUnlocked(l)){toast('Locked — complete Level '+(l-1)+' first');snd('lose');return}
+ snd('tap');loadPuzzle(TOWER[l-1],false,{tower:true,level:l});puzzleMode='play';
+ render();window.scrollTo(0,0);
+}
+function openDailyQuest(){
+ snd('tap');loadPuzzle(dailyPuzzle(),true);puzzleMode='play';view='puzzles';
+ render();window.scrollTo(0,0);
+}
+function backToTower(){snd('tap');puzzleMode='map';towerScrollPending=true;render()}
+function towerPieceFor(l){return l<=8?'p':l<=16?'n':l<=24?'b':l<=31?'r':l<=36?'q':'k'}
+function towerZoneFor(l){return l>=31?'Royal Crown':l>=21?'Bishop Heights':l>=11?'Knight Climb':'Pawn Steps'}
+function starsHTML(n){return `<span class="tstars">${[1,2,3].map(i=>ICONS.star.replace('<svg',`<svg class="${i<=n?'on':''}"`)).join('')}</span>`}
+function towerHTML(){
+ const cur=towerCurrentLevel(),done=towerDoneCount(),total=towerTotalStars();
+ const filters=['All','Mate in 1','Mate in 2','Tactics'];
+ let rows='';
+ for(let l=TOWER.length;l>=1;l--){
+  const pz=TOWER[l-1],st=towerStars(l),unlocked=towerIsUnlocked(l);
+  const isCur=l===cur&&done<TOWER.length;
+  if(l===TOWER.length||l===30||l===20||l===10)
+   rows+=`<div class="tzone"><span>${towerZoneFor(l)} · ${l>=31?'31–38':l>=21?'21–30':l>=11?'11–20':'1–10'}</span></div>`;
+  rows+=`<div class="tlevel ${l%2?'left':'right'} ${st?'done':''} ${isCur?'current':''} ${unlocked?'':'locked'} ${towerJustCompleted===l?'just-done':''} ${towerJustCompleted&&l===towerJustCompleted+1?'just-unlocked':''}" data-level="${l}">
+   <button class="tplat" onclick="openTowerLevel(${l})" aria-label="Level ${l}${unlocked?'':' locked'}">
+    ${isCur?`<span class="tower-pawn">${getPieceSVG('w','p')}</span>`:''}
+    <span class="tpiece">${getPieceSVG(unlocked?'w':'b',towerPieceFor(l))}</span>
+    <span class="tnum">${l}</span>
+    ${unlocked?'':`<span class="tlock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>`}
+   </button>
+   <div class="tinfo"><b>Level ${l} · ${esc(pz.title)}</b>
+    <span>${esc(pz.type)} · Rating ${pz.rating}${st?' · Cleared':isCur?' · Your move':unlocked?' · Unlocked':' · Locked'}</span>
+    ${starsHTML(st)}</div>
+  </div>`;
+ }
+ return `<div class="towerhead rise"><small>Climb the rook tower</small><h1>Puzzle Tower</h1>
+  <p>38 levels, easy to hard. Solve a level to climb to the next — clean solves earn 3 stars.</p>
+  <div class="towerprog"><i style="width:${Math.round(done/TOWER.length*100)}%"></i></div></div>
+ <div class="statstrip rise" style="animation-delay:.05s">
+  <div class="stat"><div class="v">${done}/${TOWER.length}</div><div class="k">Levels Cleared</div></div>
+  <div class="stat"><div class="v">${total}/${TOWER.length*3}</div><div class="k">Stars</div></div>
+  <div class="stat"><div class="v">${puzzleRating()}</div><div class="k">Puzzle Rating</div></div>
+ </div>
+ <button class="dailycard rise" style="animation-delay:.1s" onclick="openDailyQuest()">
+  <span class="ic">${ICONS.target}</span>
+  <span><b>Daily Quest</b><span class="sub">Solve today's puzzle${dailyStreak()?' · '+dailyStreak()+'-day streak':', keep your streak'}</span></span>
+  <span class="badge">+40 XP</span></button>
+ <div class="practice-label">Practice</div>
+ <div class="puzfilters">${filters.map(f=>`<button class="chip" onclick="setPuzzleFilter('${f}')">${f}</button>`).join('')}</div>
+ <div class="towerwrap rise" style="animation-delay:.12s" id="towerWrap">
+  <div class="tower-crown"><div class="crownring">${ICONS.crown}</div>
+   <b>${done>=TOWER.length?'Tower Conquered':'The Crown Awaits'}</b>
+   <span>${done>=TOWER.length?'Every level cleared. Replay any level for 3 stars.':'Clear Level 38 to take the crown'}</span></div>
+  ${rows}
+  <div class="tower-base">Tower Base · Level 1</div>
+ </div>`;
+}
 function puzzlesHTML(){
+ if(puzzleMode==='map')return towerHTML();
  if(!puzzle)loadPuzzle(dailyPuzzle(),true);
- const filters=['Daily','All','Mate in 1','Mate in 2','Tactics'];
- return `<div class="welcome rise"><small>${puzzle.daily?'Daily Quest':'Puzzles'}</small><h1>${esc(puzzle.title)}</h1></div>
+ const head=puzzle.tower?`Level ${puzzle.level} of ${TOWER.length}`:puzzle.daily?'Daily Quest':'Practice Puzzle';
+ const nextLabel=puzzle.tower?(puzzle.level>=TOWER.length?'Back to Tower':'Next Level'):'Next Puzzle';
+ return `<button class="chip" style="margin-bottom:12px" onclick="backToTower()">‹ Puzzle Tower</button>
+ <div class="welcome puz-title-in"><small>${head}${puzzle.tower?' · Rating '+puzzle.rating:''}</small><h1>${esc(puzzle.title)}</h1></div>
  <div class="statstrip rise" style="animation-delay:.05s">
   <div class="stat"><div class="v">${puzzleRating()}</div><div class="k">Puzzle Rating</div></div>
   <div class="stat"><div class="v">${dailyStreak()}</div><div class="k">Day Streak</div></div>
   <div class="stat"><div class="v">${puzzle.rating||800}</div><div class="k">Puzzle Level</div></div>
  </div>
- <div class="puzfilters">${filters.map(f=>`<button class="chip ${puzzleFilter===f?'sel':''}" onclick="setPuzzleFilter('${f}')">${f}</button>`).join('')}</div>
- <p style="color:var(--muted);margin:2px 2px 14px">${puzzle.state.turn==='w'?'White':'Black'} to move.${puzzle.hinted&&puzzle.hint?' <b>Hint:</b> '+esc(puzzle.hint):''}</p>
+ <p style="color:var(--muted);margin:2px 2px 14px">${puzzle.state.turn==='w'?'White':'Black'} to move.${puzzle.tower?' Clean solve = 3 stars.':''}${puzzle.hinted&&puzzle.hint?' <b>Hint:</b> '+esc(puzzle.hint):''}</p>
  <div class="boardwrap"><div class="board" id="puzzleBoard"></div></div>
+ ${puzzle.done&&puzzle.tower&&puzzle.earnedStars?`<div class="solve-stars">${[1,2,3].map(i=>ICONS.star.replace('<svg',`<svg class="${i<=puzzle.earnedStars?'on':''}"`)).join('')}</div>`:''}
  <div id="puzzleMsg" style="min-height:24px;margin:14px 2px;font-weight:700;color:var(--navy)">${esc(puzzle.msg)}</div>
  <div style="display:flex;gap:10px;flex-wrap:wrap">
   <button class="btn btn-ghost" onclick="puzzleHint()">Hint</button>
   <button class="btn btn-ghost" onclick="puzzleSolution()">Solution</button>
   <button class="btn btn-ghost" onclick="resetPuzzle()">Reset</button>
-  <button class="btn btn-cobalt" onclick="nextPuzzle()">Next Puzzle</button></div>`;
+  ${puzzle.tower&&puzzle.done?`<button class="btn btn-ghost" onclick="backToTower()">Tower Map</button>`:''}
+  <button class="btn btn-cobalt" onclick="nextPuzzle()">${nextLabel}</button></div>`;
 }
 function setPuzzleFilter(f){
  puzzleFilter=f;snd('tap');
- if(f==='Daily')loadPuzzle(dailyPuzzle(),true);
- else{const list=PUZZLES.filter(p=>f==='All'||p.type===f||p.title===f);
-  loadPuzzle(list[Math.floor(Math.random()*list.length)]||PUZZLES[0],false)}
- render();
+ if(f==='Daily'){openDailyQuest();return}
+ const list=PUZZLES.filter(p=>f==='All'||p.type===f||p.title===f);
+ loadPuzzle(list[Math.floor(Math.random()*list.length)]||PUZZLES[0],false);
+ puzzleMode='play';render();window.scrollTo(0,0);
 }
 let puzzleSel=null;
-function resetPuzzle(){loadPuzzle(puzzle,puzzle.daily);render()}
+function resetPuzzle(){loadPuzzle(puzzle,puzzle.daily,{tower:puzzle.tower,level:puzzle.level});render()}
 function nextPuzzle(){
+ if(puzzle.tower){
+  if(puzzle.level<TOWER.length&&towerIsUnlocked(puzzle.level+1))openTowerLevel(puzzle.level+1);
+  else backToTower();
+  return;
+ }
  const list=puzzleFilter==='Daily'||puzzleFilter==='All'?PUZZLES:PUZZLES.filter(p=>p.type===puzzleFilter||p.title===puzzleFilter);
  const i=list.findIndex(p=>p.fen===puzzle.fen);
  loadPuzzle(list[(i+1)%list.length],false);puzzleFilter=puzzleFilter==='Daily'?'All':puzzleFilter;render();
 }
 function puzzleHint(){
+ if(puzzle.done)return;
  puzzle.hinted=true;
  const u=puzzle.sol[puzzle.step];
  if(u){puzzleSel={r:8-+u[1],c:'abcdefgh'.indexOf(u[0])}}
@@ -2360,15 +2537,39 @@ function puzzleHint(){
 }
 function puzzleSolution(){
  if(puzzle.done)return;
- puzzle.failed=true;
+ puzzle.failed=true;puzzle.solutionUsed=true;
  const step=()=>{
-  if(puzzle.step>=puzzle.sol.length){puzzle.done=true;puzzle.msg='Solution shown. Try the next one.';reportPuzzle(false);render();return}
+  if(puzzle.step>=puzzle.sol.length){puzzle.done=true;
+   puzzle.msg=puzzle.tower?'Solution shown — solve it yourself to clear the level.':'Solution shown. Try the next one.';
+   reportPuzzle(false);render();return}
   const u=puzzle.sol[puzzle.step];
   const m=getLegalMoves(puzzle.state,puzzle.state.turn).find(x=>uci(x)+(x.promo?'q':'')===u||uci(x)===u);
   if(m){puzzle.state=applyMoveToState(puzzle.state,m,u[4]||'q');puzzle.step++}
   render();setTimeout(step,650);
  };
  step();
+}
+async function completeTowerLevel(){
+ if(!puzzle.tower||puzzle.solutionUsed)return;
+ const penalties=(puzzle.hinted?1:0)+puzzle.mistakes;
+ const stars=penalties===0?3:penalties===1?2:1;
+ puzzle.earnedStars=stars;
+ const prev=towerStars(puzzle.level);
+ if(stars>prev){towerProgress.stars[puzzle.level]=stars;saveTowerLocal()}
+ if(!prev)towerJustCompleted=puzzle.level;
+ if(me){
+  try{const d=await api('/api/puzzles/tower/complete',{method:'POST',
+    body:{level:puzzle.level,puzzleId:puzzle.id,stars}});
+   mergeTowerLevels(d.levels);
+  }catch(_){/* local progress kept; server syncs on a later solve */}
+ }
+}
+function onPuzzleSolved(){
+ puzzle.done=true;
+ puzzle.msg=puzzle.tower&&puzzle.level>=TOWER.length?'Solved. You conquered the Puzzle Tower.'
+  :puzzle.tower?'Solved. Level '+(puzzle.level+1)+' unlocked.'
+  :'Solved. Well played.';
+ reportPuzzle(true);completeTowerLevel();snd('win');confetti();
 }
 async function reportPuzzle(solved){
  if(puzzle.reported)return;puzzle.reported=true;
@@ -2390,13 +2591,47 @@ async function reportPuzzle(solved){
  }
  if(solved)bumpMission('puzzles');
 }
+function bindTower(){
+ loadTowerProgress();
+ const reduced=document.body.classList.contains('no-anim')||
+  (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const cur=document.querySelector('.tlevel.current')||document.querySelector('.tlevel.done');
+ if(towerScrollPending&&cur){
+  towerScrollPending=false;
+  requestAnimationFrame(()=>cur.scrollIntoView({block:'center',behavior:reduced?'auto':'smooth'}));
+ }
+ if(towerJustCompleted){
+  const from=document.querySelector(`.tlevel[data-level="${towerJustCompleted}"] .tplat`);
+  const pawn=document.querySelector('.tower-pawn');
+  const doneLevel=towerJustCompleted;
+  if(from&&pawn&&!reduced){
+   requestAnimationFrame(()=>{
+    const a=from.getBoundingClientRect(),b=pawn.getBoundingClientRect();
+    const dx=(a.left+a.width/2)-(b.left+b.width/2),dy=(a.top-10)-b.top;
+    pawn.style.animation='none';
+    pawn.style.transition='none';
+    pawn.style.transform=`translateX(-50%) translate(${dx}px,${dy}px) scale(.9)`;
+    requestAnimationFrame(()=>{
+     pawn.style.transition='transform .95s cubic-bezier(.34,1.3,.64,1)';
+     pawn.style.transform='translateX(-50%)';
+     setTimeout(()=>{pawn.style.transition='';pawn.style.animation=''},1000);
+    });
+   });
+  }
+  setTimeout(()=>{if(towerJustCompleted===doneLevel)towerJustCompleted=0},2600);
+ }
+}
 function bindPuzzle(){
+ if(puzzleMode==='map'){bindTower();return}
  const el=$('#puzzleBoard');if(!el)return;let h='';
+ const entering=!!(puzzle.enterAnim&&!puzzle.enterPlayed);
+ if(entering)puzzle.enterPlayed=true;
+ el.classList.toggle('enter',entering);
  const turn=puzzle.state.turn;
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=puzzle.state.board[r][c];
   const sel=puzzleSel&&puzzleSel.r===r&&puzzleSel.c===c;
   const phint=settings.legalMoves&&puzzleSel?getLegalMoves(puzzle.state,turn).find(m=>m.fromR===puzzleSel.r&&m.fromC===puzzleSel.c&&m.toR===r&&m.toC===c):null;
-  h+=`<div class="sq ${(r+c)%2?'d':'l'} ${sel?'sel':''}" data-r="${r}" data-c="${c}">${settings.coordinates?`${c===0?`<span class="coord r">${8-r}</span>`:''}${r===7?`<span class="coord f">${'abcdefgh'[c]}</span>`:''}`:''}${phint?(p?'<span class="hintring"></span>':'<span class="hintdot"></span>'):''}${p?`<span class="pc">${getPieceSVG(p.color,p.type)}</span>`:''}</div>`}
+  h+=`<div class="sq ${(r+c)%2?'d':'l'} ${sel?'sel':''}" style="--d:${(r+c)*42}ms" data-r="${r}" data-c="${c}">${settings.coordinates?`${c===0?`<span class="coord r">${8-r}</span>`:''}${r===7?`<span class="coord f">${'abcdefgh'[c]}</span>`:''}`:''}${phint?(p?'<span class="hintring"></span>':'<span class="hintdot"></span>'):''}${p?`<span class="pc">${getPieceSVG(p.color,p.type)}</span>`:''}</div>`}
  el.innerHTML=h;
  el.querySelectorAll('.sq').forEach(sq=>{
   sq.onclick=()=>puzzleTap(+sq.dataset.r,+sq.dataset.c);
@@ -2442,19 +2677,17 @@ function puzzleTap(r,c){
  const m=moves[0];
  const expected=puzzle.sol[puzzle.step];
  if(uci(m)+(m.promo?'q':'')!==expected&&uci(m)!==expected){
-  puzzle.failed=true;puzzle.msg='Not the move. Try again.';snd('lose');render();return}
+  puzzle.failed=true;puzzle.mistakes++;puzzle.msg='Not the move. Try again.';snd('lose');render();return}
  puzzle.state=applyMoveToState(puzzle.state,m,expected[4]||'q');puzzle.step++;snd('move');
  if(puzzle.step>=puzzle.sol.length){
-   puzzle.done=true;puzzle.msg='Solved. Well played.';
-   reportPuzzle(!puzzle.failed&&!puzzle.hinted?true:true);
-   snd('win');confetti();
+   onPuzzleSolved();
  }else{
    puzzle.msg='Correct. Keep going.';
    const reply=puzzle.sol[puzzle.step];
    setTimeout(()=>{
      const rm=getLegalMoves(puzzle.state,puzzle.state.turn).find(x=>uci(x)+(x.promo?'q':'')===reply||uci(x)===reply);
      if(rm){puzzle.state=applyMoveToState(puzzle.state,rm,reply[4]||'q');puzzle.step++}
-     if(puzzle.step>=puzzle.sol.length){puzzle.done=true;puzzle.msg='Solved. Well played.';reportPuzzle(true);snd('win');confetti()}
+     if(puzzle.step>=puzzle.sol.length)onPuzzleSolved()
      render()},550);
  }
  render();

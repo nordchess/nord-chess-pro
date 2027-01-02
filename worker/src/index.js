@@ -890,6 +890,76 @@ async function handlePuzzleResult(request, db, me) {
   });
 }
 
+
+// Puzzle Tower progress (puzzle_tower_progress table,
+// migrations-puzzle-tower.sql). 38 levels, sequential unlock, best
+// stars kept. Pre-migration: GET reads empty, POST returns 503 and the
+// client keeps its local progress.
+const TOWER_LEVELS = 38;
+function towerPayload(rows) {
+  const levels = (rows || []).map((r) => ({
+    level: r.level, puzzleId: r.puzzle_id, stars: r.stars,
+  })).sort((a, b) => a.level - b.level);
+  const done = new Set(levels.filter((l) => l.stars > 0).map((l) => l.level));
+  let unlocked = 1;
+  while (unlocked <= TOWER_LEVELS && done.has(unlocked)) unlocked++;
+  return {
+    levels,
+    unlockedLevel: Math.min(unlocked, TOWER_LEVELS),
+    totalStars: levels.reduce((a, l) => a + l.stars, 0),
+    totalLevels: TOWER_LEVELS,
+  };
+}
+async function towerRows(db, userId) {
+  const res = await db.prepare(
+    "SELECT level, puzzle_id, stars FROM puzzle_tower_progress WHERE user_id = ?"
+  ).bind(userId).all();
+  return res.results || [];
+}
+async function handleTowerGet(request, db, me) {
+  try {
+    return json(request, towerPayload(await towerRows(db, me.id)));
+  } catch {
+    return json(request, { ...towerPayload([]), migrationRequired: true });
+  }
+}
+async function handleTowerComplete(request, db, me) {
+  const b = await readBody(request);
+  const level = Math.round(Number(b.level));
+  const stars = Math.round(Number(b.stars));
+  const puzzleId = cleanStr(b.puzzleId, 100);
+  if (!Number.isFinite(level) || level < 1 || level > TOWER_LEVELS)
+    return err(request, "level must be between 1 and " + TOWER_LEVELS);
+  if (!Number.isFinite(stars) || stars < 1 || stars > 3)
+    return err(request, "stars must be between 1 and 3");
+  if (!puzzleId) return err(request, "puzzleId is required");
+  try {
+    if (level > 1) {
+      const prev = await db.prepare(
+        "SELECT stars FROM puzzle_tower_progress WHERE user_id = ? AND level = ?"
+      ).bind(me.id, level - 1).first();
+      if (!prev || prev.stars < 1)
+        return err(request, "Complete Level " + (level - 1) + " first", 409);
+    }
+    await db.prepare(
+      `INSERT INTO puzzle_tower_progress
+         (user_id, level, puzzle_id, stars, completed_at, updated_at)
+       VALUES (?,?,?,?,?,?)
+       ON CONFLICT(user_id, level) DO UPDATE SET
+         puzzle_id = excluded.puzzle_id,
+         stars = MAX(puzzle_tower_progress.stars, excluded.stars),
+         updated_at = excluded.updated_at`
+    ).bind(me.id, level, puzzleId, stars, nowIso(), nowIso()).run();
+  } catch (e) {
+    if (e && /no such table/i.test(String(e.message || e)))
+      return err(request,
+        "Puzzle Tower is not set up on the server yet (migrations-puzzle-tower.sql not applied)",
+        503);
+    throw e;
+  }
+  return json(request, { ok: true, level, stars, ...towerPayload(await towerRows(db, me.id)) });
+}
+
 function shopPayload(me) {
   const owned = new Set(parseOwnedItems(me.owned_items));
   return SHOP_CATALOG.map((item) => ({ ...item, coins: item.price, owned: owned.has(item.id) }));
@@ -1349,6 +1419,10 @@ export default {
         return handleMissionClaim(request, db, me);
       if (path === "/api/puzzles/result" && method === "POST")
         return handlePuzzleResult(request, db, me);
+      if (path === "/api/puzzles/tower" && method === "GET")
+        return handleTowerGet(request, db, me);
+      if (path === "/api/puzzles/tower/complete" && method === "POST")
+        return handleTowerComplete(request, db, me);
       if (path === "/api/shop" && method === "GET")
         return json(request, { shop: shopPayload(me), user: privateUser(me) });
       if (path === "/api/shop/buy" && method === "POST")
