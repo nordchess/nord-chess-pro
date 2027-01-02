@@ -125,7 +125,13 @@ h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;m
 body.sheet-open{overflow:hidden}
 .sheet .grab{flex:none}
 .sheet.open{transform:translate(-50%,0)}
-.grab{width:44px;height:5px;border-radius:99px;background:#c3d2ee;margin:0 auto 14px}
+/* drag-to-dismiss shutter: big invisible hit area around the grab bar */
+.grab{position:relative;width:min(220px,60%);height:26px;margin:-8px auto 6px;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.grab::before{content:"";position:absolute;left:50%;top:8px;transform:translateX(-50%);width:44px;height:5px;border-radius:99px;background:#c3d2ee;transition:background .2s,width .2s}
+.sheet.dragging{transition:none!important;will-change:transform}
+.sheet.dragging .grab{cursor:grabbing}
+.sheet.dragging .grab::before{background:var(--cobalt2);width:56px}
+.scrim.dragging{transition:none!important}
 .sheet h2{font-size:20px;margin-bottom:4px}
 .sheet .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
 .optlabel{font-family:var(--label);font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:18px 0 9px}
@@ -1798,17 +1804,124 @@ function openSheet(kind){
   <div class="optlabel">Time</div><div class="chips">${TIMES.map((t,i)=>`<button class="chip ${sheetSel.time===i?'sel':''}" onclick="sheetSel.time=${i};openSheet('dual')">${t.label}</button>`).join('')}</div>
   <div style="height:20px"></div><button class="btn btn-cobalt btn-block" onclick="closeSheet();startDualGame(sheetSel.dualSide,sheetSel.time)">Start Duel</button>`;
  }
- root.innerHTML=`<div class="sheet" id="sheet"><div class="grab"></div><div class="sheet-scroll">${inner}</div></div>`;
- $('#scrim').classList.add('open');document.body.classList.add('sheet-open');
- requestAnimationFrame(()=>$('#sheet').classList.add('open'));
+ mountSheet(inner);
 }
-function showSheet(html,cls){
- $('#sheetRoot').innerHTML=`<div class="sheet ${cls||''}" id="sheet"><div class="grab"></div><div class="sheet-scroll">${html}</div></div>`;
- $('#scrim').classList.add('open');document.body.classList.add('sheet-open');
- requestAnimationFrame(()=>$('#sheet').classList.add('open'));
+function showSheet(html,cls){mountSheet(html,cls)}
+function mountSheet(html,cls){
+ const scrim=$('#scrim');scrim.style.opacity='';scrim.classList.remove('dragging');
+ $('#sheetRoot').innerHTML=`<div class="sheet ${cls||''}" id="sheet"><div class="grab" role="button" aria-label="Drag down to close" title="Drag down to close"></div><div class="sheet-scroll">${html}</div></div>`;
+ scrim.classList.add('open');document.body.classList.add('sheet-open');
+ const sheet=$('#sheet');attachSheetDrag(sheet);
+ requestAnimationFrame(()=>{if(sheet.isConnected)sheet.classList.add('open')});
 }
-function closeSheet(){const s=$('#sheet');if(s)s.classList.remove('open');$('#scrim').classList.remove('open');document.body.classList.remove('sheet-open');
- setTimeout(()=>{if(!$('#scrim').classList.contains('open'))$('#sheetRoot').innerHTML=''},380)}
+/* Drag-to-dismiss shutter gesture: pull the grab handle (or pull down while
+   the sheet scroll is already at the top) and the sheet follows the finger
+   like a shutter; release past the threshold / with a flick closes it,
+   otherwise it springs back. Normal inner scrolling is untouched. */
+function sheetReducedMotion(){return document.body.classList.contains('no-anim')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function attachSheetDrag(sheet){
+ if(!sheet)return;
+ const scrim=$('#scrim'),grab=sheet.querySelector('.grab'),scroller=sheet.querySelector('.sheet-scroll');
+ let drag=null;
+ const isPC=()=>window.matchMedia&&matchMedia('(min-width:900px)').matches;
+ function applyDrag(dy){
+  const shown=dy<0?Math.max(dy*.25,-26):dy;
+  sheet.style.transform=isPC()?`translate(-50%,calc(-50% + ${shown}px))`:`translate(-50%,${shown}px)`;
+  if(isPC())sheet.style.opacity=String(Math.max(0,1-Math.max(0,dy)/260));
+  scrim.style.opacity=String(Math.max(0,1-Math.max(0,dy)/330));
+ }
+ function clearDragStyles(){sheet.style.transform='';sheet.style.opacity='';sheet.style.transition='';scrim.style.opacity='';scrim.style.transition='';scrim.classList.remove('dragging')}
+ function suppressClick(){
+  const kill=e=>{e.stopPropagation();e.preventDefault()};
+  sheet.addEventListener('click',kill,{capture:true,once:true});
+  setTimeout(()=>sheet.removeEventListener('click',kill,{capture:true}),400);
+ }
+ function springBack(){
+  if(sheetReducedMotion()){sheet.classList.remove('dragging');clearDragStyles();return}
+  sheet.style.transition='transform .5s cubic-bezier(.22,1.25,.36,1),opacity .35s ease';
+  scrim.style.transition='opacity .35s ease';
+  sheet.style.transform='';sheet.style.opacity='';scrim.style.opacity='';
+  setTimeout(()=>{sheet.classList.remove('dragging');clearDragStyles()},520);
+ }
+ function dismiss(){
+  if(sheetReducedMotion()){sheet.classList.remove('dragging');clearDragStyles();closeSheet();return}
+  sheet.style.transition='transform .34s cubic-bezier(.55,.06,.68,.19),opacity .3s ease';
+  scrim.style.transition='opacity .3s ease';
+  sheet.style.transform=isPC()?'translate(-50%,calc(-50% + 150px))':'translate(-50%,105%)';
+  if(isPC())sheet.style.opacity='0';
+  scrim.style.opacity='0';sheet.style.pointerEvents='none';
+  setTimeout(()=>{
+   if($('#sheet')!==sheet)return;
+   sheet.classList.remove('dragging','open');clearDragStyles();
+   scrim.classList.remove('open');document.body.classList.remove('sheet-open');
+   $('#sheetRoot').innerHTML='';
+  },360);
+ }
+ function begin(x,y,source){
+  drag={x0:x,y0:y,dy:0,active:source==='handle',source,samples:[{y,t:performance.now()}]};
+  if(drag.active){sheet.classList.add('dragging');scrim.classList.add('dragging');sheet.style.transition='none';scrim.style.transition='none'}
+ }
+ function move(x,y){
+  if(!drag)return false;
+  const now=performance.now();
+  /* While the inner list can still scroll up, keep re-anchoring so the
+     shutter only takes over once the scroll is at the very top. */
+  if(!drag.active&&scroller&&scroller.scrollTop>0){drag.x0=x;drag.y0=y;drag.samples=[{y,t:now}];return false}
+  const dx=x-drag.x0,dy=y-drag.y0;
+  if(!drag.active){
+   if(dy<10||dy<Math.abs(dx)*1.15)return false;
+   drag.active=true;sheet.classList.add('dragging');scrim.classList.add('dragging');
+   sheet.style.transition='none';scrim.style.transition='none';
+  }
+  drag.dy=dy;drag.samples.push({y,t:now});
+  while(drag.samples.length>2&&now-drag.samples[0].t>120)drag.samples.shift();
+  applyDrag(dy);
+  return true;
+ }
+ function end(cancelled){
+  if(!drag)return;
+  const d=drag;drag=null;
+  if(!d.active)return;
+  if(Math.abs(d.dy)>8)suppressClick();
+  let velocity=0;
+  if(d.samples.length>1){const a=d.samples[0],b=d.samples[d.samples.length-1];if(b.t>a.t)velocity=(b.y-a.y)/(b.t-a.t)}
+  if(!cancelled&&(d.dy>110||(d.dy>42&&velocity>.65)))dismiss();
+  else springBack();
+ }
+ /* Grab handle / header strip: pointer drag (touch, mouse, pen). */
+ grab.addEventListener('pointerdown',e=>{
+  if(drag||(e.pointerType==='mouse'&&e.button!==0))return;
+  e.preventDefault();
+  try{grab.setPointerCapture(e.pointerId)}catch(_){}
+  begin(e.clientX,e.clientY,'handle');
+ });
+ grab.addEventListener('pointermove',e=>{if(drag&&drag.source==='handle')move(e.clientX,e.clientY)});
+ grab.addEventListener('pointerup',()=>{if(drag&&drag.source==='handle')end(false)});
+ grab.addEventListener('pointercancel',()=>{if(drag&&drag.source==='handle')end(true)});
+ /* Overscroll pull-down inside the sheet: non-passive touch handlers so we
+    can claim the gesture only when the scroll is at the top; otherwise the
+    browser scrolls the list exactly as before. */
+ if(scroller){
+  scroller.addEventListener('touchstart',e=>{
+   if(drag||e.touches.length!==1)return;
+   if(e.target.closest('input,textarea,select,input[type=range]'))return;
+   const t=e.touches[0];begin(t.clientX,t.clientY,'scroll');
+  },{passive:true});
+  scroller.addEventListener('touchmove',e=>{
+   if(!drag||drag.source!=='scroll'||e.touches.length!==1)return;
+   const t=e.touches[0];
+   if(move(t.clientX,t.clientY)&&e.cancelable)e.preventDefault();
+  },{passive:false});
+  const finish=e=>{if(drag&&drag.source==='scroll')end(e.type==='touchcancel')};
+  scroller.addEventListener('touchend',finish,{passive:true});
+  scroller.addEventListener('touchcancel',finish,{passive:true});
+ }
+}
+function closeSheet(){const s=$('#sheet'),scrim=$('#scrim');
+ if(s){s.classList.remove('open','dragging');s.style.transform='';s.style.opacity='';s.style.transition='';s.style.pointerEvents=''}
+ scrim.classList.remove('open','dragging');scrim.style.opacity='';scrim.style.transition='';
+ document.body.classList.remove('sheet-open');
+ setTimeout(()=>{if(!$('#scrim').classList.contains('open'))$('#sheetRoot').innerHTML=''},sheetReducedMotion()?30:380)}
 $('#scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 /* ---------- Settings (A+B: grouped + live preview) ---------- */
